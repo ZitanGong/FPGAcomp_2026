@@ -7,6 +7,7 @@ add_file src/touch/mpr121.v
 add_file src/touch/touch_map.v
 add_file src/touch/led595.v
 add_file src/touch/touch_led.v
+add_file src/touch/touch_expr.v
 add_file src/audio/i2s_tx.v
 add_file src/audio/pt8211_tx.v
 add_file src/clock/reset_sync.v

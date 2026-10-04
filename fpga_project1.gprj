@@ -24,6 +24,7 @@
         <File path="src/touch/mpr121.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_map.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_led.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_expr.v" type="file.verilog" enable="1"/>
         <File path="constraints/neo31005.cst" type="file.cst" enable="1"/>
         <File path="constraints/audio.sdc" type="file.sdc" enable="1"/>
         <File path="src/touch_dbg.rao" type="file.gao" enable="1"/>

@@ -4,10 +4,12 @@ module touch_led #(
     parameter SETTLE_N=CLK_HZ/50, parameter POLL_N=CLK_HZ/500,
     parameter RETRY_N=CLK_HZ/10, parameter WAIT_N=CLK_HZ/100,
     parameter TOUCH_TH=12, parameter RELEASE_TH=6,
-    parameter REVERSE=0, parameter STALE_N=CLK_HZ/50
+    parameter REVERSE=0, parameter STALE_N=CLK_HZ/50,
+    parameter [15:0] BEND_GAIN=16'd72
 )(
     input clk, input rst, input irq_n, inout scl, inout sda,
     output led_data, output led_clk, output led_lat,
+    output signed [15:0] bend, output active,
     output ready, output fault
 );
     wire [7:0] touch;
@@ -22,6 +24,10 @@ module touch_led #(
     touch_map #(.REVERSE(REVERSE),.STALE_N(STALE_N)) u_pos(
         .clk(clk),.rst(rst),.valid(valid),.ready(ready),.touch(touch),
         .leds(leds),.pos(),.active(),.done());
+    touch_expr #(.REVERSE(REVERSE),.BEND_GAIN(BEND_GAIN)) u_expr(
+        .clk(clk),.rst(rst),.valid(valid),.ready(ready),
+        .filt(filt),.base(base),.touch(touch),
+        .bend(bend),.active(active));
     led595 #(.CLK_HZ(CLK_HZ)) u_led(
         .clk(clk),.rst(rst),.leds(leds),.data(led_data),.sclk(led_clk),.lat(led_lat));
 endmodule

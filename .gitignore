@@ -2,6 +2,7 @@
 /impl/gwsynthesis/
 /impl/pnr/*
 !/impl/pnr/ao_0.fs
+!/impl/pnr/ao_0_organ_bend_v2.fs
 !/impl/pnr/synth21.fs
 !/impl/pnr/synth21_known_good.fs
 /impl/temp/

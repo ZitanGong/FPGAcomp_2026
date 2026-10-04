@@ -7,7 +7,7 @@ module tb_pt_core;
     wire shld,kclk,bclk,ws,sd,mclk,valid,ce,fault;
     wire [20:0] keys;
     wire signed [15:0] pcm;
-    audio_core #(.PT_MODE(1)) dut(clk,rst,din,2'd0,3'd4,test_en,1'b0,5'd0,32'd0,
+    audio_core #(.PT_MODE(1)) dut(clk,rst,din,2'd0,3'd4,test_en,16'sd0,1'b0,5'd0,32'd0,
         shld,kclk,bclk,ws,sd,mclk,keys,pcm,valid,ce,fault);
     hc165 a(shld,kclk,{1'b1,~press[6:0]},din[0]);
     hc165 b(shld,kclk,{1'b1,~press[13:7]},din[1]);

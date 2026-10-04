@@ -5,6 +5,7 @@ module synth21 #(
 )(
     input clk, input rst, input ce, input [20:0] keys,
     input [1:0] timbre, input [2:0] volume,
+    input signed [15:0] pitch_bend,
     input cfg_we, input [4:0] cfg_idx, input [31:0] cfg_fcw,
     input [15:0] a_n, input [15:0] d_n,
     input [15:0] s_lv, input [15:0] r_n,
@@ -108,7 +109,8 @@ module synth21 #(
         voice #(.FILE(FILE),.NOTE_GAIN(note_gain(g)),
                 .KS_DELAY(ks_delay(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
-            .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),.timbre(timbre),
+            .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),
+            .timbre(timbre),.pitch_bend(pitch_bend),
             .fcw(fcw[g]),.a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
             .pcm(voices[g*16 +: 16]),.valid(vv[g]));
     end endgenerate

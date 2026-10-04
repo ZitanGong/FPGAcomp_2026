@@ -1,12 +1,26 @@
 # Tang Mega NEO 138K 实时多音色合成器
 
-version:2026.10.03
+version:2026.10.04
 
-MPR121 八段触摸分别控制八对 LED：P1→LED1、2，依次到 P8→LED15、16，松手熄灭。依据通道错位的实测现象，默认改取 ELE0～ELE7（顶层 TOUCH_FIRST=0，可设为 1）；须上板核对两端。自动初始化、I²C 读取、逐段映射和两片 74HC595 发送均由 FPGA 完成。原有键盘和 PT8211 音频继续运行，标准 I²S 未启用。
+MPR121 八段触摸分别控制八对 LED：P1→LED1、2，依次到 P8→LED15、16，松手熄灭。触摸条同时用于 Hammond 拉杆风琴的连续弯音，第一次接触位置为锚点，之后相对锚点滑动。依据通道错位的实测现象，默认改取 ELE0～ELE7（顶层 TOUCH_FIRST=0，可设为 1）；须上板核对两端。自动初始化、I²C 读取、逐段映射、连续位置计算和两片 74HC595 发送均由 FPGA 完成。原有键盘和 PT8211 音频继续运行，标准 I²S 未启用。
 
 LED 引脚已按当前接线设为 `led_data=C20`、`led_clk=D19`、`led_lat=C19`；原来占用 D19 的 `dbg_frame` 已移至 E19，避免 PR2016 引脚冲突。模块说明、接线、仿真及上板步骤见 [触摸滑条说明](docs/touch-slider.md)。
 
-当前启用 GAO，最新下载文件是 [impl/pnr/ao_0.fs](impl/pnr/ao_0.fs)，配套配置为 [src/touch_dbg.rao](src/touch_dbg.rao)。保留的 `synth21.fs` 和 `synth21_known_good.fs` 是此前版本，不包含本次完整更新。最新位流 SHA256：`883160AC79819AE62F9A5B124F55C56E7EFA3B51054EC89436EFB2A45DEA68DE`。
+当前启用 GAO，最新下载文件是 [impl/pnr/ao_0_organ_bend_v2.fs](impl/pnr/ao_0_organ_bend_v2.fs)，配套配置为 [src/touch_dbg.rao](src/touch_dbg.rao)。保留的 `synth21.fs` 和 `synth21_known_good.fs` 是此前版本。最新位流 SHA256：`F3785ABE8B2D28F5ECE8510BA98527A4953216204B620CFE29CBA1AB273FBF27`。
+
+## 2026-10-04 更新
+
+- 新增 `src/touch/touch_expr.v`，使用 MPR121 八路滤波值与基线的差值计算
+  连续触摸位置。第一次接触的位置作为锚点，锚点不弯音；之后相对锚点左右
+  滑动约对应 ±2 个半音，松手平滑回中。
+- 弯音只作用于 `timbre==1` 的 Hammond 拉杆风琴。正弦、拨弦和钢琴模式不读取
+  该弯音；原有触摸 LED 功能保持不变。
+- 顶层参数 `BEND_GAIN=72` 可调整弯音幅度，设为 0 即关闭。
+- 试听位流：[impl/pnr/ao_0_organ_bend_v2.fs](impl/pnr/ao_0_organ_bend_v2.fs)，
+  SHA256：`F3785ABE8B2D28F5ECE8510BA98527A4953216204B620CFE29CBA1AB273FBF27`。
+- 若高云 IDE 报 `Instantiating unknown module 'touch_expr'`，说明 IDE 仍在使用
+  外部修改前的工程文件列表。关闭并重新打开 `fpga_project1.gprj`，或在 IDE 中
+  手动把 `src/touch/touch_expr.v` 加入工程后执行 Clean/Rebuild。
 
 ## KEY0 音色切换
 

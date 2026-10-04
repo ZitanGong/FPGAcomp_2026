@@ -5,11 +5,13 @@ module touch_case #(parameter FIRST=0)(output reg finished=0);
     tri1 scl,sda;
     assign scl=hold_scl ? 1'b0 : 1'bz;
     assign sda=hold_sda ? 1'b0 : 1'bz;
-    wire data,sclk,lat,ready,fault;
+    wire data,sclk,lat,ready,fault,active;
+    wire signed [15:0] bend;
     touch_led #(.CLK_HZ(1000000),.BUS_HZ(25000),.FIRST(FIRST),.BOOT_N(20),.RESET_N(20),
         .SETTLE_N(20),.POLL_N(20000),.STALE_N(100000),.RETRY_N(100),.WAIT_N(200)) dut(
         .clk(clk),.rst(rst),.irq_n(irq_n),.scl(scl),.sda(sda),
-        .led_data(data),.led_clk(sclk),.led_lat(lat),.ready(ready),.fault(fault));
+        .led_data(data),.led_clk(sclk),.led_lat(lat),
+        .bend(bend),.active(active),.ready(ready),.fault(fault));
     mpr_model chip(scl,sda,present);
     reg [15:0] sr=0,led=0;
     integer bits=0,frames=0,i,j,n0;

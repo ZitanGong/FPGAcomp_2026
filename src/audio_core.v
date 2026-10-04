@@ -8,6 +8,7 @@ module audio_core #(
 )(
     input clk, input rst, input [2:0] key_in,
     input [1:0] timbre, input [2:0] volume, input test_en,
+    input signed [15:0] pitch_bend,
     input cfg_we, input [4:0] cfg_idx, input [31:0] cfg_fcw,
     output shld, output key_clk,
     output bclk, output lrck, output sd, output mclk,
@@ -43,6 +44,7 @@ module audio_core #(
     key_filter u_filter(clk,rst,done,good,raw,DB_N[7:0],keys);
     synth21 #(.NOTES(NOTES),.SHIFT(SHIFT),.GAIN(GAIN)) u_synth(
         .clk(clk),.rst(rst),.ce(ce),.keys(gates),.timbre(timbre),.volume(volume),
+        .pitch_bend(pitch_bend),
         .cfg_we(cfg_we),.cfg_idx(cfg_idx),.cfg_fcw(cfg_fcw),
         .a_n(a_cfg),.d_n(d_cfg),.s_lv(s_cfg),.r_n(r_cfg),
         .pcm(pcm),.valid(valid),.clip(clip));

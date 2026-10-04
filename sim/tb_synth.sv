@@ -7,7 +7,8 @@ module tb_synth;
     reg [31:0] val=0;
     wire signed [15:0] pcm;
     wire valid,clip;
-    synth21 dut(clk,rst,ce,keys,2'd0,3'd4,we,idx,val,16'd0,16'd0,16'd65535,16'd0,pcm,valid,clip);
+    synth21 dut(clk,rst,ce,keys,2'd0,3'd4,16'sd0,we,idx,val,
+        16'd0,16'd0,16'd65535,16'd0,pcm,valid,clip);
     reg [31:0] words[0:20];
     reg [31:0] ph[0:20];
     integer exp_voice[0:20];

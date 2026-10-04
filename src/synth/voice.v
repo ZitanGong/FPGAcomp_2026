@@ -7,6 +7,7 @@ module voice #(
 )(
     input clk, input rst, input ce, input gate,
     input [1:0] timbre,
+    input signed [15:0] pitch_bend,
     input [31:0] fcw,
     input [15:0] a_n, input [15:0] d_n,
     input [15:0] s_lv, input [15:0] r_n,
@@ -43,6 +44,11 @@ module voice #(
     wire ks_feedback_bit=ks_lfsr[15]^ks_lfsr[13]^ks_lfsr[12]^ks_lfsr[10];
     wire signed [16:0] ks_noise_sum=$signed(ks_lfsr)+ks_noise_z1;
     wire signed [15:0] ks_excitation=ks_noise_sum>>>1;
+    wire signed [48:0] pitch_product=
+        $signed({1'b0,fcw})*$signed(pitch_bend);
+    wire signed [48:0] pitch_delta=pitch_product>>>15;
+    wire [31:0] fcw_eff=(timbre==2'd1) ?
+        (fcw+pitch_delta[31:0]) : fcw;
     wire signed [16:0] ks_pair_sum=ks_read+ks_z1;
     wire signed [15:0] ks_average=ks_pair_sum>>>1;
     wire [4:0] ks_loss_shift = gate ? KS_LOSS_SHIFT :
@@ -102,7 +108,7 @@ module voice #(
             v <= {v[3:0],ce};
             valid<=v[4];
             if (ce) begin
-                phase <= phase + fcw;
+                phase <= phase + fcw_eff;
                 old_gate <= gate;
                 old_timbre <= timbre;
 
