@@ -7,7 +7,7 @@ module touch_expr #(
     input clk, input rst,
     input valid, input ready,
     input [79:0] filt, input [79:0] base, input [7:0] touch,
-    output reg signed [15:0] bend,
+    output reg signed [15:0] bend /* synthesis syn_preserve=1 */,
     output reg active
 );
     function [10:0] delta;
@@ -61,7 +61,8 @@ module touch_expr #(
     reg div_go,div_dividing,div_active;
     reg anchored;
     reg signed [8:0] anchor_pos;
-    reg signed [8:0] pos_filt;
+    reg signed [8:0] pos_filt /* synthesis syn_preserve=1 */;
+    reg bend_pending;
 
     div16 u_div(clk,rst,div_go,div_num,div_den,
         pos_q4,rem_unused,div_busy,div_done);
@@ -74,19 +75,21 @@ module touch_expr #(
         (rel_full< -10'sd56) ? -9'sd56 : rel_full[8:0];
     wire signed [8:0] rel_step=(rel_clamped-pos_filt)>>>3;
     wire signed [8:0] rel_next=pos_filt+rel_step;
-    wire signed [24:0] bend_next=rel_next*$signed({1'b0,BEND_GAIN});
+    // Preserve a register boundary between centroid/filter arithmetic and gain.
+    // An expression update reaches bend one fabric clock later than before.
+    wire signed [24:0] bend_scaled=pos_filt*$signed({1'b0,BEND_GAIN});
     wire signed [8:0] pos_release=pos_filt+((9'sd0-pos_filt)>>>3);
-    wire signed [24:0] bend_release=
-        pos_release*$signed({1'b0,BEND_GAIN});
     wire touched=|touch;
 
     always @(posedge clk) begin
         if(rst) begin
             div_go<=0; div_dividing<=0; div_active<=0;
             anchored<=0; anchor_pos<=0;
-            pos_filt<=0; bend<=0; active<=0;
+            pos_filt<=0; bend<=0; active<=0; bend_pending<=0;
         end else begin
             div_go<=0;
+            bend_pending<=0;
+            if(bend_pending) bend<=bend_scaled[15:0];
             if(valid && ready && !div_dividing) begin
                 if(touched && sum_delta>=MIN_STRENGTH) begin
                     div_active<=1;
@@ -96,7 +99,7 @@ module touch_expr #(
                     div_active<=0;
                     anchored<=0;
                     pos_filt<=pos_release;
-                    bend<=bend_release[15:0];
+                    bend_pending<=1;
                     active<=0;
                 end
             end
@@ -106,11 +109,10 @@ module touch_expr #(
                     anchored<=1;
                     anchor_pos<=pos_current;
                     pos_filt<=9'sd0;
-                    bend<=16'sd0;
                 end else begin
                     pos_filt<=rel_next;
-                    bend<=bend_next[15:0];
                 end
+                bend_pending<=1;
                 active<=1;
             end
         end

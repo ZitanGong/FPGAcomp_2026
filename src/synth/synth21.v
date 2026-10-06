@@ -17,6 +17,26 @@ module synth21 #(
     wire [20:0] vv;
     initial $readmemh(NOTES,init_fcw);
     integer i;
+    // Separate small parameter ROM per physical key; no recorded PCM.
+    function [127:0] piano_file;
+        input integer index;
+        begin
+            case(index)
+                0:piano_file="rom/piano_00.hex"; 1:piano_file="rom/piano_01.hex";
+                2:piano_file="rom/piano_02.hex"; 3:piano_file="rom/piano_03.hex";
+                4:piano_file="rom/piano_04.hex"; 5:piano_file="rom/piano_05.hex";
+                6:piano_file="rom/piano_06.hex"; 7:piano_file="rom/piano_07.hex";
+                8:piano_file="rom/piano_08.hex"; 9:piano_file="rom/piano_09.hex";
+               10:piano_file="rom/piano_10.hex";11:piano_file="rom/piano_11.hex";
+               12:piano_file="rom/piano_12.hex";13:piano_file="rom/piano_13.hex";
+               14:piano_file="rom/piano_14.hex";15:piano_file="rom/piano_15.hex";
+               16:piano_file="rom/piano_16.hex";17:piano_file="rom/piano_17.hex";
+               18:piano_file="rom/piano_18.hex";19:piano_file="rom/piano_19.hex";
+               20:piano_file="rom/piano_20.hex";
+               default:piano_file="rom/piano_11.hex";
+            endcase
+        end
+    endfunction
     // Q1.15 key-tracking curve in physical pitch order C3..B5.  The keyboard
     // scan order is non-linear, so map every switch explicitly.  This gently
     // reduces the naturally prominent upper register instead of making a hard
@@ -106,7 +126,7 @@ module synth21 #(
     end
     genvar g;
     generate for(g=0;g<21;g=g+1) begin: V
-        voice #(.FILE(FILE),.NOTE_GAIN(note_gain(g)),
+        voice #(.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),
                 .KS_DELAY(ks_delay(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
             .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),

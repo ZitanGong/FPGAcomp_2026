@@ -1,5 +1,6 @@
 module voice #(
     parameter FILE = "rom/timbres4.hex",
+    parameter PIANO_FILE = "rom/piano_modes.hex",
     parameter [15:0] NOTE_GAIN = 16'd32768,
     parameter integer KS_DELAY = 195,
     parameter [4:0] KS_LOSS_SHIFT = 5'd8,
@@ -22,8 +23,11 @@ module voice #(
     wire signed [15:0] wave_attack, wave_body;
     reg [15:0] amp, colour;
     reg [15:0] spectral_age;
-    // Q16.8 keeps sub-LSB decay precision for multi-second aftersound.
-    reg [23:0] piano_prompt, piano_after;
+    wire signed [15:0] piano_sample;
+    wire piano_busy;
+    piano_modal #(.MODE_FILE(PIANO_FILE),.NOISE_SEED(16'hace1 ^ KS_DELAY)) u_piano(.clk(clk),.rst(rst),.ce(ce),
+        .enable(timbre==2'd3),.gate(gate),.fcw(fcw),
+        .pcm(piano_sample),.busy(piano_busy));
     reg old_gate;
     reg [1:0] old_timbre;
     reg [4:0] v;
@@ -44,11 +48,14 @@ module voice #(
     wire ks_feedback_bit=ks_lfsr[15]^ks_lfsr[13]^ks_lfsr[12]^ks_lfsr[10];
     wire signed [16:0] ks_noise_sum=$signed(ks_lfsr)+ks_noise_z1;
     wire signed [15:0] ks_excitation=ks_noise_sum>>>1;
-    wire signed [48:0] pitch_product=
-        $signed({1'b0,fcw})*$signed(pitch_bend);
-    wire signed [48:0] pitch_delta=pitch_product>>>15;
+    // Explicitly pipeline the organ bend multiplier and FCW addition. The
+    // base and product are sampled together; other timbres retain direct FCW.
+    reg signed [48:0] pitch_product_q /* synthesis syn_preserve=1 */;
+    reg [31:0] pitch_base_q /* synthesis syn_preserve=1 */;
+    reg [31:0] organ_fcw_q /* synthesis syn_preserve=1 */;
+    wire signed [48:0] pitch_delta=pitch_product_q>>>15;
     wire [31:0] fcw_eff=(timbre==2'd1) ?
-        (fcw+pitch_delta[31:0]) : fcw;
+        organ_fcw_q : fcw;
     wire signed [16:0] ks_pair_sum=ks_read+ks_z1;
     wire signed [15:0] ks_average=ks_pair_sum>>>1;
     wire [4:0] ks_loss_shift = gate ? KS_LOSS_SHIFT :
@@ -60,11 +67,7 @@ module voice #(
     wire [15:0] ks_z1_abs=ks_z1[15] ? (~ks_z1+1'b1) : ks_z1;
 
     wire note_trigger = gate && (!old_gate || timbre != old_timbre);
-    wire [24:0] piano_sum = {1'b0,piano_prompt}+{1'b0,piano_after};
-    wire [16:0] piano_level = piano_sum>>8;
-    wire [15:0] piano_env = piano_level[16] ? 16'hffff : piano_level[15:0];
-    wire [15:0] selected_env = timbre==2'd2 ? 16'hffff :
-                               timbre==2'd3 ? piano_env : adsr_env;
+    wire [15:0] selected_env = (timbre==2'd2 || timbre==2'd3) ? 16'hffff : adsr_env;
     wire [15:0] active_note_gain = (timbre==2'd2) ? KS_NOTE_GAIN : NOTE_GAIN;
     wire [32:0] tracked_amp={1'b0,selected_env}*active_note_gain+33'd16384;
     wire signed [16:0] attack_weight={1'b0,16'hffff-colour};
@@ -74,28 +77,18 @@ module voice #(
     wire signed [33:0] blend_rounded=blend_sum+34'sd32768
                                       -(blend_sum[33] ? 34'sd1 : 34'sd0);
     wire signed [33:0] pcm_rounded=prod+34'sd32768-(prod[33] ? 34'sd1 : 34'sd0);
-    // ROM bank 2 is free because timbre 2 uses the delay-line model.  Reuse it
-    // for a separately calibrated C3 piano spectrum in the low octave.
+    // Legacy piano banks remain in the original ROM for reproducibility.
+    // Timbre 3 now takes its output from u_piano, not these periodic tables.
     wire [1:0] rom_bank=(timbre==2'd3 && KS_DELAY>=207) ? 2'd2 : timbre;
 
     adsr u_env(clk,rst,ce,gate,a_n,d_n,s_lv,r_n,adsr_env,state);
     sine_rom #(.FILE(FILE),.AW(12)) u_rom(
         clk,v[0],{rom_bank,phase[31:22]},wave_attack,wave_body);
 
-    function [23:0] decay_step;
-        input [23:0] value;
-        input [4:0] shift;
-        reg [23:0] shifted;
-        begin
-            shifted=value>>shift;
-            decay_step=(value!=0 && shifted==0) ? 24'd1 : shifted;
-        end
-    endfunction
-
     always @(posedge clk) begin
         if (rst) begin
+            pitch_product_q<=0; pitch_base_q<=0; organ_fcw_q<=0;
             phase<=0; amp<=0; colour<=0; spectral_age<=0;
-            piano_prompt<=0; piano_after<=0;
             old_gate<=0; old_timbre<=0;
             attack_product<=0; body_product<=0; wave_mix<=0; prod<=0;
             ks_ptr<=0; ks_read_ptr<=0; ks_fill_ptr<=0;
@@ -105,6 +98,9 @@ module voice #(
             ks_filling<=0; ks_active<=0; ks_pending<=0;
             pcm<=0; v<=0; valid<=0;
         end else begin
+            pitch_product_q<=$signed({1'b0,fcw})*$signed(pitch_bend);
+            pitch_base_q<=fcw;
+            organ_fcw_q<=pitch_base_q+pitch_delta[31:0];
             v <= {v[3:0],ce};
             valid<=v[4];
             if (ce) begin
@@ -118,28 +114,6 @@ module voice #(
                     spectral_age<=spectral_age+16'd16;
                 else if (!gate && selected_env==0) spectral_age<=0;
 
-                // Reduced two-stage piano decay: prompt radiation + aftersound.
-                if (timbre!=2'd3) begin
-                    piano_prompt<=0;
-                    piano_after<=0;
-                end else if (note_trigger) begin
-                    piano_prompt<=24'd12582656; // 49151 in Q16.8
-                    piano_after<=24'd4194304;   // 16384 in Q16.8
-                end else if (gate) begin
-                    piano_prompt<=piano_prompt-decay_step(piano_prompt,5'd14);
-                    piano_after<=piano_after-decay_step(piano_after,5'd17);
-                end else begin
-                    // A real damper kills the released string much faster than
-                    // the undamped aftersound.  End below about -60 dB so a
-                    // quantized periodic residue cannot hover indefinitely.
-                    if (piano_level<17'd64) begin
-                        piano_prompt<=0;
-                        piano_after<=0;
-                    end else begin
-                        piano_prompt<=piano_prompt-decay_step(piano_prompt,5'd11);
-                        piano_after<=piano_after-decay_step(piano_after,5'd13);
-                    end
-                end
             end
 
             // Noise-burst initialization has priority over loop playback.
@@ -190,7 +164,8 @@ module voice #(
                 body_product <= wave_body*body_weight;
             end
             if (v[2]) wave_mix <= blend_rounded[31:16];
-            if (v[3]) prod <= (timbre==2'd2 ? ks_out : wave_mix)
+            if (v[3]) prod <= (timbre==2'd2 ? ks_out :
+                              timbre==2'd3 ? piano_sample : wave_mix)
                               *$signed({1'b0,amp});
             if (v[4]) pcm <= pcm_rounded[31:16];
         end
