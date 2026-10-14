@@ -29,6 +29,7 @@ add_file src/synth/sine_rom.v
 add_file src/synth/synth21.v
 add_file src/synth/voice.v
 add_file src/synth/piano_modal.v
+add_file src/synth/piano_bank.v
 add_file constraints/neo31005.cst
 add_file constraints/audio.sdc
 add_file constraints/hdmi.sdc

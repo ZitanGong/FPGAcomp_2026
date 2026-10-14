@@ -124,6 +124,21 @@ module synth21 #(
         if(rst) for(i=0;i<21;i=i+1) fcw[i]<=init_fcw[i];
         else if(cfg_we && cfg_idx<21) fcw[cfg_idx]<=cfg_fcw;
     end
+    // Shared hybrid-modal piano bank: one engine per three voices, per-voice
+    // state kept in the engine's context RAM. Replaces the per-voice
+    // piano_modal instances (see src/synth/piano_bank.v).
+    wire [21*16-1:0] piano_pcm;
+    wire [21*32-1:0] piano_fcw;
+    genvar pg;
+    generate for(pg=0;pg<21;pg=pg+1) begin: PF
+        assign piano_fcw[pg*32 +: 32] = fcw[pg];
+    end endgenerate
+    piano_bank u_piano_bank(
+        .clk(clk),.rst(rst),.ce(ce),
+        .v_gate(keys),
+        .v_enable({21{timbre==2'd3}}),
+        .v_fcw(piano_fcw),
+        .v_pcm(piano_pcm));
     genvar g;
     generate for(g=0;g<21;g=g+1) begin: V
         voice #(.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),
@@ -131,7 +146,8 @@ module synth21 #(
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
             .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),
             .timbre(timbre),.pitch_bend(pitch_bend),
-            .fcw(fcw[g]),.a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
+            .fcw(fcw[g]),.piano_in(piano_pcm[g*16 +: 16]),
+            .a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
             .pcm(voices[g*16 +: 16]),.valid(vv[g]));
     end endgenerate
     mix21 #(.SHIFT(SHIFT),.GAIN(GAIN)) u_mix(clk,rst,vv[0],voices,volume,pcm,valid,clip);

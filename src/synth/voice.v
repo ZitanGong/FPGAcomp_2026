@@ -10,6 +10,7 @@ module voice #(
     input [1:0] timbre,
     input signed [15:0] pitch_bend,
     input [31:0] fcw,
+    input signed [15:0] piano_in,
     input [15:0] a_n, input [15:0] d_n,
     input [15:0] s_lv, input [15:0] r_n,
     output reg signed [15:0] pcm,
@@ -23,11 +24,10 @@ module voice #(
     wire signed [15:0] wave_attack, wave_body;
     reg [15:0] amp, colour;
     reg [15:0] spectral_age;
-    wire signed [15:0] piano_sample;
-    wire piano_busy;
-    piano_modal #(.MODE_FILE(PIANO_FILE),.NOISE_SEED(16'hace1 ^ KS_DELAY)) u_piano(.clk(clk),.rst(rst),.ce(ce),
-        .enable(timbre==2'd3),.gate(gate),.fcw(fcw),
-        .pcm(piano_sample),.busy(piano_busy));
+    // The hybrid modal piano runs in the shared piano_bank (see synth21.v), so
+    // this voice only consumes its own sample. PIANO_FILE is kept for backwards
+    // compatibility with existing instantiations and is otherwise unused.
+    wire signed [15:0] piano_sample = piano_in;
     reg old_gate;
     reg [1:0] old_timbre;
     reg [4:0] v;
