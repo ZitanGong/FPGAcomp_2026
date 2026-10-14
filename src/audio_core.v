@@ -8,6 +8,7 @@ module audio_core #(
 )(
     input clk, input rst, input [2:0] key_in,
     input [1:0] timbre, input [2:0] volume, input test_en,
+    input [20:0] ext_gate,
     input signed [15:0] pitch_bend,
     input cfg_we, input [4:0] cfg_idx, input [31:0] cfg_fcw,
     output shld, output key_clk,
@@ -18,7 +19,8 @@ module audio_core #(
 );
     wire [20:0] raw;
     wire done, good, clip, under, over;
-    wire [20:0] gates = test_en ? 21'h022110 : keys;
+    // ext_gate lets the offline score player press keys alongside the player.
+    wire [20:0] gates = (test_en ? 21'h022110 : keys) | ext_gate;
     reg [15:0] a_cfg, d_cfg, s_cfg, r_cfg;
 
     // Instrument-specific amplitude envelopes. Durations are audio samples.

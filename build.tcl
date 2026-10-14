@@ -22,6 +22,8 @@ add_file src/clock/reset_sync.v
 add_file src/key/key_filter.v
 add_file src/key/scan165.v
 add_file src/key/button_debounce.v
+add_file src/key/key_long.v
+add_file src/song/song_player.v
 add_file src/synth/adsr.v
 add_file src/synth/div16.v
 add_file src/synth/mix21.v

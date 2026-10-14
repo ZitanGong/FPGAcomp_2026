@@ -28,7 +28,18 @@ module top #(
     reg [7:0]  scope_div=0;
     reg [15:0] por=16'hffff;
     wire rst=|por;
-    wire timbre_press,volume_down_press,volume_up_press;
+    wire key0_short,key0_long,key1_short,key1_long,key2_short,key2_long;
+    reg auto_mode=0;
+    reg song_sel=0;
+    wire [20:0] song_gate;
+    wire [19:0] song_elapsed;
+    // Progress in display pixels, computed once per audio clock in the audio
+    // domain so the HDMI pixel path only sees a plain compare.
+    reg [10:0] progress_px=0;
+    wire [32:0] prog_scaled = song_sel ? (song_elapsed * 32'd411)
+                                       : (song_elapsed * 32'd4369);
+    // Keyboard and score player share the same gate inputs to the engine.
+    wire [20:0] all_keys = keys | song_gate;
     wire [15:0] pcm_abs = pcm[15] ? (~pcm + 1'b1) : pcm;
 
     // 16-bit sample magnitude -> 8-bit display level, saturating at 255.
@@ -41,24 +52,52 @@ module top #(
     endfunction
 
     OSC #(.FREQ_DIV(4)) u_osc(.OSCOUT(clk));
-    button_debounce #(.COUNT(525000)) u_key0(clk,rst,key0_n,timbre_press);
-    button_debounce #(.COUNT(525000)) u_key1(clk,rst,key1_n,volume_down_press);
-    button_debounce #(.COUNT(525000)) u_key2(clk,rst,key2_n,volume_up_press);
+    // Short press keeps the previous function, holding a key for one second
+    // switches mode (KEY0) or song (KEY1/KEY2 while playing).
+    key_long #(.CLK_HZ(52500000),.LONG_MS(1000)) u_key0(
+        .clk(clk),.rst(rst),.key_n(key0_n),.level(),.press(key0_short),.long_press(key0_long));
+    key_long #(.CLK_HZ(52500000),.LONG_MS(1000)) u_key1(
+        .clk(clk),.rst(rst),.key_n(key1_n),.level(),.press(key1_short),.long_press(key1_long));
+    key_long #(.CLK_HZ(52500000),.LONG_MS(1000)) u_key2(
+        .clk(clk),.rst(rst),.key_n(key2_n),.level(),.press(key2_short),.long_press(key2_long));
+
+    // Offline score players: song 0 = little star, song 1 = normal no more.
+    wire [20:0] gate_s0,gate_s1;
+    wire [19:0] el_s0,el_s1;
+    wire done_s0,done_s1;
+    song_player #(.DEPTH(64),.FILE("rom/song_little_star.hex")) u_song0(
+        .clk(clk),.rst(rst),.ce(ce),.run(auto_mode && !song_sel),
+        .gate(gate_s0),.elapsed_ms(el_s0),.done(done_s0));
+    song_player #(.DEPTH(1024),.FILE("rom/song_normal_no_more.hex")) u_song1(
+        .clk(clk),.rst(rst),.ce(ce),.run(auto_mode && song_sel),
+        .gate(gate_s1),.elapsed_ms(el_s1),.done(done_s1));
+    assign song_gate = song_sel ? gate_s1 : gate_s0;
+    assign song_elapsed = song_sel ? el_s1 : el_s0;
     always @(posedge clk) begin
         if(rst) por<=por-1'b1;
         if(rst) begin
-            timbre<=0; volume<=3'd5; ref_div<=0;
+            timbre<=0; volume<=3'd5; ref_div<=0; auto_mode<=0; song_sel<=0;
             scope_keys<=0; scope_amp<=0; scope_peak<=0; scope_toggle<=0; scope_div<=0;
         end
         else begin
-            if(timbre_press) timbre<=timbre+1'b1;
-            if(volume_down_press && volume!=0) volume<=volume-1'b1;
-            else if(volume_up_press && volume!=7) volume<=volume+1'b1;
+            // Short presses keep the old behaviour.
+            if(key0_short) timbre<=timbre+1'b1;
+            if(key1_short && volume!=0) volume<=volume-1'b1;
+            else if(key2_short && volume!=7) volume<=volume+1'b1;
+            // Long presses: KEY0 toggles solo/auto, KEY1/KEY2 pick the song.
+            if(key0_long) auto_mode<=~auto_mode;
+            if(auto_mode) begin
+                if(key1_long) song_sel<=~song_sel;
+                if(key2_long) song_sel<=~song_sel;
+                // Returning to solo when the score runs out keeps the keyboard live.
+                if(song_sel ? done_s1 : done_s0) auto_mode<=1'b0;
+            end
+            progress_px <= prog_scaled[26:16];      // x1280/total, >>16
             ref_div<=ref_div+1'b1;
             // One display update every 128 audio samples (~2.7 ms at 48 kHz).
             if(valid) begin
                 if(scope_div==8'd127) begin
-                    scope_keys <= keys;
+                    scope_keys <= all_keys;
                     // The mixer runs one full-level note at about +-2700 LSB
                     // (GAIN=3, volume_gain=14, VSHIFT=9), so |pcm| >> 5 puts a
                     // single note near one third of the column and still leaves
@@ -80,6 +119,7 @@ module top #(
         .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
         .clk(clk),.rst(rst),.key_in(key_in),.timbre(timbre),.volume(volume),.test_en(1'b0),
+        .ext_gate(song_gate),
         .pitch_bend(16'sd0),
         .cfg_we(1'b0),.cfg_idx(5'd0),.cfg_fcw(32'd0),
         .shld(shld),.key_clk(key_clk),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
@@ -91,6 +131,11 @@ module top #(
         .amp(scope_amp),
         .sample_toggle(scope_toggle),
         .timbre(timbre),
+        .auto_mode(auto_mode),
+        .song_sel(song_sel),
+        .elapsed_ms(song_elapsed),
+        .total_ms(song_sel ? 20'd204000 : 20'd19200),
+        .progress_px(progress_px),
         .tmds_clk_n_0(tmds_clk_n_0),
         .tmds_clk_p_0(tmds_clk_p_0),
         .tmds_d_n_0(tmds_d_n_0),

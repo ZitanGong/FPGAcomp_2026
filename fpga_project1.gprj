@@ -10,6 +10,8 @@
         <File path="src/audio_core.v" type="file.verilog" enable="1"/>
         <File path="src/clock/reset_sync.v" type="file.verilog" enable="1"/>
         <File path="src/key/button_debounce.v" type="file.verilog" enable="1"/>
+        <File path="src/key/key_long.v" type="file.verilog" enable="1"/>
+        <File path="src/song/song_player.v" type="file.verilog" enable="1"/>
         <File path="src/key/key_filter.v" type="file.verilog" enable="1"/>
         <File path="src/key/scan165.v" type="file.verilog" enable="1"/>
         <File path="src/synth/adsr.v" type="file.verilog" enable="1"/>

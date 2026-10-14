@@ -5,6 +5,11 @@ module spectrum_scope_hdmi(
     input [7:0] amp,
     input sample_toggle,
     input [1:0] timbre,
+    input auto_mode,
+    input song_sel,
+    input [19:0] elapsed_ms,
+    input [19:0] total_ms,
+    input [10:0] progress_px,
     output tmds_clk_n_0,
     output tmds_clk_p_0,
     output [2:0] tmds_d_n_0,
@@ -286,6 +291,15 @@ module spectrum_scope_hdmi(
 
     wire in_panel = (pixel_x >= PANEL_X0) && (pixel_x < PANEL_X1) &&
                     (pixel_y >= PANEL_Y0) && (pixel_y < PANEL_Y1);
+
+    // Status decorations: an AUTO strip along the top edge, the selected song
+    // number in the existing digit font, and a progress bar under the labels.
+    wire auto_strip = auto_mode && (pixel_y < 14'd8);
+    wire song_digit_on = digit_pixel(song_sel ? 4'd2 : 4'd1, pixel_x, pixel_y,
+                                     14'd1236, 14'd16);
+    wire prog_bg = (pixel_y >= 14'd590) && (pixel_y < 14'd598) &&
+                   (pixel_x >= PANEL_X0) && (pixel_x < PANEL_X1);
+    wire prog_fill = prog_bg && (pixel_x < (PANEL_X0 + progress_px));
     wire grid_h = (pixel_y == Y_TOP) || (pixel_y == 14'd196) ||
                   (pixel_y == 14'd282) || (pixel_y == 14'd368) ||
                   (pixel_y == 14'd454) || (pixel_y == Y_BOT);
@@ -306,6 +320,14 @@ module spectrum_scope_hdmi(
             if(label_on)
                 pixel_color_comb = COL_LABEL;
         end
+        if(prog_bg)
+            pixel_color_comb = COL_TRACK;
+        if(prog_fill)
+            pixel_color_comb = COL_BAR;
+        if(song_digit_on)
+            pixel_color_comb = COL_LABEL;
+        if(auto_strip)
+            pixel_color_comb = COL_BAR;
     end
 
     reg [23:0] pixel_color;
