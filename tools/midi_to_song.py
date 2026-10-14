@@ -30,6 +30,23 @@ def note_name(n):
     return NOTES[n % 12] + str(n // 12 - 1)
 
 
+# The instrument has 21 white keys (C3..B5). MIDI pitches map onto them: white
+# keys exactly, black keys fold to the white key just below (a one-semitone
+# approximation that keeps the melody intact on a white-key keyboard).
+WHITE_POS = {0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6}
+FOLD_DOWN = {1: 0, 3: 2, 6: 5, 8: 7, 10: 9}
+
+
+def midi_to_key(m):
+    """Return (diatonic index 0..20, folded) for a MIDI pitch."""
+    octave = m // 12 - 1
+    pc = m % 12
+    folded = pc in FOLD_DOWN
+    if folded:
+        pc = FOLD_DOWN[pc]
+    return (octave - 3) * 7 + WHITE_POS[pc], folded
+
+
 def name_to_note(s):
     s = s.strip()
     letter = s[0].upper()
@@ -198,33 +215,40 @@ def main():
     else:
         notes = load_note_list(args.notes)
 
-    dropped = [n for n in notes if not (args.min <= n[1] <= args.max)]
-    kept = [n for n in notes if args.min <= n[1] <= args.max]
-    kept.sort(key=lambda n: n[0])
+    # (start_ms, original_pitch, key_index, folded, vel, end_ms)
+    conv = []
+    for start, pitch, vel, end in notes:
+        idx, folded = midi_to_key(pitch)
+        conv.append((start, pitch, idx, folded, vel, end))
+    kept = [c for c in conv if 0 <= c[2] <= 20]
+    dropped = [c for c in conv if not (0 <= c[2] <= 20)]
+    folded_n = sum(1 for c in kept if c[3])
+    kept.sort(key=lambda c: c[0])
 
     # A repeated pitch that starts exactly when the previous one ends would hold
     # the gate high and never re-articulate, so leave a small gap for those.
     GAP_MS = 30
     ends = {}
     trimmed = []
-    for start, pitch, vel, end in kept:
-        if pitch in ends and abs(ends[pitch] - start) < 1.0:
-            prev_start, prev_vel, prev_end = trimmed[-1][0], trimmed[-1][2], trimmed[-1][3]
-            if trimmed and trimmed[-1][1] == pitch:
-                trimmed[-1] = (prev_start, pitch, prev_vel, max(prev_start + 20.0, start - GAP_MS))
-        trimmed.append((start, pitch, vel, end))
-        ends[pitch] = end
+    last_of_key = {}
+    for start, pitch, idx, folded, vel, end in kept:
+        prev = last_of_key.get(idx)
+        if prev is not None and abs(trimmed[prev][5] - start) < 1.0:
+            p = trimmed[prev]
+            trimmed[prev] = (p[0], p[1], p[2], p[3], p[4], max(p[0] + 20.0, start - GAP_MS))
+        last_of_key[idx] = len(trimmed)
+        trimmed.append((start, pitch, idx, folded, vel, end))
     kept = trimmed
 
     # The player advances with "milliseconds until the next event", which is more
     # direct for a streaming ROM: delta_k = T(k+1) - T(k), last event 0.
     starts = [int(round(n[0])) for n in kept]
     events = []
-    for i, (start, pitch, vel, end) in enumerate(kept):
+    for i, (start, pitch, idx, folded, vel, end) in enumerate(kept):
         dur_ms = max(8, int(round(end - start)))
         gap = (starts[i + 1] - starts[i]) if i + 1 < len(kept) else 0
-        events.append((min(65535, max(0, gap)), pitch, min(255, max(1, dur_ms // 8)), vel))
-    total_ms = int(round(max((n[3] for n in kept), default=0.0)))
+        events.append((min(65535, max(0, gap)), idx, min(255, max(1, dur_ms // 8)), vel, pitch, folded))
+    total_ms = int(round(max((n[5] for n in kept), default=0.0)))
 
     out_hex = Path(args.outdir) / ("song_%s.hex" % args.name)
     # Readable listing goes to <name>_events.txt: <name>.txt is reserved for the
@@ -233,8 +257,8 @@ def main():
     Path(args.outdir).mkdir(parents=True, exist_ok=True)
     Path(args.listdir).mkdir(parents=True, exist_ok=True)
     with out_hex.open("w", encoding="ascii") as f:
-        for delta, pitch, dur, vel in events:
-            word = (delta << 48) | (pitch << 40) | (dur << 32) | (vel << 24) | (1 << 16)
+        for delta, idx, dur, vel, pitch, folded in events:
+            word = (delta << 48) | (idx << 40) | (dur << 32) | (vel << 24) | (1 << 16)
             f.write("%016x\n" % word)
         # Pad to a power of two so the RTL ROM depth is a compile-time constant
         # and every unused entry is an explicit no-op event.
@@ -243,15 +267,17 @@ def main():
             f.write("0000000000000000\n")
     with out_txt.open("w", encoding="utf-8") as f:
         t = 0
-        for delta, pitch, dur, vel in events:
+        for delta, idx, dur, vel, pitch, folded in events:
             t += delta
-            f.write("%7d ms  %-4s  %4d ms  vel=%d\n" % (t, note_name(pitch), dur * 8, vel))
+            f.write("%7d ms  %-4s%s  %4d ms  vel=%d  key=%2d\n"
+                    % (t, note_name(pitch), "*" if folded else " ", dur * 8, vel, idx))
 
-    print("events=%d  total=%.1f s  dropped(out of range)=%d" % (len(events), total_ms / 1000.0, len(dropped)))
+    print("events=%d  total=%.1f s  folded(black key)=%d  dropped(out of range)=%d"
+          % (len(events), total_ms / 1000.0, folded_n, len(dropped)))
     print("rom depth (padded) = %d" % depth)
     if dropped:
-        print("dropped pitch range: %s..%s" % (note_name(min(p for _, p, _, _ in dropped)),
-                                              note_name(max(p for _, p, _, _ in dropped))))
+        print("dropped pitch range: %s..%s" % (note_name(min(p[1] for p in dropped)),
+                                              note_name(max(p[1] for p in dropped))))
     print("wrote %s" % out_hex)
     print("wrote %s" % out_txt)
 

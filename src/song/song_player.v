@@ -21,6 +21,28 @@ module song_player #(
     reg [63:0] mem[0:DEPTH-1];
     initial $readmemh(FILE, mem);
 
+    // Diatonic pitch index (0 = C3 .. 20 = B5) -> physical key index. The
+    // 74HC165 chain does not start on C, so the keyboard order is a permutation;
+    // this is the same table the spectrum display uses to label its bars.
+    function [4:0] key_index;
+        input [4:0] p;
+        begin
+            case(p)
+                5'd0:  key_index=5'd4;   5'd1:  key_index=5'd5;
+                5'd2:  key_index=5'd6;   5'd3:  key_index=5'd0;
+                5'd4:  key_index=5'd1;   5'd5:  key_index=5'd2;
+                5'd6:  key_index=5'd3;   5'd7:  key_index=5'd11;
+                5'd8:  key_index=5'd12;  5'd9:  key_index=5'd13;
+                5'd10: key_index=5'd7;   5'd11: key_index=5'd8;
+                5'd12: key_index=5'd9;   5'd13: key_index=5'd10;
+                5'd14: key_index=5'd18;  5'd15: key_index=5'd19;
+                5'd16: key_index=5'd20;  5'd17: key_index=5'd14;
+                5'd18: key_index=5'd15;  5'd19: key_index=5'd16;
+                default: key_index=5'd17;
+            endcase
+        end
+    endfunction
+
     // One millisecond from the 51.27 kHz sample enable: each ce advances
     // 1000/51269 ms, accumulated in 1/51269 ms units so the tempo does not drift.
     localparam integer CE_PER_SEC = 51269;
@@ -70,8 +92,9 @@ module song_player #(
                 // next deadline accumulates on the previous one rather than on
                 // the current time (which would fire everything one gap early).
                 due_at <= due_at + ev_delta;
-                if(ev_note>=8'd48 && ev_note<=8'd83 && ev_dur!=8'd0)
-                    hold_ms[ev_note-8'd48] <= {ev_dur,3'b000};   // 8 ms units -> ms
+                // ev_note is a diatonic index 0..20 (C3..B5), not a MIDI pitch.
+                if(ev_note<=8'd20 && ev_dur!=8'd0)
+                    hold_ms[key_index(ev_note[4:0])] <= {ev_dur,3'b000};  // 8 ms units
             end
 
             for(i=0;i<21;i=i+1) gate[i] <= (hold_ms[i]!=16'd0);
