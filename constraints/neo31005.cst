@@ -14,8 +14,6 @@ IO_LOC "key_in[0]" AA19;
 IO_LOC "key_in[1]" R17;
 // PMOD0_IO4 (J9 pin 7), moved off the SDRAM0 write-enable signal.
 IO_LOC "key_in[2]" P16;
-// Frame debug: SDRAM0_A1 / J13-38. D19 / J13-37 is now led_clk.
-IO_LOC "dbg_frame" E19;
 IO_LOC "dbg_key" R18;
 IO_LOC "dbg_err" T18;
 IO_PORT "shld" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
@@ -23,7 +21,6 @@ IO_PORT "key_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "key_in[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_PORT "key_in[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_PORT "key_in[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-IO_PORT "dbg_frame" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "dbg_key" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "dbg_err" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_LOC "dbg_ref" AA20;
@@ -32,6 +29,9 @@ IO_LOC "dbg_rst" AB21;
 IO_PORT "dbg_ref" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "dbg_lock" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "dbg_rst" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+// DVI/HDMI direction: 1 = TX, 0 = RX.
+IO_LOC "dvi_dir_sel" T14;
+IO_PORT "dvi_dir_sel" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_LOC "hp_bclk" Y17;
 IO_LOC "hp_ws" AB17;
 IO_LOC "hp_sd" AA16;
@@ -41,18 +41,27 @@ IO_PORT "hp_ws" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "hp_sd" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "pa_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
 
-// MPR121: J13-1/3/5. GND is J13-12, NOT J13-2. Supply 3.3 V.
-IO_LOC "touch_scl" E14;
-IO_LOC "touch_sda" C15;
-IO_LOC "touch_irq_n" B13;
-IO_PORT "touch_scl" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
-IO_PORT "touch_sda" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
-IO_PORT "touch_irq_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-// LED DATA / CLK / STCP: J13-35 / J13-37 / J13-39.
-IO_LOC "led_data" C20;
-IO_LOC "led_clk" D19;
-IO_LOC "led_lat" C19;
+// External I2S breakout for an off-board DAC. J13 pin 28/37/38/39 carry the
+// SDRAM0_A0..A3 nets; SDRAM0 is unused in this design, and SDRAM address pins
+// are inputs on the memory side, so driving them here is safe.
+IO_LOC "ext_i2s_bclk" D19;
+IO_LOC "ext_i2s_lrck" E19;
+IO_LOC "ext_i2s_din"  C19;
+IO_LOC "ext_i2s_mclk" C18;
+IO_PORT "ext_i2s_bclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "ext_i2s_lrck" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "ext_i2s_din"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "ext_i2s_mclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 
-IO_PORT "led_data" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
-IO_PORT "led_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
-IO_PORT "led_lat" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+// HDMI/DVI output pins, same connector as the HDMI colorbar example.
+IO_LOC "hdmi_clk" V22;
+IO_PORT "hdmi_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=OFF;
+
+IO_LOC "tmds_d_p_0[0]" J14,H14;
+IO_PORT "tmds_d_p_0[0]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC "tmds_d_p_0[1]" J15,H15;
+IO_PORT "tmds_d_p_0[1]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC "tmds_d_p_0[2]" K17,J17;
+IO_PORT "tmds_d_p_0[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC "tmds_clk_p_0" G15,G16;
+IO_PORT "tmds_clk_p_0" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;

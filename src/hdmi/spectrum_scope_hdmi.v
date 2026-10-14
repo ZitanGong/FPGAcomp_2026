@@ -1,0 +1,344 @@
+module spectrum_scope_hdmi(
+    input hdmi_clk,
+    input ext_rst,
+    input [20:0] keys,
+    input [7:0] amp,
+    input sample_toggle,
+    input [1:0] timbre,
+    output tmds_clk_n_0,
+    output tmds_clk_p_0,
+    output [2:0] tmds_d_n_0,
+    output [2:0] tmds_d_p_0
+);
+
+    localparam X_START  = 14'd44;
+    localparam BAR_PITCH= 14'd58;
+    localparam BAR_W    = 14'd42;
+    localparam Y_TOP    = 14'd110;
+    localparam Y_BOT    = 14'd540;
+    localparam LABEL_Y  = 14'd568;
+    localparam PANEL_X0 = 14'd20;
+    localparam PANEL_X1 = 14'd1260;
+    localparam PANEL_Y0 = 14'd84;
+    localparam PANEL_Y1 = 14'd612;
+
+    localparam [23:0] COL_BG     = 24'h080C12;
+    localparam [23:0] COL_PANEL  = 24'h0F1822;
+    localparam [23:0] COL_GRID   = 24'h1C3040;
+    localparam [23:0] COL_TRACK  = 24'h152230;
+    localparam [23:0] COL_BAR    = 24'h00D8FF;
+    localparam [23:0] COL_LABEL  = 24'hC8D8E8;
+
+    wire pixel_clk;
+    wire pixel_clk_5x;
+    wire pll_lock;
+    wire hdmi_rst;
+
+    Gowin_PLL_HDMI pll_inst(
+        .lock(pll_lock),
+        .clkout0(pixel_clk),
+        .clkout1(pixel_clk_5x),
+        .clkin(hdmi_clk)
+    );
+
+    reset_sync reset_inst(
+        .clk(pixel_clk),
+        .rst_n(ext_rst),
+        .lock(pll_lock),
+        .rst(hdmi_rst)
+    );
+
+    wire [13:0] pixel_x;
+    wire [13:0] pixel_y;
+    wire video_vsync;
+    wire video_hsync;
+    wire video_den;
+
+    video_timing_ctrl video_timing_inst(
+        .pixel_clock(pixel_clk),
+        .reset(hdmi_rst),
+        .ext_sync(1'b0),
+        .timing_h_pos(),
+        .timing_v_pos(),
+        .pixel_x(pixel_x),
+        .pixel_y(pixel_y),
+        .video_vsync(video_vsync),
+        .video_hsync(video_hsync),
+        .video_den(video_den),
+        .video_line_start()
+    );
+
+    reg [1:0] toggle_sync;
+    wire sample_edge = toggle_sync[1] ^ toggle_sync[0];
+
+    always @(posedge pixel_clk) begin
+        if(hdmi_rst)
+            toggle_sync <= 2'b00;
+        else
+            toggle_sync <= {toggle_sync[0], sample_toggle};
+    end
+
+    // Physical 74HC165 scan order -> pitch order C3..B5.
+    function [4:0] pitch_source;
+        input [4:0] p;
+        begin
+            case(p)
+                5'd0:  pitch_source=5'd4;   // C3
+                5'd1:  pitch_source=5'd5;   // D3
+                5'd2:  pitch_source=5'd6;   // E3
+                5'd3:  pitch_source=5'd0;   // F3
+                5'd4:  pitch_source=5'd1;   // G3
+                5'd5:  pitch_source=5'd2;   // A3
+                5'd6:  pitch_source=5'd3;   // B3
+                5'd7:  pitch_source=5'd11;  // C4
+                5'd8:  pitch_source=5'd12;  // D4
+                5'd9:  pitch_source=5'd13;  // E4
+                5'd10: pitch_source=5'd7;   // F4
+                5'd11: pitch_source=5'd8;   // G4
+                5'd12: pitch_source=5'd9;   // A4
+                5'd13: pitch_source=5'd10;  // B4
+                5'd14: pitch_source=5'd18;  // C5
+                5'd15: pitch_source=5'd19;  // D5
+                5'd16: pitch_source=5'd20;  // E5
+                5'd17: pitch_source=5'd14;  // F5
+                5'd18: pitch_source=5'd15;  // G5
+                5'd19: pitch_source=5'd16;  // A5
+                default: pitch_source=5'd17; // B5
+            endcase
+        end
+    endfunction
+
+    // Integer equal-tempered frequencies, three digits under each bar.
+    function [3:0] freq_digit;
+        input [4:0] idx;
+        input [1:0] sel;
+        begin
+            freq_digit = 4'd0;
+            case(idx)
+                5'd0:  case(sel) 2'd0:freq_digit=4'd1; 2'd1:freq_digit=4'd3; default:freq_digit=4'd1; endcase // 131
+                5'd1:  case(sel) 2'd0:freq_digit=4'd1; 2'd1:freq_digit=4'd4; default:freq_digit=4'd7; endcase // 147
+                5'd2:  case(sel) 2'd0:freq_digit=4'd1; 2'd1:freq_digit=4'd6; default:freq_digit=4'd5; endcase // 165
+                5'd3:  case(sel) 2'd0:freq_digit=4'd1; 2'd1:freq_digit=4'd7; default:freq_digit=4'd5; endcase // 175
+                5'd4:  case(sel) 2'd0:freq_digit=4'd1; 2'd1:freq_digit=4'd9; default:freq_digit=4'd6; endcase // 196
+                5'd5:  case(sel) 2'd0:freq_digit=4'd2; 2'd1:freq_digit=4'd2; default:freq_digit=4'd0; endcase // 220
+                5'd6:  case(sel) 2'd0:freq_digit=4'd2; 2'd1:freq_digit=4'd4; default:freq_digit=4'd7; endcase // 247
+                5'd7:  case(sel) 2'd0:freq_digit=4'd2; 2'd1:freq_digit=4'd6; default:freq_digit=4'd2; endcase // 262
+                5'd8:  case(sel) 2'd0:freq_digit=4'd2; 2'd1:freq_digit=4'd9; default:freq_digit=4'd4; endcase // 294
+                5'd9:  case(sel) 2'd0:freq_digit=4'd3; 2'd1:freq_digit=4'd3; default:freq_digit=4'd0; endcase // 330
+                5'd10: case(sel) 2'd0:freq_digit=4'd3; 2'd1:freq_digit=4'd4; default:freq_digit=4'd9; endcase // 349
+                5'd11: case(sel) 2'd0:freq_digit=4'd3; 2'd1:freq_digit=4'd9; default:freq_digit=4'd2; endcase // 392
+                5'd12: case(sel) 2'd0:freq_digit=4'd4; 2'd1:freq_digit=4'd4; default:freq_digit=4'd0; endcase // 440
+                5'd13: case(sel) 2'd0:freq_digit=4'd4; 2'd1:freq_digit=4'd9; default:freq_digit=4'd4; endcase // 494
+                5'd14: case(sel) 2'd0:freq_digit=4'd5; 2'd1:freq_digit=4'd2; default:freq_digit=4'd3; endcase // 523
+                5'd15: case(sel) 2'd0:freq_digit=4'd5; 2'd1:freq_digit=4'd8; default:freq_digit=4'd7; endcase // 587
+                5'd16: case(sel) 2'd0:freq_digit=4'd6; 2'd1:freq_digit=4'd5; default:freq_digit=4'd9; endcase // 659
+                5'd17: case(sel) 2'd0:freq_digit=4'd6; 2'd1:freq_digit=4'd9; default:freq_digit=4'd8; endcase // 698
+                5'd18: case(sel) 2'd0:freq_digit=4'd7; 2'd1:freq_digit=4'd8; default:freq_digit=4'd4; endcase // 784
+                5'd19: case(sel) 2'd0:freq_digit=4'd8; 2'd1:freq_digit=4'd8; default:freq_digit=4'd0; endcase // 880
+                default: case(sel) 2'd0:freq_digit=4'd9; 2'd1:freq_digit=4'd8; default:freq_digit=4'd8; endcase // 988
+            endcase
+        end
+    endfunction
+
+    function [4:0] digit_row;
+        input [3:0] d;
+        input [2:0] row;
+        begin
+            case(d)
+                4'd0: case(row) 3'd0:digit_row=5'b01110;3'd1:digit_row=5'b10001;3'd2:digit_row=5'b10011;3'd3:digit_row=5'b10101;3'd4:digit_row=5'b11001;3'd5:digit_row=5'b10001;default:digit_row=5'b01110; endcase
+                4'd1: case(row) 3'd0:digit_row=5'b00100;3'd1:digit_row=5'b01100;3'd2:digit_row=5'b00100;3'd3:digit_row=5'b00100;3'd4:digit_row=5'b00100;3'd5:digit_row=5'b00100;default:digit_row=5'b01110; endcase
+                4'd2: case(row) 3'd0:digit_row=5'b01110;3'd1:digit_row=5'b10001;3'd2:digit_row=5'b00001;3'd3:digit_row=5'b00010;3'd4:digit_row=5'b00100;3'd5:digit_row=5'b01000;default:digit_row=5'b11111; endcase
+                4'd3: case(row) 3'd0:digit_row=5'b11110;3'd1:digit_row=5'b00001;3'd2:digit_row=5'b00001;3'd3:digit_row=5'b01110;3'd4:digit_row=5'b00001;3'd5:digit_row=5'b00001;default:digit_row=5'b11110; endcase
+                4'd4: case(row) 3'd0:digit_row=5'b00010;3'd1:digit_row=5'b00110;3'd2:digit_row=5'b01010;3'd3:digit_row=5'b10010;3'd4:digit_row=5'b11111;3'd5:digit_row=5'b00010;default:digit_row=5'b00010; endcase
+                4'd5: case(row) 3'd0:digit_row=5'b11111;3'd1:digit_row=5'b10000;3'd2:digit_row=5'b10000;3'd3:digit_row=5'b11110;3'd4:digit_row=5'b00001;3'd5:digit_row=5'b00001;default:digit_row=5'b11110; endcase
+                4'd6: case(row) 3'd0:digit_row=5'b01110;3'd1:digit_row=5'b10000;3'd2:digit_row=5'b10000;3'd3:digit_row=5'b11110;3'd4:digit_row=5'b10001;3'd5:digit_row=5'b10001;default:digit_row=5'b01110; endcase
+                4'd7: case(row) 3'd0:digit_row=5'b11111;3'd1:digit_row=5'b00001;3'd2:digit_row=5'b00010;3'd3:digit_row=5'b00100;3'd4:digit_row=5'b01000;3'd5:digit_row=5'b01000;default:digit_row=5'b01000; endcase
+                4'd8: case(row) 3'd0:digit_row=5'b01110;3'd1:digit_row=5'b10001;3'd2:digit_row=5'b10001;3'd3:digit_row=5'b01110;3'd4:digit_row=5'b10001;3'd5:digit_row=5'b10001;default:digit_row=5'b01110; endcase
+                default: case(row) 3'd0:digit_row=5'b01110;3'd1:digit_row=5'b10001;3'd2:digit_row=5'b10001;3'd3:digit_row=5'b01111;3'd4:digit_row=5'b00001;3'd5:digit_row=5'b00001;default:digit_row=5'b01110; endcase
+            endcase
+        end
+    endfunction
+
+    function digit_pixel;
+        input [3:0] d;
+        input [13:0] px;
+        input [13:0] py;
+        input [13:0] bx;
+        input [13:0] by;
+        reg [4:0] row_bits;
+        begin
+            digit_pixel = 1'b0;
+            if((px >= bx) && (px < (bx + 14'd10)) &&
+               (py >= by) && (py < (by + 14'd14))) begin
+                row_bits = digit_row(d, (py - by) >> 1);
+                digit_pixel = row_bits[4 - ((px - bx) >> 1)];
+            end
+        end
+    endfunction
+
+    reg [7:0] bar_level [0:20];
+    // Top edge of each bar, precomputed so the per-pixel path is a compare only.
+    reg [13:0] bar_top_r [0:20];
+
+    // NOTE_GAIN in synth21.v tapers the upper octaves (B5 sits at 31% of the
+    // low octave), which would show up as much shorter bars for high keys, so
+    // lift those keys back up. The physical-model timbre (2) uses a flat
+    // KS_NOTE_GAIN and needs no lift.
+    function [1:0] octave_lift;
+        input [4:0] idx;
+        begin
+            case(idx)
+                5'd7,5'd8,5'd9,5'd10,5'd11,5'd12,5'd13: octave_lift = 2'd2;
+                5'd14,5'd15,5'd16,5'd17,5'd18,5'd19,5'd20: octave_lift = 2'd3;
+                default: octave_lift = 2'd1;
+            endcase
+        end
+    endfunction
+
+    function [7:0] boost_level;
+        input [7:0] lvl;
+        input [4:0] idx;
+        reg [9:0] lifted;
+        begin
+            lifted = (timbre == 2'd2)
+                   ? {2'b00, lvl}
+                   : {2'b00, lvl} * {8'd0, octave_lift(idx)};
+            boost_level = (lifted > 10'd255) ? 8'hFF : lifted[7:0];
+        end
+    endfunction
+
+    integer level_i;
+    reg [4:0] level_src;
+    reg [7:0] level_target;
+    reg [7:0] level_delta;
+    reg [7:0] level_next;
+    reg [13:0] top_calc;
+
+    always @(posedge pixel_clk) begin
+        if(hdmi_rst) begin
+            for(level_i=0; level_i<21; level_i=level_i+1) begin
+                bar_level[level_i] <= 8'd0;
+                bar_top_r[level_i] <= Y_BOT + 14'd1;
+            end
+        end else if(sample_edge) begin
+            for(level_i=0; level_i<21; level_i=level_i+1) begin
+                // Height is derived from the level latched at the previous
+                // update, so the multiply/subtract chain is not stacked behind
+                // the envelope update in the same cycle. One update is 2.7 ms.
+                top_calc = (bar_level[level_i] << 4) + (bar_level[level_i] << 3)
+                         + (bar_level[level_i] << 1) + bar_level[level_i]; // level * 27
+                top_calc = top_calc >> 4;
+                if(bar_level[level_i] == 8'd0)
+                    bar_top_r[level_i] <= Y_BOT + 14'd1;
+                else
+                    bar_top_r[level_i] <= Y_BOT - top_calc;
+
+                level_src = pitch_source(level_i);
+                level_target = keys[level_src] ? boost_level(amp, level_src) : 8'd0;
+                if(level_target > bar_level[level_i]) begin
+                    level_delta = level_target - bar_level[level_i];
+                    level_next = bar_level[level_i] + (level_delta >> 1) + 1'b1;
+                end else if(bar_level[level_i] > 8'd5) begin
+                    level_next = bar_level[level_i] - ((bar_level[level_i] >> 3) + 1'b1);
+                end else begin
+                    level_next = 8'd0;
+                end
+                bar_level[level_i] <= level_next;
+            end
+        end
+    end
+
+    integer draw_i;
+    reg [13:0] bar_x;
+    reg bar_track_on;
+    reg bar_fill_on;
+
+    always @* begin
+        bar_track_on = 1'b0;
+        bar_fill_on = 1'b0;
+        bar_x = X_START;
+        for(draw_i=0; draw_i<21; draw_i=draw_i+1) begin
+            bar_x = X_START + draw_i * BAR_PITCH;
+            if((pixel_x >= bar_x) && (pixel_x < (bar_x + BAR_W)) &&
+               (pixel_y >= Y_TOP) && (pixel_y < Y_BOT)) begin
+                bar_track_on = 1'b1;
+                if(pixel_y >= bar_top_r[draw_i])
+                    bar_fill_on = 1'b1;
+            end
+        end
+    end
+
+    integer label_i;
+    reg [13:0] label_x;
+    reg label_on;
+
+    always @* begin
+        label_on = 1'b0;
+        label_x = X_START;
+        for(label_i=0; label_i<21; label_i=label_i+1) begin
+            label_x = X_START + label_i * BAR_PITCH + 14'd3;
+            if(digit_pixel(freq_digit(label_i, 2'd0), pixel_x, pixel_y, label_x, LABEL_Y) ||
+               digit_pixel(freq_digit(label_i, 2'd1), pixel_x, pixel_y, label_x + 14'd12, LABEL_Y) ||
+               digit_pixel(freq_digit(label_i, 2'd2), pixel_x, pixel_y, label_x + 14'd24, LABEL_Y))
+                label_on = 1'b1;
+        end
+    end
+
+    wire in_panel = (pixel_x >= PANEL_X0) && (pixel_x < PANEL_X1) &&
+                    (pixel_y >= PANEL_Y0) && (pixel_y < PANEL_Y1);
+    wire grid_h = (pixel_y == Y_TOP) || (pixel_y == 14'd196) ||
+                  (pixel_y == 14'd282) || (pixel_y == 14'd368) ||
+                  (pixel_y == 14'd454) || (pixel_y == Y_BOT);
+    wire grid_v = (pixel_x == 14'd31) || (pixel_x == 14'd1250);
+
+    reg [23:0] pixel_color_comb;
+
+    always @* begin
+        pixel_color_comb = COL_BG;
+        if(in_panel) begin
+            pixel_color_comb = COL_PANEL;
+            if(grid_h || grid_v)
+                pixel_color_comb = COL_GRID;
+            if(bar_track_on)
+                pixel_color_comb = COL_TRACK;
+            if(bar_fill_on)
+                pixel_color_comb = COL_BAR;
+            if(label_on)
+                pixel_color_comb = COL_LABEL;
+        end
+    end
+
+    reg [23:0] pixel_color;
+    reg [2:0] den_pipe;
+    reg [2:0] hsync_pipe;
+    reg [2:0] vsync_pipe;
+
+    always @(posedge pixel_clk) begin
+        if(hdmi_rst) begin
+            pixel_color <= 24'h000000;
+            den_pipe <= 3'b000;
+            hsync_pipe <= 3'b000;
+            vsync_pipe <= 3'b000;
+        end else begin
+            pixel_color <= pixel_color_comb;
+            den_pipe <= {den_pipe[1:0], video_den};
+            hsync_pipe <= {hsync_pipe[1:0], video_hsync};
+            vsync_pipe <= {vsync_pipe[1:0], video_vsync};
+        end
+    end
+
+    dvi_tx_top dvi_tx_top_inst(
+        .pixel_clock(pixel_clk),
+        .ddr_bit_clock(pixel_clk_5x),
+        .reset(hdmi_rst),
+        .den(den_pipe[2]),
+        .hsync(hsync_pipe[2]),
+        .vsync(vsync_pipe[2]),
+        .pixel_data(pixel_color),
+        .tmds_clk({tmds_clk_p_0, tmds_clk_n_0}),
+        .tmds_d0({tmds_d_p_0[0], tmds_d_n_0[0]}),
+        .tmds_d1({tmds_d_p_0[1], tmds_d_n_0[1]}),
+        .tmds_d2({tmds_d_p_0[2], tmds_d_n_0[2]})
+    );
+
+endmodule

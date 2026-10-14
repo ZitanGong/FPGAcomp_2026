@@ -10,6 +10,7 @@ module touch_led #(
     input clk, input rst, input irq_n, inout scl, inout sda,
     output led_data, output led_clk, output led_lat,
     output signed [15:0] bend, output active,
+    output [79:0] filt_out, output [79:0] base_out, output valid_out,
     output ready, output fault
 );
     wire [7:0] touch;
@@ -28,6 +29,9 @@ module touch_led #(
         .clk(clk),.rst(rst),.valid(valid),.ready(ready),
         .filt(filt),.base(base),.touch(touch),
         .bend(bend),.active(active));
+    assign filt_out = filt;
+    assign base_out = base;
+    assign valid_out = valid;
     led595 #(.CLK_HZ(CLK_HZ)) u_led(
         .clk(clk),.rst(rst),.leds(leds),.data(led_data),.sclk(led_clk),.lat(led_lat));
 endmodule

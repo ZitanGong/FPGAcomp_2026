@@ -14,3 +14,13 @@
 /transcript
 /.Xil/
 /sim_out/
+/piano_before_20261006/
+!/impl/pnr/ao_0_piano_reference.fs
+/reports/
+__pycache__/
+/timing_before_20261006/
+/piano_multiregister_before_20261006/
+/piano_hybrid_before_20261006/
+!/impl/pnr/ao_0_piano_hybrid_v4.fs
+!/impl/pnr/ao_0_piano_register_v3.fs
+!/impl/pnr/ao_0_piano_timing_v2.fs

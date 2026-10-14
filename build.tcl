@@ -8,6 +8,14 @@ add_file src/touch/touch_map.v
 add_file src/touch/led595.v
 add_file src/touch/touch_led.v
 add_file src/touch/touch_expr.v
+add_file src/hdmi/touch_scope_hdmi.v
+add_file src/hdmi/spectrum_scope_hdmi.v
+add_file src/hdmi/video_timing_ctrl.v
+add_file src/hdmi/gowin_pll_hdmi.v
+add_file src/hdmi/dvi-tx/dvi_tx_top.v
+add_file src/hdmi/dvi-tx/dvi_tx_tmds_enc.v
+add_file src/hdmi/dvi-tx/dvi_tx_tmds_phy.v
+add_file src/hdmi/dvi-tx/dvi_tx_clk_drv.v
 add_file src/audio/i2s_tx.v
 add_file src/audio/pt8211_tx.v
 add_file src/clock/reset_sync.v
@@ -20,10 +28,10 @@ add_file src/synth/mix21.v
 add_file src/synth/sine_rom.v
 add_file src/synth/synth21.v
 add_file src/synth/voice.v
+add_file src/synth/piano_modal.v
 add_file constraints/neo31005.cst
 add_file constraints/audio.sdc
-add_file -type gao src/touch_dbg.rao
-
+add_file constraints/hdmi.sdc
 set_option -top_module top
 set_option -verilog_std v2001
 set_option -output_base_name synth21
@@ -39,16 +47,4 @@ foreach line [split $cst "\n"] {
         dict set used_pins $pin $port
     }
 }
-set pins_ok 1
-foreach port {led_data led_clk led_lat} {
-    if {![regexp -line "^IO_LOC +\"$port\" +\[A-Z\]+\[0-9\]+;" $cst]} {
-        puts "LED pin not assigned: $port (constraints/neo31005.cst)"
-        set pins_ok 0
-    }
-}
-if {$pins_ok} {
-    run all
-} else {
-    run syn
-    puts "SYNTHESIS ONLY: assign all three LED pins before place-and-route."
-}
+run all

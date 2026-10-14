@@ -1,0 +1,160 @@
+{
+  "source": "钢琴长按短按.wav",
+  "sample_rate": 48000,
+  "duration_s": 5.200770833333333,
+  "onsets_s": [
+    0.201,
+    3.865
+  ],
+  "fundamental_hz": 262.107848008304,
+  "midi_note": 60.03188433121288,
+  "stiffness_B": 0.00031522968687883895,
+  "partials": [
+    {
+      "harmonic": 1,
+      "frequency_hz": 262.107848008304,
+      "ratio": 1.0,
+      "initial_phase_radians": 2.6328024179566523,
+      "fast_amplitude": 0.04509179191323584,
+      "slow_amplitude": 0.2552296023982063,
+      "fast_tau_s": 0.03,
+      "slow_tau_s": 2.0,
+      "fit_relative_error": 0.05265876368758412
+    },
+    {
+      "harmonic": 2,
+      "frequency_hz": 524.4980785480171,
+      "ratio": 2.0010773524469214,
+      "initial_phase_radians": -0.6901324416699262,
+      "fast_amplitude": 0.26350205869568294,
+      "slow_amplitude": 0.03783422591252753,
+      "fast_tau_s": 0.6,
+      "slow_tau_s": 6.0,
+      "fit_relative_error": 0.031145930060350553
+    },
+    {
+      "harmonic": 3,
+      "frequency_hz": 787.3891143533594,
+      "ratio": 3.0040653888715827,
+      "initial_phase_radians": 1.7054006108801512,
+      "fast_amplitude": 0.11005034952324758,
+      "slow_amplitude": 0.010005001635056132,
+      "fast_tau_s": 0.4,
+      "slow_tau_s": 6.0,
+      "fit_relative_error": 0.16616275711621403
+    },
+    {
+      "harmonic": 4,
+      "frequency_hz": 1050.8742427087475,
+      "ratio": 4.009320021106174,
+      "initial_phase_radians": 3.4271797279880047,
+      "fast_amplitude": 0.10638797746471516,
+      "slow_amplitude": 0.04632868897726485,
+      "fast_tau_s": 0.4,
+      "slow_tau_s": 2.0,
+      "fit_relative_error": 0.09197552227288419
+    },
+    {
+      "harmonic": 5,
+      "frequency_hz": 1315.5129915019666,
+      "ratio": 5.018975973051707,
+      "initial_phase_radians": -1.2991764484230641,
+      "fast_amplitude": 0.06811262817990298,
+      "slow_amplitude": 0.05063757413332991,
+      "fast_tau_s": 0.18,
+      "slow_tau_s": 1.0,
+      "fit_relative_error": 0.10810857273562587
+    },
+    {
+      "harmonic": 6,
+      "frequency_hz": 1581.3564895008335,
+      "ratio": 6.033228312380534,
+      "initial_phase_radians": 0.15350301052029725,
+      "fast_amplitude": 0.026667523576988733,
+      "slow_amplitude": 0.0446148538750964,
+      "fast_tau_s": 0.4,
+      "slow_tau_s": 0.5,
+      "fit_relative_error": 0.15491423896548584
+    },
+    {
+      "harmonic": 7,
+      "frequency_hz": 1848.9404727727722,
+      "ratio": 7.054120991883443,
+      "initial_phase_radians": 0.25919141520067046,
+      "fast_amplitude": 0.29531946036265216,
+      "slow_amplitude": 0.043388696099532484,
+      "fast_tau_s": 0.05,
+      "slow_tau_s": 1.0,
+      "fit_relative_error": 0.16547878067681904
+    },
+    {
+      "harmonic": 8,
+      "frequency_hz": 2118.067173627724,
+      "ratio": 8.08089948363782,
+      "initial_phase_radians": 2.901670092099792,
+      "fast_amplitude": 0.08812735330893935,
+      "slow_amplitude": 0.027771579667180538,
+      "fast_tau_s": 0.25,
+      "slow_tau_s": 1.0,
+      "fit_relative_error": 0.12053327265373596
+    },
+    {
+      "harmonic": 9,
+      "frequency_hz": 2390.050994282971,
+      "ratio": 9.118578525764898,
+      "initial_phase_radians": 0.681877742581278,
+      "fast_amplitude": 0.012699889262890516,
+      "slow_amplitude": 0.0013008988007206235,
+      "fast_tau_s": 0.12,
+      "slow_tau_s": 1.0,
+      "fit_relative_error": 0.46526666602000455
+    },
+    {
+      "harmonic": 10,
+      "frequency_hz": 2662.8572592494916,
+      "ratio": 10.159395376689094,
+      "initial_phase_radians": 0.4455831994887831,
+      "fast_amplitude": 0.033105318695742694,
+      "slow_amplitude": 0.00807985660939096,
+      "fast_tau_s": 0.08,
+      "slow_tau_s": 0.75,
+      "fit_relative_error": 0.16946036732358127
+    },
+    {
+      "harmonic": 11,
+      "frequency_hz": 2938.802788180876,
+      "ratio": 11.212189221010162,
+      "initial_phase_radians": -0.12762651065070352,
+      "fast_amplitude": 0.014883900503805935,
+      "slow_amplitude": 0.010130814846437802,
+      "fast_tau_s": 0.08,
+      "slow_tau_s": 0.5,
+      "fit_relative_error": 0.23635387518725162
+    },
+    {
+      "harmonic": 12,
+      "frequency_hz": 3216.83003045995,
+      "ratio": 12.272925266846782,
+      "initial_phase_radians": 0.4056189995309927,
+      "fast_amplitude": 0.04586891308506017,
+      "slow_amplitude": 0.008885588546587353,
+      "fast_tau_s": 0.12,
+      "slow_tau_s": 0.5,
+      "fit_relative_error": 0.153907836441607
+    }
+  ],
+  "short_release_fit": {
+    "inferred_keyup_s": 0.19499999999999998,
+    "additional_tau_s": 0.2,
+    "amplitude_scale": 0.8121962193370726,
+    "error": 0.13455988661796225
+  },
+  "short_release_finite_fit": {
+    "inferred_keyup_s": 0.01,
+    "duration_s": 0.6100000000000003,
+    "power": 1.0,
+    "amplitude_scale": 0.9796826791853492,
+    "error": 0.058718139284995745
+  },
+  "limitations": "One pitch/velocity; release time is not directly labelled. Stereo/room beating is not identified as string detuning."
+}

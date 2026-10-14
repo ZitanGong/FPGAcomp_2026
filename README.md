@@ -1,12 +1,150 @@
 # Tang Mega NEO 138K 实时多音色合成器
 
-version:2026.10.04
+version:2026.10.14
 
 MPR121 八段触摸分别控制八对 LED：P1→LED1、2，依次到 P8→LED15、16，松手熄灭。触摸条同时用于 Hammond 拉杆风琴的连续弯音，第一次接触位置为锚点，之后相对锚点滑动。依据通道错位的实测现象，默认改取 ELE0～ELE7（顶层 TOUCH_FIRST=0，可设为 1）；须上板核对两端。自动初始化、I²C 读取、逐段映射、连续位置计算和两片 74HC595 发送均由 FPGA 完成。原有键盘和 PT8211 音频继续运行，标准 I²S 未启用。
 
-LED 引脚已按当前接线设为 `led_data=C20`、`led_clk=D19`、`led_lat=C19`；原来占用 D19 的 `dbg_frame` 已移至 E19，避免 PR2016 引脚冲突。模块说明、接线、仿真及上板步骤见 [触摸滑条说明](docs/touch-slider.md)。
+## 2026-10-13 合并队友的混合模态钢琴（v4）
 
-当前启用 GAO，最新下载文件是 [impl/pnr/ao_0_organ_bend_v2.fs](impl/pnr/ao_0_organ_bend_v2.fs)，配套配置为 [src/touch_dbg.rao](src/touch_dbg.rao)。保留的 `synth21.fs` 和 `synth21_known_good.fs` 是此前版本。最新位流 SHA256：`F3785ABE8B2D28F5ECE8510BA98527A4953216204B620CFE29CBA1AB273FBF27`。
+把队友 2026-10-06 的钢琴合成工作（提交 `4f1b6bb`，含已验证位流
+`impl/pnr/ao_0_piano_hybrid_v4.fs`）合入当前频谱显示版工程：
+
+- 新增 `src/synth/piano_modal.v`：16 条泛音的混合模态钢琴，逐泛音独立起音与
+  双阶段衰减、松键阻尼、小幅短时宽带起音成分，包络与音频乘法在声部内时分复用
+  （182 clock/帧）。参数由参考录音拟合而来，为物理键单独生成
+  `rom/piano_00..20.hex`，另用 `rom/piano_modes.hex`、`rom/piano_sine.hex`。
+  纯 HDL 实时合成，不播放录音。
+- `src/synth/synth21.v` / `voice.v`：音色 3 改由 `piano_modal` 出声，逐键传入
+  参数表；同时把风琴弯音的乘法与 FCW 加法打进流水寄存器。
+- `src/touch/touch_expr.v`：触摸弯音路径增加保留寄存器，修掉该处时序瓶颈。
+- 音色 3 的描述随之更新；`rom/timbres4.hex` 里的旧钢琴波表保留为历史数据，
+  不再参与发声。
+
+合并后的构建状态（2026-10-14 15:06 由 `gw_sh build.tcl` 生成）：
+
+| 资源 | 用量 | 合并前 |
+| --- | --- | --- |
+| Logic | 67,486 / 138,240 = 49% | 18% |
+| Register | 55,905 / 139,095 = 41% | 7% |
+| **CLS** | 58,341 / 69,120 = **85%** | 22% |
+| BSRAM | 210 / 340 = 62% | 56% |
+| DSP | 162.5 / 298 = 55% | 27% |
+
+时序：setup 最差余量 **+0.002 ns**、hold +0.183 ns（最差路径在音频域：
+PT8211 的 `ce` → 声部逻辑/钢琴引擎）。**CLS 85% 与零余量是当前主要约束**：
+后续加功能（曲谱指引、SD 卡等）前，建议先把钢琴声部引擎改成"少量共享引擎 +
+声部状态进 RAM"，估算可把 CLS 降回 40% 左右并把时序余量恢复到 1 ns 量级。
+
+主位流：[impl/pnr/synth21.fs](impl/pnr/synth21.fs)，
+SHA256：`0B583570769DC6B8C699F6DB1784B12781773F4028BE6BE25079E6FD825CEFC4`。
+
+模型推导、拟合对比、限制与复现步骤见
+[混合模型说明](docs/piano-hybrid-model.txt)、
+[分音区模型说明](docs/piano-register-model.txt)、
+[流水线验证说明](docs/timing-pipeline.md)；拟合脚本在 `tools/`，
+仿真在 `sim/tb_piano_*.sv` 与 `sim/run_piano.ps1`。
+
+## 2026-10-12 频谱显示版
+
+当前顶层改为按键板音频链路的 21 段柱状频谱显示，MPR121 触摸板和
+74HC595 灯板暂时不再参与工程，J13 上原来的触摸/LED/调试引脚已从
+顶层约束中移除。频谱通过 HDMI/DVI 输出到显示器，分辨率为
+1280×720，显示内容包括：
+
+- 21 个音符频段：C3～B5 的等程整数频率
+- 柱状条上下振动，按原始音频采样幅度包络更新
+- 柱底显示 131、147、165 … 988 的三位频率数字
+- 当前使用统一的青色填充，后续可改为按音区或按音高上色
+
+柱高按实际音频电平定标：每 128 个样本取一次 `|pcm|` 峰值，再
+`>>5` 映射到 8 位柱高（单音约三分之一柱高，和弦可填满）。
+由于 `synth21.v` 里 `NOTE_GAIN` 对高八度做了衰减（B5 只有低八度的
+31%），显示端按八度做了 ×2/×3 补偿；物理模型音色（`timbre==2`）用
+的是平坦的 `KS_NOTE_GAIN`，不做补偿。想整体加大/缩小柱高，改
+`src/top.v` 里 `peak_level` 的移位和上限即可。
+
+音频采样每 128 个样本向显示域更新一次，约 2.7 ms；柱条使用快速
+起音、慢速回落，松键后会保留一段衰减尾迹。构建命令：
+
+```powershell
+gw_sh build.tcl
+```
+
+输出位流为 `impl/pnr/synth21.fs`。`src/hdmi/spectrum_scope_hdmi.v`
+是频谱页实现；`src/hdmi/touch_scope_hdmi.v` 保留为上一版触摸曲线页，
+当前顶层不再例化。
+
+### HDMI 时钟修复与可用位流
+
+#### 2026-10-13 音频底噪排查与 J13 I2S 引出
+
+现象：音量调到 0 底噪不变；另有一段与底板电量指示灯闪烁同步的周期性噪声。
+
+定位：闪烁的是**底板 Battery Indicator 四颗电量灯**（PMIC 页 `POWER_IC.kicad_sch`，
+丝印 100%/75%/50%/25%，由 U11 IP5310 的 LED1/LED2/LED3 引脚直接驱动）。IP5310
+点亮它们产生的毫安级电流台阶打在 `+BATT → VOUT → 5V_PMU → 3.3V` 这条轨上，而
+板载 DAC 的 3V3A 与功放的 VBUS_PA 都取自这条轨，于是被耦合进模拟输出。因为与
+数字音量无关，所以音量 0 时噪声照样存在。
+
+排查途中曾把 `key_in[1]/key_in[2]`、`dbg_key`、`dbg_err` 从 R17/P16/R18/T18 挪到
+J13，后确认闪烁的是电源指示灯而非 FPGA 用户 LED，已全部恢复原引脚。
+
+新增外置 I2S 引出（板载 PT8211 继续工作，两路同源，便于绕开板载功放对比）。
+外置这一路走**标准 Philips I2S**（数据比 WS 边沿晚一个 BCK，配 256fs MCLK），
+以匹配 PCM5102A 这类模块的默认格式；板载 PT8211 仍是左对齐格式，互不影响：
+
+| 信号 | 引脚 | J13 位置 |
+| --- | --- | --- |
+| ext_i2s_bclk | D19 | pin 28（SDRAM0_A0） |
+| ext_i2s_lrck | E19 | pin 37（SDRAM0_A1） |
+| ext_i2s_din | C19 | pin 38（SDRAM0_A2） |
+| ext_i2s_mclk | C18 | pin 39（SDRAM0_A3，13.125 MHz = 256 × 51.27 kHz） |
+
+外置 DAC 建议用独立电源供电；若仍从板子取电，这条轨上的 LED/电源噪声会有一部分串进去。
+
+显示器一直"亮蓝灯但黑屏"的原因是 HDMI 时钟不对：显示器锁住了 TMDS
+时钟，但像素时序超出它能接受的范围。此前沿用了 `cam_dvi` 例程的
+720p60 PLL 参数（带小数分频 `MDIV_FRAC_SEL=1`、`FBDIV=2`），那套参数
+在原例程里需要额外的 PLL 动态校准（`PLL_INIT`）才稳定，静态使用会
+锁不住或频率不对。现已改为与官方 `hdmi_colorbar` 例程相同的整数分频
+写法：`IDIV=1 / FBDIV=1 / MDIV_SEL=15 / MDIV_FRAC_SEL=0 /
+ODIV0_SEL=10 / ODIV1_SEL=2`，得到 75 MHz 像素时钟与 375 MHz（5×）
+位时钟。
+
+同时修了三点：
+
+- `constraints/hdmi.sdc` 补上像素时钟与 5× 位时钟的显式约束，PnR 会
+  在真实频率下优化，当前 setup 余量 +1.18 ns、hold +0.20 ns。
+- 柱高改为在按键更新时预算好（`bar_top_r`），既去掉了
+  LUTRAM→乘加→比较的长组合路径，也修掉了柱高按 1024 取模溢出的老毛病。
+- `dvi_dir_sel`（T14）固定驱动为 1，对应原理图上 DVI/HDMI 的 TX 方向。
+
+可直接烧写的位流：`impl/pnr/synth21.fs`（1280×720@60 Hz，75 MHz 像素时钟）。
+合并钢琴之后，这个文件同时包含频谱显示 + 外置 I2S + 混合模态钢琴，SHA256：
+`0B583570769DC6B8C699F6DB1784B12781773F4028BE6BE25079E6FD825CEFC4`
+（仅频谱版时的 SHA256 为 `778AC89915FC241B25F561BB4033A78C8E351EA282B850E4B694512C76113A38`）。
+
+若要换成 1080p 输出（更贴合 1080p 显示器的原生分辨率），在这一版
+基础上做三处改动即可，像素时钟仍是 75 MHz，所以 30 Hz 刷新、时序
+余量不变：
+
+- `spectrum_scope_hdmi.v` 绘制坐标整体 ×1.5：`X_START=66`、
+  `BAR_PITCH=87`、`BAR_W=63`、`Y_TOP=165`、`Y_BOT=810`、`LABEL_Y=852`、
+  面板 `30..1890 / 126..918`、网格 `294/423/552/681` 与 `47/1875`，
+  数字间距 12/24 改为 18/36，柱高系数由 `×27>>4` 改为 `×81>>5`。
+- `video_timing_ctrl` 例化参数改为 2200×1125、1920×1080、
+  hsync 44 / hbp 148 / vsync 5 / vbp 36。
+- 想同时把刷新率提到 60 Hz，则 PLL 的 `MDIV_SEL` 改 30（像素
+  150 MHz），此时绘图逻辑需要在 6.7 ns 内收敛，可能要再流水一级。
+
+以下为旧触摸灯板版本的接线记录，当前频谱版已不再使用这些引脚：
+LED 引脚曾设为 `led_data=C20`、`led_clk=D19`、`led_lat=C19`。
+触摸模块说明保留在 [触摸滑条说明](docs/touch-slider.md)。
+
+当前主位流为 [impl/pnr/synth21.fs](impl/pnr/synth21.fs)（`gw_sh build.tcl` 生成，SHA256 见上）。
+`ao_0_*.fs` 是 Gowin IDE 流程（`fpga_project1.gprj`）留下的历史位流，其中
+`ao_0_piano_hybrid_v4.fs` 是队友的混合钢琴 v4 版本；`src/touch_dbg.rao` 是历史 GAO
+调试配置，当前 `build.tcl` 未例化 GAO。
 
 ## 2026-10-04 更新
 
@@ -32,7 +170,7 @@ LED 引脚已按当前接线设为 `led_data=C20`、`led_clk=D19`、`led_lat=C19
 0. 正弦
 1. Hammond 拉杆风琴（官方 `00 8877 760` 注册）
 2. 拨弦乐器（21 路 Karplus–Strong 独立物理模型）
-3. 钢琴简化模态音色（低／中高音区独立频谱、双阶段衰减）
+3. 钢琴混合模态音色（16 条泛音、逐泛音独立起音与双阶段衰减，`piano_modal.v`）
 
 四组音色仍以 `4 x 1024` 个地址打包在 `rom/timbres4.hex` 中，但每个地址
 同时保存 16 位起音波形和 16 位琴体波形。钢琴在发音后逐样本完成频谱渐变，
