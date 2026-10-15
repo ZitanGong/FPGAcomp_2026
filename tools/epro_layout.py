@@ -89,13 +89,18 @@ def tri_dir(pts):
 
 
 def strap_addr(net):
-    """MPR121 ADD strap -> 7-bit address."""
+    """MPR121 ADD strap -> 7-bit address.
+
+    Datasheet order is ADD to VSS / VDD / SDA / SCL -> 0x5A / 0x5B / 0x5C / 0x5D,
+    i.e. VCC is 0x5B and SDA is 0x5C. Swapping those two makes every bus read the
+    neighbouring chip, which shows up as pairs like E86/E98 or E13/E25 reversed.
+    """
     if net in ("GND", "VSS"):
         return 0x5A
     if net in ("VCC", "VDD", "3V3", "+3V3"):
-        return 0x5C
-    if re.match(r"SDA\d*$", net):
         return 0x5B
+    if re.match(r"SDA\d*$", net):
+        return 0x5C
     if re.match(r"SCL\d*$", net):
         return 0x5D
     return None
