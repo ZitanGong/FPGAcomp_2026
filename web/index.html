@@ -144,14 +144,11 @@
   /* Touch board heat map: all 104 electrodes, each drawn as its real copper
      polygon, positioned from the PCB coordinates (see tools/epro_layout.py). */
   .boardcard{grid-column:1/-1}
-  .board{position:relative;width:100%;background:#0d1014;border:1px solid var(--line);
-    border-radius:6px;overflow:hidden;margin-top:2px}
-  .bc{position:absolute;display:flex;align-items:center;justify-content:center;
-    font:600 13px Consolas,monospace;color:#0d1317;transition:background .08s linear;
-    text-shadow:0 0 1px rgba(255,255,255,.25)}
-  .bc.blank{background:#171c22;color:#5b6673;font-weight:400}
-  .bc.oor{outline:1px solid #e0726c;outline-offset:-1px}
-  @media (max-width:900px){ .bc{font-size:7px} }
+  #heat{display:block;width:100%;height:auto;background:#0d1014;border:1px solid var(--line);
+    border-radius:6px;margin-top:2px}
+  #heat polygon{stroke:#0d1014;stroke-width:1.2;transition:fill .08s linear}
+  #heat text{font-family:Consolas,monospace;font-weight:600;text-anchor:middle;
+    dominant-baseline:central;fill:#0b1116;pointer-events:none}
   .heatmeta{display:flex;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:11.5px;margin-top:9px}
   .heatmeta b{color:#cfe9ec;font-family:Consolas,monospace;font-weight:600}
 
@@ -390,7 +387,7 @@
 
   <section class="card boardcard">
     <h2><svg class="ico"><use href="#i-activity"/></svg>触摸板热力图（104 电极 / 9 片 MPR121）<span class="tag" id="heatTag">等待数据</span></h2>
-    <div class="board" id="heat"></div>
+    <svg id="heat" preserveAspectRatio="xMidYMid meet" role="img" aria-label="触摸板电极热力图"></svg>
     <div class="heatmeta">
       <span>刷新 <b id="heatRate">--</b></span>
       <span>有响应 <b id="heatLive">0</b></span>
@@ -741,34 +738,43 @@ function heatColor(delta){
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
+const SVGNS = "http://www.w3.org/2000/svg";
+let heatPolys = [], heatTexts = [];
+
 function buildHeat(){
-  const el = $("heat");
-  el.style.aspectRatio = String(BOARD.aspect);
+  const svg = $("heat");
+  svg.setAttribute("viewBox", BOARD.viewBox);
   BOARD.cells.forEach(c => {
-    const d = document.createElement("div");
-    d.className = "bc";
-    d.dataset.i = c.i;
-    d.style.left = c.x + "%"; d.style.top = c.y + "%";
-    d.style.width = c.w + "%"; d.style.height = c.h + "%";
-    d.style.clipPath = "polygon(" + c.poly + ")";
-    d.title = `${c.n}  ${c.chip} ch${c.ch}  (${c.bus === 1 ? "SCL1/SDA1" :
-                 c.bus === 2 ? "SCL2/SDA2" : "SCL3/SDA3"} @0x${c.addr.toString(16).toUpperCase()})`;
-    d.textContent = "-";
-    el.appendChild(d);
+    const bus = c.bus === 1 ? "SCL1/SDA1" : c.bus === 2 ? "SCL2/SDA2" : "SCL3/SDA3";
+    const tip = document.createElementNS(SVGNS, "title");
+    tip.textContent = `${c.n}  ${c.chip} ch${c.ch}  ${bus} @0x${c.addr.toString(16).toUpperCase()}`;
+
+    const poly = document.createElementNS(SVGNS, "polygon");
+    poly.setAttribute("points", c.pts);
+    poly.setAttribute("fill", "#303a44");
+    poly.appendChild(tip);
+    svg.appendChild(poly);
+
+    const txt = document.createElementNS(SVGNS, "text");
+    txt.setAttribute("x", c.cx);
+    txt.setAttribute("y", c.cy);
+    txt.setAttribute("font-size", c.fs);
+    txt.textContent = "-";
+    svg.appendChild(txt);
+
+    heatPolys[c.i] = poly;
+    heatTexts[c.i] = txt;
   });
 }
 
 function paintHeat(){
-  const el = $("heat");
-  if (!el.childElementCount) return;
+  if (!heatPolys.length) return;
   let live = 0, peak = 0;
-  for (let k = 0; k < el.childElementCount; k++){
-    const cell = el.children[k];
-    const v = heat.vals[+cell.dataset.i] || 0;
-    cell.textContent = v;
-    cell.style.background = heatColor(v);
-    // 底色亮的时候用深色字，否则看不清。
-    cell.classList.toggle("dark", v > 130);
+  for (let i = 0; i < heatPolys.length; i++){
+    if (!heatPolys[i]) continue;
+    const v = heat.vals[i] || 0;
+    heatPolys[i].setAttribute("fill", heatColor(v));
+    heatTexts[i].textContent = v;
     if (v > 40) live++;
     if (v > peak) peak = v;
   }

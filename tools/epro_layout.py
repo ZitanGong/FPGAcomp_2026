@@ -172,6 +172,7 @@ def main(path):
         bbox = (min(xs), min(ys), max(xs), max(ys))
         ele[name] = {
             "bbox": bbox,
+            "pts": pts,
             "kind": kind if kind == "dia" else "tri_" + tri_dir(pts),
             "poly": [((x - bbox[0]) / (bbox[2] - bbox[0]) * 100.0,
                       (y - bbox[1]) / (bbox[3] - bbox[1]) * 100.0) for x, y in pts],
@@ -198,6 +199,96 @@ def main(path):
     return chips, ele
 
 
+def _cluster(values, tol):
+    out = []
+    for v in sorted(values):
+        if out and v - out[-1][-1] <= tol:
+            out[-1].append(v)
+        else:
+            out.append([v])
+    return [sum(c) / len(c) for c in out]
+
+
+def _median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    return xs[n // 2] if n % 2 else 0.5 * (xs[n // 2 - 1] + xs[n // 2])
+
+
+def snap_to_lattice(ele):
+    """Pull the half-diamond border triangles onto the interior lattice.
+
+    The PCB has the border triangles about 35 design units off the lattice the
+    interior diamonds sit on (0.6% of the array), which reads as "the outer ring
+    does not nest" once it is drawn. Fit the lattice from the 76 full diamonds
+    and translate each triangle so it interlocks, keeping its shape.
+    """
+    dias = [g for g in ele.values() if g["kind"] == "dia"]
+    tris = [g for g in ele.values() if g["kind"] != "dia"]
+    if not dias or not tris:
+        return
+
+    def center(g):
+        x0, y0, x1, y1 = g["bbox"]
+        return ((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+
+    dcent = [center(g) for g in dias]
+    rows = _cluster([c[1] for c in dcent], 110.0)
+    py = _median([rows[i + 1] - rows[i] for i in range(len(rows) - 1)]) if len(rows) > 1 else 0
+    row_xs = []
+    for ry in rows:
+        xs = [c[0] for c in dcent if abs(c[1] - ry) < 110.0]
+        row_xs.append(_cluster(xs, 120.0))
+    px = _median([r[i + 1] - r[i] for r in row_xs for i in range(len(r) - 1)])
+    if px <= 0 or py <= 0:
+        return
+    print("lattice: %d rows, px=%.1f py=%.1f" % (len(rows), px, py))
+
+    # snap the diamonds themselves onto that lattice
+    for i, g in enumerate(dias):
+        cx, cy = dcent[i]
+        k = min(range(len(rows)), key=lambda j: abs(rows[j] - cy))
+        site = row_xs[k]
+        j = min(range(len(site)), key=lambda t: abs(site[t] - cx))
+        dx, dy = site[j] - cx, rows[k] - cy
+        g["pts"] = [(x + dx, y + dy) for x, y in g["pts"]]
+        g["bbox"] = (g["bbox"][0] + dx, g["bbox"][1] + dy,
+                     g["bbox"][2] + dx, g["bbox"][3] + dy)
+
+    # Candidate sites: the whole interior lattice, plus one ring outside it.
+    # A border half-cell sits on that outer ring, so the checkerboard parity
+    # stays consistent and everything interlocks.
+    cand = []
+    for k, ry in enumerate(rows):
+        for x in row_xs[k]:
+            for d in (-1, 0, 1):
+                cand.append((x + d * px, ry))
+    for k, step in ((0, -py), (len(rows) - 1, py)):
+        for x in row_xs[k]:
+            cand.append((x - px / 2.0, rows[k] + step))
+            cand.append((x + px / 2.0, rows[k] + step))
+
+    occupied = [center(g) for g in dias]
+    for g in tris:
+        pts = g["pts"]
+        # the base is the two vertices that are farthest apart; its midpoint is
+        # the centre of the diamond cell this triangle is half of
+        best = max(((i, t) for i in range(len(pts)) for t in range(i + 1, len(pts))),
+                   key=lambda p: (pts[p[0]][0] - pts[p[1]][0]) ** 2 +
+                                 (pts[p[0]][1] - pts[p[1]][1]) ** 2)
+        bx = (pts[best[0]][0] + pts[best[1]][0]) / 2.0
+        by = (pts[best[0]][1] + pts[best[1]][1]) / 2.0
+        free = [c for c in cand
+                if not any(abs(c[0] - o[0]) < 60.0 and abs(c[1] - o[1]) < 60.0
+                           for o in occupied)]
+        tx, ty = min(free, key=lambda c: (c[0] - bx) ** 2 + (c[1] - by) ** 2)
+        dx, dy = tx - bx, ty - by
+        g["pts"] = [(x + dx, y + dy) for x, y in pts]
+        g["bbox"] = (g["bbox"][0] + dx, g["bbox"][1] + dy,
+                     g["bbox"][2] + dx, g["bbox"][3] + dy)
+        occupied.append((tx, ty))
+
+
 def emit_web(chips, ele, out_js, out_c):
     """Write the table the console draws and the C table for the firmware.
 
@@ -205,8 +296,11 @@ def emit_web(chips, ele, out_js, out_c):
     sorted by (bus, designator), then ELE0..ELE11. The page derives the same
     index from (chip, channel), so both sides agree without a 108-entry table.
 
-    Screen orientation: EasyEDA's y grows downward, which came out upside down
-    on the real board, so the emitted y (position and polygon) is flipped.
+    Geometry is emitted as raw polygons in design units with y flipped, so the
+    page can draw them in an SVG whose viewBox is the array bounding box. Doing
+    it that way means every cell lands exactly on its copper: the previous
+    box+clip-path approach left the boundary triangles misaligned because their
+    bounding box is not centred on the cell they belong to.
     """
     refs = sorted(chips, key=lambda r: (chips[r]["bus"], r))
     slot = {}
@@ -223,28 +317,47 @@ def emit_web(chips, ele, out_js, out_c):
     y1 = max(ele[n]["bbox"][3] for n in names)
     W, H = x1 - x0, y1 - y0
 
+    def flip(pts):
+        # design origin -> viewBox origin, y flipped (EasyEDA y grows downward,
+        # which showed up upside down on the real board)
+        return [(x - x0, y1 - y) for x, y in pts]
+
+    def centroid(pts):
+        """Area centroid, so labels sit in the middle of a half-diamond too."""
+        p = pts[:-1] if len(pts) > 1 and pts[0] == pts[-1] else pts
+        a = cx = cy = 0.0
+        for i in range(len(p)):
+            xa, ya = p[i]
+            xb, yb = p[(i + 1) % len(p)]
+            f = xa * yb - xb * ya
+            a += f
+            cx += (xa + xb) * f
+            cy += (ya + yb) * f
+        if abs(a) < 1e-9:
+            return (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
+        return (cx / (3 * a), cy / (3 * a))
+
     lines = [
         "// Generated by tools/epro_layout.py from the .epro2 project. Do not edit.",
-        "// Cells sit where the copper actually is; y is flipped because EasyEDA's",
-        "// y axis grows downward and the board view came out upside down without it.",
+        "// Polygons are the real copper outlines in design units, y flipped, with",
+        "// the viewBox spanning the whole electrode array.",
         "const BOARD = {",
-        "  aspect: %.4f," % (W / H),
+        "  viewBox: \"0 0 %.2f %.2f\"," % (W, H),
         "  cells: [",
     ]
     for n in names:
         g = ele[n]
-        bx0, by0, bx1, by1 = g["bbox"]
-        left = (bx0 - x0) / W * 100.0
-        # flip y: bottom of the design bbox becomes the top of the panel
-        top = (y1 - by1) / H * 100.0
-        w = (bx1 - bx0) / W * 100.0
-        h = (by1 - by0) / H * 100.0
-        poly = ", ".join("%.1f%% %.1f%%" % (px, 100.0 - py) for px, py in g["poly"])
+        pts = flip(g["pts"])
+        pts_s = " ".join("%.1f,%.1f" % p for p in pts)
+        cx, cy = centroid(pts)
+        bw = g["bbox"][2] - g["bbox"][0]
+        bh = g["bbox"][3] - g["bbox"][1]
+        fs = round(min(bw, bh) * 0.3, 1)          # label size in user units
         lines.append(
             '    { n:"%s", chip:"%s", ch:%d, bus:%d, addr:0x%02X, i:%d, '
-            'x:%.2f, y:%.2f, w:%.3f, h:%.3f, poly:"%s" },'
+            'cx:%.1f, cy:%.1f, fs:%.1f, pts:"%s" },'
             % (n, g.get("chip", "?"), g.get("ch", -1), chips[g["chip"]]["bus"],
-               chips[g["chip"]]["addr"], slot.get(n, -1), left, top, w, h, poly))
+               chips[g["chip"]]["addr"], slot.get(n, -1), cx, cy, fs, pts_s))
     lines += ["  ]", "};", ""]
     with open(out_js, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines))
@@ -270,6 +383,7 @@ if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(here)
     chips, ele = main(proj)
+    snap_to_lattice(ele)
     emit_web(chips, ele,
              os.path.join(root, "web", "board-layout.js"),
              os.path.join(root, "web", "board-chips.h"))
