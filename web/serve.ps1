@@ -1,31 +1,35 @@
-# 本地静态服务器：让控制台跑在 http://localhost 这个安全上下文里
+# Tiny static server so the console runs on the http://localhost origin.
 #
-# 用法（在 web 目录下）：
+# Why it is needed: browsers only expose Web Bluetooth / Web Serial in a secure
+# context, i.e. https or http://localhost. Opening index.html via file:// is
+# refused. Run it from the web folder:
+#
 #     powershell -ExecutionPolicy Bypass -File .\serve.ps1
 #     powershell -ExecutionPolicy Bypass -File .\serve.ps1 -Port 8123
 #
-# 之所以需要它：浏览器只在 https 或 http://localhost 下才允许调用
-# Web Bluetooth / Web Serial，直接双击 index.html（file://）会被拒绝。
+# Keep this file pure ASCII: Windows PowerShell 5.1 reads .ps1 as ANSI unless a
+# BOM is present, and non-ASCII bytes then break parsing.
 param([int]$Port = 8123)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
+Write-Host ""
+Write-Host "  console URL : http://localhost:$Port/" -ForegroundColor Cyan
+Write-Host "  web root    : $root"
+Write-Host "  stop        : Ctrl+C"
+Write-Host ""
+
 $py = Get-Command python -ErrorAction SilentlyContinue
 if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
 
 if ($py) {
-    Write-Host ""
-    Write-Host "  控制台地址: http://localhost:$Port/" -ForegroundColor Cyan
-    Write-Host "  根目录    : $root"
-    Write-Host "  停止      : Ctrl+C"
-    Write-Host ""
     & $py.Source -m http.server $Port --bind 127.0.0.1 --directory $root
     exit $LASTEXITCODE
 }
 
-# 没有 Python 时用 .NET 自带的 HttpListener（部分受限环境会拒绝绑定，
-# 这时请改用 python 或任意静态服务器）
+# No Python found: fall back to the .NET HttpListener. Some restricted
+# environments refuse the bind, in which case use python or any static server.
 $mime = @{
     '.html' = 'text/html; charset=utf-8'
     '.css'  = 'text/css; charset=utf-8'
@@ -42,12 +46,6 @@ $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 $listener.Start()
 
-Write-Host ""
-Write-Host "  控制台地址: http://localhost:$Port/" -ForegroundColor Cyan
-Write-Host "  根目录    : $root"
-Write-Host "  停止      : Ctrl+C"
-Write-Host ""
-
 try {
     while ($listener.IsListening) {
         $ctx = $listener.GetContext()
@@ -56,13 +54,16 @@ try {
 
         $full = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
         if (-not $full.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) {
-            $ctx.Response.StatusCode = 403; $ctx.Response.Close(); continue
+            $ctx.Response.StatusCode = 403
+            $ctx.Response.Close()
+            continue
         }
 
         if (Test-Path -LiteralPath $full -PathType Leaf) {
-            $ext  = [System.IO.Path]::GetExtension($full).ToLower()
+            $ext   = [System.IO.Path]::GetExtension($full).ToLower()
             $bytes = [System.IO.File]::ReadAllBytes($full)
-            $ctx.Response.ContentType = $(if ($mime.ContainsKey($ext)) { $mime[$ext] } else { 'application/octet-stream' })
+            if ($mime.ContainsKey($ext)) { $ctx.Response.ContentType = $mime[$ext] }
+            else { $ctx.Response.ContentType = 'application/octet-stream' }
             $ctx.Response.ContentLength64 = $bytes.Length
             $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
         } else {
