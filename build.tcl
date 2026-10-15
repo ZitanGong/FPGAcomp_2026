@@ -24,6 +24,10 @@ add_file src/key/scan165.v
 add_file src/key/button_debounce.v
 add_file src/key/key_long.v
 add_file src/song/song_player.v
+add_file src/uart/uart_rx.v
+add_file src/uart/uart_tx.v
+add_file src/uart/ble_link.v
+add_file src/uart/spec_snapshot.v
 add_file src/synth/adsr.v
 add_file src/synth/div16.v
 add_file src/synth/mix21.v

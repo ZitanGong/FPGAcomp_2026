@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPGA 合成器控制台</title>
+<style>
+  :root{
+    --bg:#0e1013; --panel:#171a1f; --panel2:#1d2128; --line:#2a3038;
+    --text:#e7eaef; --dim:#95a0ae; --faint:#6b7686;
+    --accent:#48c1cc; --accent2:#d8a13d; --ok:#5cc98d; --bad:#e0726c;
+    --r:8px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font:13px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono",Consolas,"Cascadia Mono",monospace}
+  .num{font-family:Consolas,"Cascadia Mono",monospace;font-variant-numeric:tabular-nums}
+
+  header{
+    position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;
+    padding:0 16px;background:#12151a;border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,#2b6f76,#1c4046);
+    display:flex;align-items:center;justify-content:center;color:#8fe6ee;flex:0 0 auto}
+  .brand h1{font-size:14px;margin:0;font-weight:600;white-space:nowrap}
+  .brand span{color:var(--faint);font-size:11.5px;white-space:nowrap}
+  .spacer{flex:1 1 auto}
+
+  .seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+  .seg button{
+    background:transparent;border:0;color:var(--dim);padding:7px 12px;font:inherit;cursor:pointer;
+    display:flex;align-items:center;gap:6px;border-right:1px solid var(--line);
+  }
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed="true"]{background:#22303a;color:#bff1f6}
+  .seg button:hover:not([aria-pressed="true"]){background:#1b2028;color:var(--text)}
+
+  .pill{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:12px;white-space:nowrap}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:0 0 auto}
+  .dot.on{background:var(--ok);box-shadow:0 0 7px rgba(92,201,141,.65)}
+  .dot.warn{background:var(--accent2)}
+
+  button.btn{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:var(--r);
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;cursor:pointer;
+  }
+  button.btn:hover{background:#252b34}
+  button.btn:disabled{opacity:.42;cursor:not-allowed}
+  button.btn.primary{background:#1d4a52;border-color:#2b6f78;color:#c9f5f9}
+  button.btn.primary:hover{background:#235761}
+  button.btn.danger{border-color:#5c3634;color:#f0b3b0}
+  button.btn.danger:hover{background:#2e1e1d}
+  button.btn.icon{padding:7px}
+  .ico{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;
+       stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  svg{overflow:visible}
+
+  main{
+    display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+    gap:14px;padding:14px 16px 28px;max-width:1560px;margin:0 auto;align-items:start;
+  }
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px 13px}
+  .card h2{
+    margin:0 0 10px;font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.04em;
+    display:flex;align-items:center;gap:7px;text-transform:uppercase;
+  }
+  .card h2 .tag{
+    margin-left:auto;text-transform:none;letter-spacing:0;font-size:10.5px;padding:1px 6px;
+    border-radius:4px;border:1px solid #4a3f22;color:var(--accent2);background:#241f12
+  }
+  .row{display:flex;align-items:center;gap:10px}
+  .row+.row{margin-top:10px}
+  .row .lbl{color:var(--dim);min-width:74px;font-size:12.5px}
+  .val{color:#cfe9ec;min-width:56px;text-align:right}
+
+  .pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .pick button{
+    display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 6px;border-radius:var(--r);
+    border:1px solid var(--line);background:var(--panel2);color:var(--dim);font:inherit;cursor:pointer;
+  }
+  .pick button:hover{background:#252b34;color:var(--text)}
+  .pick button[aria-pressed="true"]{border-color:#2e7c86;background:#1b3d44;color:#c9f5f9}
+  .pick button b{font-weight:600;font-size:12.5px}
+  .pick button small{color:inherit;opacity:.72;font-size:10.5px}
+
+  input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
+    background:#333b45;flex:1 1 auto;min-width:80px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:#7fdde5;border:2px solid #10333a;cursor:pointer}
+  input[type=range]:disabled{opacity:.4}
+
+  select,input[type=text],input[type=number]{
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;
+    padding:6px 8px;font:inherit;outline:none;
+  }
+  select:focus,input:focus{border-color:#31707a}
+
+  .switch{position:relative;width:36px;height:20px;border-radius:999px;background:#333b45;border:0;cursor:pointer;flex:0 0 auto}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8b96a3;transition:left .14s,background .14s}
+  .switch[aria-pressed="true"]{background:#1f5a62}
+  .switch[aria-pressed="true"]::after{left:18px;background:#8fe6ee}
+
+  .songs{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .song{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);
+    border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left;color:var(--text);font:inherit;
+  }
+  .song:hover{background:#252b34}
+  .song[aria-pressed="true"]{border-color:#2e7c86;background:#1b3d44}
+  .song .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .song .meta{color:var(--faint);font-size:11.5px;white-space:nowrap}
+
+  .progress{height:8px;border-radius:4px;background:#2a3038;overflow:hidden;cursor:pointer;position:relative}
+  .progress i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2f8b95,#63d3dd);width:0}
+  .timebar{display:flex;justify-content:space-between;color:var(--faint);font-size:11.5px;margin-top:5px}
+
+  .kbd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .key{
+    height:34px;border-radius:6px;border:1px solid var(--line);background:#1b2027;color:var(--faint);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font-size:10.5px;
+    transition:background .05s,border-color .05s,color .05s;
+  }
+  .key.on{background:#2a6d76;border-color:#59c6d0;color:#e8feff;box-shadow:0 0 10px rgba(90,200,210,.35)}
+
+  .bars{display:flex;align-items:flex-end;gap:3px;height:92px;padding-top:4px}
+  .bars div{flex:1 1 0;background:linear-gradient(180deg,#63d3dd,#26707a);border-radius:2px 2px 0 0;height:2px;
+    transition:height .09s linear}
+  .axis{display:flex;gap:3px;margin-top:5px}
+  .axis span{flex:1 1 0;text-align:center;font-size:9.5px;color:var(--faint);overflow:hidden}
+
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 9px}
+  .stat b{display:block;font-size:15px;font-weight:600;color:#d8f3f6;letter-spacing:.01em}
+  .stat span{color:var(--faint);font-size:11px}
+
+  /* Touch board heat map. Cells sit where the copper actually is on the PCB
+     (U7 drives E73..E84: 7 full diamonds and 5 half-diamond triangles). */
+  .heat{position:relative;width:100%;aspect-ratio:2389/1282;margin-top:2px}
+  .hcell{
+    position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:Consolas,monospace;line-height:1.02;color:#dbeff2;
+    transition:background .08s linear;
+    filter:drop-shadow(0 0 0.5px rgba(120,140,158,.55));
+  }
+  .hcell b{font-size:13px;font-weight:600}
+  .hcell i{font-size:9.5px;font-style:normal;opacity:.7}
+  .hcell.tri_up{clip-path:polygon(50% 1%, 2% 98%, 98% 98%)}
+  .hcell.tri_left{clip-path:polygon(1% 50%, 98% 2%, 98% 98%)}
+  .hcell.dia{clip-path:polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)}
+  .hcell.dark{color:#10161b}
+  .hcell.oor b{color:#ffe2df}
+  .hcell.oor::after{content:"";position:absolute;inset:0;background:rgba(224,114,108,.28)}
+  .heatmeta{display:flex;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:11.5px;margin-top:9px}
+  .heatmeta b{color:#cfe9ec;font-family:Consolas,monospace;font-weight:600}
+
+  .log{height:230px;overflow:auto;background:#101317;border:1px solid var(--line);border-radius:6px;
+    padding:7px 8px;font-size:11.5px;line-height:1.62}
+  .log div{white-space:pre-wrap;word-break:break-all}
+  .log .t{color:var(--faint);margin-right:6px}
+  .log .tx{color:#8fe6ee}
+  .log .rx{color:#a8dfb6}
+  .log .er{color:#f0b3b0}
+  .log .nt{color:#8b96a3}
+
+  .proto{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;
+    font-size:11.5px;color:var(--faint)}
+  .proto code{color:#9fdde4;font-family:Consolas,monospace}
+  .hint{color:var(--faint);font-size:11.5px}
+  .warnbar{display:none;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:6px;
+    background:#241f12;border:1px solid #4a3f22;color:#e5c07b;font-size:12px}
+  .warnbar.show{display:flex}
+  .filebtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:var(--r);
+    border:1px dashed #3a434e;background:var(--panel2);color:var(--dim);cursor:pointer;font:inherit}
+  .filebtn:hover{color:var(--text);border-color:#4b5866}
+  .filebtn input{display:none}
+
+  @media (max-width:1080px){
+    main{grid-template-columns:minmax(0,1fr)}
+    header{flex-wrap:wrap;height:auto;padding:9px 12px;gap:9px}
+    .brand span{display:none}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
+  <symbol id="i-usb" viewBox="0 0 24 24"><circle cx="10" cy="7" r="1"/><circle cx="4" cy="20" r="1"/><path d="M4.7 19.3 19 5"/><path d="m21 3-3 1 2 2z"/><path d="M9.26 7.68 5 12l2 5"/><path d="m10 14 5 2 3.5-3.5"/><path d="m18 12 1-1 1 1-1 1z"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.31a2 2 0 0 1-.16.78l-5.7 10.4A2 2 0 0 0 5.9 23h12.2a2 2 0 0 0 1.76-2.51l-5.7-10.4a2 2 0 0 1-.16-.78V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-unlink" viewBox="0 0 24 24"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="m5.17 11.75-1.72 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><path d="M8 2v3M2 8h3M16 22v-3M22 16h-3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 9 5-5 5 5"/><path d="M12 4v12"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c2 0 3-4 5-4s3 4 5 4 3-4 5-4 3 4 5 4"/><path d="M2 14c2 0 3-4 5-4s3 4 5 4 3-4 5-4 3 4 5 4"/><path d="M2 22c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-5-6-5"/><path d="M12 19h8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6M17 9l6 6"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><circle cx="8" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M11 18V5l10-2v13"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+</svg>
+
+<header>
+  <div class="brand">
+    <span class="logo"><svg class="ico" style="width:16px;height:16px"><use href="#i-chip"/></svg></span>
+    <div>
+      <h1>FPGA 合成器控制台</h1>
+      <span>Tang Mega NEO Dock 138K · GW5AST-138B · 21 键实时合成引擎</span>
+    </div>
+  </div>
+  <div class="spacer"></div>
+
+  <div class="seg" id="transport" role="group" aria-label="数据源">
+    <button data-t="mock" aria-pressed="true"><svg class="ico"><use href="#i-flask"/></svg>模拟</button>
+    <button data-t="ble" aria-pressed="false"><svg class="ico"><use href="#i-bt"/></svg>蓝牙 BLE</button>
+    <button data-t="serial" aria-pressed="false"><svg class="ico"><use href="#i-usb"/></svg>串口</button>
+  </div>
+
+  <div class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">未连接</span></div>
+  <button class="btn primary" id="btnConnect"><svg class="ico"><use href="#i-search"/></svg>扫描连接</button>
+  <button class="btn" id="btnDisconnect" disabled><svg class="ico"><use href="#i-unlink"/></svg>断开</button>
+</header>
+
+<main>
+  <div class="col">
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-music"/></svg>音色</h2>
+      <div class="pick" id="timbrePick">
+        <button data-v="0" aria-pressed="true"><b>正弦</b><small>波表</small></button>
+        <button data-v="1" aria-pressed="false"><b>拉杆风琴</b><small>可弯音</small></button>
+        <button data-v="2" aria-pressed="false"><b>拨弦</b><small>Karplus-Strong</small></button>
+        <button data-v="3" aria-pressed="false"><b>钢琴</b><small>混合模态</small></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-volume"/></svg>音量</h2>
+      <div class="row">
+        <input type="range" id="volRange" min="0" max="8" step="1" value="5">
+        <span class="val num" id="volVal">5</span>
+        <button class="btn icon" id="btnMute" title="静音"><svg class="ico"><use href="#i-mute"/></svg></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-list"/></svg>自动演奏</h2>
+      <div class="warnbar" id="autoWarn">
+        <svg class="ico"><use href="#i-activity"/></svg>
+        <span>建议先做第 4 类的"传输限速"实验：BLE 4.2 实测约 1.5~3 kB/s，8 kB 曲谱约需 3~6 s。</span>
+      </div>
+      <div class="songs" id="songList"></div>
+      <div class="row">
+        <button class="btn primary icon" id="btnPlay" title="播放"><svg class="ico"><use href="#i-play"/></svg></button>
+        <button class="btn icon" id="btnPause" title="暂停" disabled><svg class="ico"><use href="#i-pause"/></svg></button>
+        <button class="btn icon" id="btnStop" title="停止" disabled><svg class="ico"><use href="#i-stop"/></svg></button>
+        <div class="spacer"></div>
+        <span class="lbl" style="min-width:auto">循环</span>
+        <button class="switch" id="btnLoop" aria-pressed="false" title="循环播放"></button>
+      </div>
+      <div style="margin-top:11px">
+        <div class="progress" id="progress"><i id="progressFill"></i></div>
+        <div class="timebar"><span class="num" id="tNow">0.0 s</span><span class="num" id="tTotal">0.0 s</span></div>
+      </div>
+      <div class="row">
+        <span class="lbl">速度</span>
+        <input type="range" id="speedRange" min="50" max="150" step="5" value="100">
+        <span class="val num" id="speedVal">100%</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-sliders"/></svg>演奏参数<span class="tag">板上固件未实现</span></h2>
+      <div class="row">
+        <span class="lbl">移调</span>
+        <input type="range" id="transRange" min="-12" max="12" step="1" value="0">
+        <span class="val num" id="transVal">0</span>
+      </div>
+      <div class="row">
+        <span class="lbl">弯音灵敏度</span>
+        <input type="range" id="bendRange" min="0" max="100" step="1" value="50">
+        <span class="val num" id="bendVal">50%</span>
+      </div>
+      <div class="row">
+        <span class="lbl">余音长度</span>
+        <input type="range" id="relRange" min="0" max="100" step="1" value="60">
+        <span class="val num" id="relVal">60%</span>
+      </div>
+      <div class="row">
+        <span class="lbl">力度曲线</span>
+        <select id="curveSel">
+          <option value="0">线性</option>
+          <option value="1">柔和</option>
+          <option value="2">凌厉</option>
+        </select>
+        <div class="spacer"></div>
+        <button class="btn" id="btnSavePreset">保存预设</button>
+        <button class="btn" id="btnLoadPreset">召回</button>
+      </div>
+      <div class="hint" style="margin-top:9px">这几条命令的链路已经通了，但板上还没实现对应功能，现在发下去会被忽略。</div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-upload"/></svg>曲谱下发<span class="tag">板上固件未实现</span></h2>
+      <div class="row">
+        <label class="filebtn"><svg class="ico"><use href="#i-upload"/></svg>载入事件表 (.txt / .hex)
+          <input type="file" id="scoreFile" accept=".txt,.hex">
+        </label>
+        <div class="spacer"></div>
+        <button class="btn primary" id="btnSendScore" disabled>下发到板上 RAM</button>
+      </div>
+      <div class="row">
+        <span class="lbl" style="min-width:auto">事件数</span><span class="val num" id="scoreEvents">0</span>
+        <span class="lbl" style="min-width:auto;margin-left:10px">字节</span><span class="val num" id="scoreBytes">0</span>
+        <span class="lbl" style="min-width:auto;margin-left:10px">预计</span><span class="val num" id="scoreEta">-</span>
+      </div>
+      <div class="progress" style="margin-top:10px"><i id="sendFill"></i></div>
+      <div class="hint" style="margin-top:8px">事件表格式与板上 ROM 一致（每行 16 位十六进制，64 位事件字）。MIDI 转事件表用 <code class="mono">tools/midi_to_song.py</code>，保证与板上映射完全一致。</div>
+    </section>
+
+  </div>
+
+  <div class="col">
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-activity"/></svg>链路与状态</h2>
+      <div class="stats">
+        <div class="stat"><span>信号强度</span><b class="num" id="stRssi">--</b></div>
+        <div class="stat"><span>声部占用</span><b class="num" id="stVoices">0 / 21</b></div>
+        <div class="stat"><span>采样率</span><b class="num" id="stRate">51.27 kHz</b></div>
+        <div class="stat"><span>曲目进度</span><b class="num" id="stProg">0%</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-music"/></svg>琴键</h2>
+      <div class="kbd" id="kbd"></div>
+      <div class="hint" style="margin-top:9px">音高序 C3 到 B5（0~20）。由上行 0x82 位图驱动，扫描链顺序已换算。</div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-waves"/></svg>频谱遥测<span class="tag" id="specTag">示意数据</span></h2>
+      <div class="bars" id="bars"></div>
+      <div class="axis" id="axis"></div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-activity"/></svg>触摸板热力图<span class="tag" id="heatTag">等待数据</span></h2>
+      <div class="heat" id="heat"></div>
+      <div class="heatmeta">
+        <span>刷新 <b id="heatRate">--</b></span>
+        <span>触摸位图 <b id="heatTouch">0x000</b></span>
+        <span>越界 OOR <b id="heatOor">0x000</b></span>
+      </div>
+      <div class="hint" style="margin-top:8px">格子位置就是电极在板子上的真实位置，菱形是整电极，三角是半电极。逐格点过去，只有被点的那格明显变化才算正常；泛红表示该路越界（虚焊或短路）。</div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-terminal"/></svg>收发日志
+        <button class="btn" id="btnVerbose" aria-pressed="false" style="margin-left:auto;padding:4px 9px;font-size:11.5px">详细</button>
+        <button class="btn icon" id="btnClearLog" style="margin-left:auto" title="清空"><svg class="ico"><use href="#i-trash"/></svg></button>
+      </h2>
+      <div class="log mono" id="log"></div>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico"><use href="#i-link"/></svg>协议草案</h2>
+      <div class="proto">
+        <div><code>A5 | CMD | LEN | DATA | CRC8</code></div>
+        <div><code>0x01</code> 音色 0~3</div>
+        <div><code>0x02</code> 音量 0~8</div>
+        <div><code>0x03/04/05</code> 播放/暂停/停止</div>
+        <div><code>0x06</code> 选曲 0/1</div>
+        <div><code>0x40/41/42</code> PING / 取状态 / 取频谱</div>
+        <div><code>0x07~0x0D</code> 进度/速度/移调/弯音/曲线/余音/循环<span class="tag" style="margin-left:6px">未实现</span></div>
+        <div><code>0x10/11/12</code> 曲谱开始/分块/结束<span class="tag" style="margin-left:6px">未实现</span></div>
+        <div>上行 <code>0x81</code> 状态 <code>0x82</code> 琴键 <code>0x83</code> 进度 <code>0x84</code> 频谱(21 字节)</div>
+      </div>
+      <div class="hint" style="margin-top:9px">0x84 每 100 ms 推一帧，与 HDMI 上的柱高同源；也可发 0x42 主动取一帧。</div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="rawFrame" class="mono" placeholder="A5 40 00 5B" style="flex:1 1 auto;min-width:0">
+        <button class="btn" id="btnRawSend">发送帧</button>
+        <button class="btn" id="btnPing">PING</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span class="lbl" style="min-width:auto;white-space:nowrap">服务 UUID</span>
+        <input type="text" id="svcUuid" class="mono" placeholder="9ECADC24-0EE5-A9E0-93F3-A3B50100406E（默认已内置）" style="flex:1 1 auto;min-width:0">
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+"use strict";
+
+/* ---------------- 协议层 ---------------- */
+const CMD = {
+  TIMBRE:0x01, VOLUME:0x02, PLAY:0x03, PAUSE:0x04, STOP:0x05,
+  SONG:0x06, SEEK:0x07, SPEED:0x08, TRANSPOSE:0x09,
+  BEND:0x0A, CURVE:0x0B, RELEASE:0x0C, LOOP:0x0D,
+  SCORE_BEGIN:0x10, SCORE_CHUNK:0x11, SCORE_END:0x12,
+  PING:0x40, GET_STATUS:0x41
+};
+const EVT = { STATUS:0x81, KEYGATE:0x82, PROGRESS:0x83, SPECTRUM:0x84, LOG:0x85 };
+
+function crc8(bytes){
+  let c = 0;
+  for (const b of bytes){
+    c ^= b;
+    for (let i=0;i<8;i++) c = (c & 0x80) ? ((c << 1) ^ 0x07) & 0xff : (c << 1) & 0xff;
+  }
+  return c;
+}
+function frame(cmd, data = []){
+  const body = [cmd & 0xff, data.length & 0xff, ...data.map(v => v & 0xff)];
+  return Uint8Array.from([0xA5, ...body, crc8(body)]);
+}
+function hex(buf, sep = " "){
+  return Array.from(buf, b => b.toString(16).padStart(2,"0").toUpperCase()).join(sep);
+}
+function u16(v){ return [v & 0xff, (v >> 8) & 0xff]; }
+
+/* ---------------- 界面状态 ---------------- */
+const S = {
+  transport:"mock", connected:false,
+  timbre:0, volume:5, muted:false, savedVolume:5,
+  song:0, playing:false, paused:false,
+  progress:0, total:0, durationMs:0,
+  loop:false, speed:100,
+  transpose:0, bend:50, release:60, curve:0,
+  keys:0, voices:0
+};
+
+const SONGS = [
+  { name:"小星星", events:64,   durationMs:19200,  bytes:512 },
+  { name:"Normal No More", events:1024, durationMs:204000, bytes:8192 }
+];
+
+// 显示按音高序（C3..B5），但 0x82 位图的第 i 位是扫描链上的第 i 个键，
+// 两者的对应关系是固定的置换（与 song_player.v 的 key_index() 互为逆表）。
+const PITCH_NAMES = (() => {
+  const names = ["C","D","E","F","G","A","B"];
+  const out = [];
+  for (let oct = 0; oct < 3; oct++)
+    for (let i = 0; i < 7; i++) out.push(names[i] + (3 + oct));
+  return out;
+})();
+const PITCH_TO_BIT = [4,5,6, 0,1,2,3, 11,12,13, 7,8,9,10, 18,19,20, 14,15,16,17];
+const AXIS_FREQ = ["131","147","165","175","196","220","247","262","294","330","349","392","440","494","523","587","659","698","784","880","988"];
+
+const $ = id => document.getElementById(id);
+const logEl = $("log");
+let autoScroll = true;
+logEl.addEventListener("scroll", () => {
+  autoScroll = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 24;
+});
+function log(cls, dir, text){
+  const t = new Date().toLocaleTimeString("zh-CN", { hour12:false });
+  const d = document.createElement("div");
+  d.innerHTML = `<span class="t">${t}</span><span class="${cls}">${dir}</span> ${text}`;
+  logEl.appendChild(d);
+  while (logEl.childElementCount > 400) logEl.removeChild(logEl.firstChild);
+  if (autoScroll) logEl.scrollTop = logEl.scrollHeight;
+}
+
+/* ---------------- 传输层 ---------------- */
+let transport = null;
+let rxBuf = [];
+let verbose = false;
+const telemetryStamp = { 0x81:0, 0x82:0, 0x83:0, 0x84:0 };
+
+function onFrame(bytes){
+  const cmd = bytes[1];
+  if (verbose || !(cmd in telemetryStamp)) log("rx", "RX", hex(bytes));
+  else {
+    const now = Date.now();
+    if (now - telemetryStamp[cmd] > 2000){ telemetryStamp[cmd] = now; log("rx", "RX", hex(bytes) + "  (...)"); }
+  }
+  handleEvent(bytes[1], bytes.slice(3, 3 + bytes[2]));
+}
+
+function feed(bytes){
+  // 同一条串口上可能跑两种东西：A5 二进制帧和触摸板打印的文本行。
+  // 文本行不干扰帧解析（ASCII 里没有 0xA5），帧解析也照旧吞掉文本。
+  sniffText(bytes);
+  for (const b of bytes){
+    if (rxBuf.length === 0 && b !== 0xA5){ continue; }
+    rxBuf.push(b);
+    if (rxBuf.length < 4) continue;
+    const len = rxBuf[2], need = 4 + len;
+    if (len > 64 || rxBuf.length > need){ rxBuf = []; continue; }
+    if (rxBuf.length === need){
+      const body = rxBuf.slice(1, 3 + len);
+      if (crc8(body) === rxBuf[3 + len]) onFrame(rxBuf);
+      else log("er", "!!", "CRC 校验失败：" + hex(rxBuf));
+      rxBuf = [];
+    }
+  }
+}
+
+function send(cmd, data){
+  const f = frame(cmd, data);
+  if (!transport || !S.connected){ log("nt", "--", "未连接，仅记录：" + hex(f)); return f; }
+  transport.write(f);
+  log("tx", "TX", hex(f));
+  return f;
+}
+
+/* 模拟设备：产生与真机约定一致的上行事件，用来把界面先跑通 */
+const mockDevice = {
+  label:"模拟设备",
+  timers:[],
+  start(){
+    const mBase = [128,130,126,131,129,127,133,125,130,128,132,127];
+    let mSeq = 0;
+    S.connected = true; setStatus(true, "模拟设备");
+    this.timers.push(setInterval(() => {
+      feed(frame(EVT.STATUS, [S.timbre, S.volume, S.voices, 7, S.song, S.playing ? 1 : 0, ...u16(Math.round(S.progress * 1000) & 0xffff)]));
+    }, 500));
+    this.timers.push(setInterval(() => {
+      if (!S.playing){ S.keys = 0; S.voices = 0; return; }
+      let n = 0;
+      for (let i = 0; i < 21; i++) if (Math.random() < 0.12) n++;
+      S.keys = (1 << (Math.random() * 21 | 0)) | (n > 1 ? (1 << (Math.random() * 21 | 0)) : 0);
+      S.voices = n;
+      feed(frame(EVT.KEYGATE, [S.keys & 0xff, (S.keys >> 8) & 0xff, (S.keys >> 16) & 0xff, 0]));
+    }, 180));
+    this.timers.push(setInterval(() => { if (S.playing) tick(1000 / 60); }, 1000 / 60));
+    this.timers.push(setInterval(() => {
+      const spec = Array.from({length:21}, (_, i) => {
+        const t = i / 20;
+        return Math.max(0, Math.min(255, 220 * Math.exp(-Math.pow((t - 0.18) * 2.6, 2)) * (0.4 + 0.6 * Math.random())));
+      });
+      feed(frame(EVT.SPECTRUM, spec));
+    }, 110));
+    // 触摸板也模拟一份：走的是和真板子完全一样的文本行解析路径。
+    this.timers.push(setInterval(() => {
+      const finger = Math.random() < 0.12 ? (Math.random() * 12 | 0) : -1;
+      const parts = ["T", String(mSeq++), String(finger >= 0 ? (1 << finger) : 0), "0"];
+      for (let i = 0; i < 12; i++){
+        const dip = (i === finger) ? (60 + Math.random() * 140) : 0;
+        parts.push(String(Math.max(0, Math.round(mBase[i] * 4 + (Math.random() * 8 - 4) - dip))));
+      }
+      for (let i = 0; i < 12; i++) parts.push(String(mBase[i]));
+      const line = parts.join(",") + "\n";
+      feed(Uint8Array.from(Array.from(line, c => c.charCodeAt(0))));
+    }, 60));
+  },
+  stop(){ this.timers.forEach(clearInterval); this.timers = []; S.connected = false; setStatus(false); },
+  write(){ /* 模拟回路里命令直接改变本地状态，不再回环 */ }
+};
+
+const bleDevice = {
+  device:null, server:null, tx:null, rx:null,
+  async start(){
+    if (!navigator.bluetooth) throw new Error("此浏览器不支持 Web Bluetooth，请用电脑版 Chrome 或 Edge，并通过 localhost 打开");
+    const optionalServices = [0xffe0,0xffe1,0xfff0,0xfff1,0xff00,0xff01,0x1800,0x180a,
+      "0000ffe0-0000-1000-8000-00805f9b34fb","0000ffe1-0000-1000-8000-00805f9b34fb",
+      "0000fff0-0000-1000-8000-00805f9b34fb","0000fff1-0000-1000-8000-00805f9b34fb",
+      // ATK-BLE02 / ATK-MW579 出厂默认的三个自定义服务 UUID
+      // （模块用户手册 AT+RELOAD 默认参数表：Server / TX / RX）
+      "9ecadc24-0ee5-a9e0-93f3-a3b50100406e",
+      "9ecadc24-0ee5-a9e0-93f3-a3b50300406e",
+      "9ecadc24-0ee5-a9e0-93f3-a3b50200406e"];
+    // 模块自带的服务 UUID 不在默认列表里时，在这里补上（支持 FFE1 这种短写法和完整 128 位）
+    for (const raw of $("svcUuid").value.split(/[\s,;]+/).filter(Boolean)){
+      const u = /^[0-9a-f]{4}$/i.test(raw) ? `0000${raw.toLowerCase()}-0000-1000-8000-00805f9b34fb` : raw.toLowerCase();
+      if (!optionalServices.includes(u)) optionalServices.push(u);
+    }
+    const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices:true, optionalServices });
+    dev.addEventListener("gattserverdisconnected", () => { S.connected = false; setStatus(false); log("er","!!","链路断开"); });
+    const server = await dev.gatt.connect();
+    log("nt","--","已连接，枚举服务 ...");
+    const services = await server.getPrimaryServices();
+    let txC = null, rxC = null;
+    for (const svc of services){
+      log("nt","--","服务 " + svc.uuid);
+      for (const ch of await svc.getCharacteristics()){
+        if (!txC && (ch.properties.write || ch.properties.writeWithoutResponse)) txC = ch;
+        if (!rxC && (ch.properties.notify || ch.properties.indicate)) rxC = ch;
+      }
+    }
+    if (!txC) throw new Error("没找到可写特征值：把模块的服务 UUID 填到「服务 UUID」输入框后重连");
+    if (!rxC) log("er","!!","没找到通知特征值，只能发不能收");
+    this.device = dev; this.server = server; this.tx = txC; this.rx = rxC;
+    if (rxC){
+      await rxC.startNotifications();
+      rxC.addEventListener("characteristicvaluechanged", e => feed(new Uint8Array(e.target.value.buffer)));
+      log("nt","--","通知已开启：" + rxC.uuid);
+    }
+    S.connected = true; setStatus(true, dev.name || "BLE 设备");
+  },
+  async write(f){
+    if (!this.tx) return;
+    if (this.tx.properties.writeWithoutResponse) await this.tx.writeValueWithoutResponse(f);
+    else await this.tx.writeValue(f);
+  },
+  stop(){ try { this.device && this.device.gatt.connected && this.device.gatt.disconnect(); } catch(e){} S.connected = false; setStatus(false); }
+};
+
+const serialDevice = {
+  port:null, writer:null,
+  async start(){
+    if (!navigator.serial) throw new Error("此浏览器不支持 Web Serial，请用电脑版 Chrome 或 Edge");
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate:115200 });
+    this.port = port; this.writer = port.writable.getWriter();
+    S.connected = true; setStatus(true, "串口 115200 8N1");
+    (async () => {
+      const reader = port.readable.getReader();
+      try { while (true){ const {value, done} = await reader.read(); if (done) break; if (value) feed(value); } }
+      catch(e){ log("er","!!","串口读取中断：" + e.message); }
+      finally { reader.releaseLock(); }
+    })();
+  },
+  async write(f){ if (this.writer) await this.writer.write(f); },
+  async stop(){
+    try {
+      this.writer && this.writer.releaseLock();
+      this.port && this.port.close();
+    } catch(e){}
+    this.port = null; this.writer = null; S.connected = false; setStatus(false);
+  }
+};
+
+function setStatus(on, label){
+  $("statusDot").className = "dot" + (on ? " on" : "");
+  $("statusText").textContent = on ? (label || "已连接") : "未连接";
+  $("btnConnect").disabled = on;
+  $("btnDisconnect").disabled = !on;
+}
+
+async function connect(){
+  try {
+    transport = S.transport === "mock" ? mockDevice : S.transport === "ble" ? bleDevice : serialDevice;
+    await transport.start();
+    S.connectedAt = Date.now();
+    log("nt","--","已连接：" + ($("statusText").textContent));
+    send(CMD.PING, []);
+  } catch(e){
+    log("er","!!", e.message);
+    setStatus(false);
+  }
+}
+async function disconnect(){
+  if (transport) await transport.stop();
+  rxBuf = []; setStatus(false); log("nt","--","已断开");
+}
+
+/* ---------------- 上行事件 ---------------- */
+function handleEvent(cmd, d){
+  switch(cmd){
+    case EVT.STATUS:
+      if (d.length >= 5){
+        S.voices = d[2];
+        $("stVoices").textContent = d[2] + " / 21";
+        $("stRssi").textContent = S.transport === "mock" ? "-42 dBm" : $("stRssi").textContent;
+        if (d.length >= 6){
+          // 板上才是播放状态的权威：用它同步按钮，避免网页和板子各说各话。
+          const playing = (d[5] & 1) === 1, paused = ((d[5] >> 1) & 1) === 1;
+          if (playing !== (S.playing && !S.paused) || (paused && !S.paused)){
+            S.playing = playing; S.paused = paused;
+            $("btnPlay").disabled = playing;
+            $("btnPause").disabled = !playing;
+            $("btnStop").disabled = !playing;
+          }
+        }
+      }
+      break;
+    case EVT.KEYGATE:
+      S.keys = d[0] | (d[1] << 8) | (d[2] << 16);
+      paintKeys();
+      break;
+    case EVT.PROGRESS:
+      // 0x83: 播放毫秒（小端 3 字节），板子是权威进度。
+      S.progress = d[0] | (d[1] << 8) | (d[2] << 16);
+      paintProgress();
+      break;
+    case EVT.SPECTRUM:
+      paintSpectrum(d);
+      setSpecTag(true);
+      break;
+    case EVT.LOG:
+      log("nt","--","设备：" + String.fromCharCode(...d));
+      break;
+  }
+}
+
+let specLive = false;
+function setSpecTag(live){
+  if (specLive === live) return;
+  specLive = live;
+  $("specTag").textContent = (S.transport === "mock") ? "示意数据"
+                           : (live ? "板上实测" : "等待数据");
+}
+
+/* ---------------- 渲染 ---------------- */
+function paintKeys(){
+  const el = $("kbd");
+  for (let p=0;p<21;p++)
+    el.children[p].className = "key" + ((S.keys >> PITCH_TO_BIT[p]) & 1 ? " on" : "");
+}
+function paintSpectrum(vals){
+  const bars = $("bars");
+  for (let i=0;i<21;i++){
+    const v = vals[i] ?? 0;
+    bars.children[i].style.height = Math.max(2, (v / 255) * 86) + "px";
+  }
+}
+
+/* ---------------- 触摸板热力图（U7 单颗 MPR121，文本行输入） ----------------
+ * STM32 每 50 ms 打一行：
+ *   T,<seq>,<touch>,<oor>,<f0..f11>,<b0..b11>
+ * filtered 是 10 位原始值，手指按上去会变小，所以热度的定义是
+ * (baseline<<2) - filtered，没按的时候接近 0。
+ */
+const HEAT_N = 12;
+const heat = { filt: new Array(HEAT_N).fill(0), base: new Array(HEAT_N).fill(0),
+               touch: 0, oor: 0, last: 0, count: 0, rateAt: Date.now() };
+
+// U7 管的 12 个电极，坐标直接从 ProPrj_fpga_2026-10-15.epro2 的 PCB 铜箔算出来，
+// 归一化到整簇的外框（2389 x 1282 设计单位），所以摆出来就是板子上的样子。
+// ch 是 MPR121 的通道号，el 是电极网络名，kind 决定画成菱形还是三角形。
+const HEAT_LAYOUT = [
+  { el:"E73", ch:0,  x:47.45, y:78.28, w:23.30, h:21.72, kind:"tri_up"   },
+  { el:"E74", ch:1,  x:73.42, y:78.28, w:23.30, h:21.72, kind:"tri_up"   },
+  { el:"E75", ch:2,  x:88.35, y:49.34, w:11.65, h:43.43, kind:"tri_left" },
+  { el:"E84", ch:3,  x:51.79, y:55.70, w:16.48, h:30.71, kind:"dia"      },
+  { el:"E83", ch:4,  x:65.18, y:31.49, w:16.48, h:30.71, kind:"dia"      },
+  { el:"E82", ch:5,  x:88.35, y:0.00,  w:11.65, h:43.43, kind:"tri_left" },
+  { el:"E81", ch:6,  x:39.21, y:31.00, w:16.48, h:30.71, kind:"dia"      },
+  { el:"E80", ch:7,  x:13.24, y:31.10, w:16.48, h:30.71, kind:"dia"      },
+  { el:"E79", ch:8,  x:25.89, y:55.70, w:16.48, h:30.71, kind:"dia"      },
+  { el:"E78", ch:9,  x:0.25,  y:6.36,  w:16.48, h:30.71, kind:"dia"      },
+  { el:"E77", ch:10, x:0.00,  y:55.70, w:16.48, h:30.71, kind:"dia"      },
+  { el:"E76", ch:11, x:21.47, y:78.28, w:23.30, h:21.72, kind:"tri_up"   }
+];
+
+function heatColor(delta){
+  const t = Math.max(0, Math.min(1, delta / 220));
+  // 起点不用纯背景色，否则没按压的时候看不出电极形状。
+  const stops = [[48,58,70],[30,120,132],[72,208,214],[216,161,61],[224,114,108]];
+  const x = t * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x));
+  const f = x - i;
+  const c = stops[i].map((v, k) => Math.round(v + (stops[i+1][k] - v) * f));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+function buildHeat(){
+  const el = $("heat");
+  HEAT_LAYOUT.slice().sort((a, b) => a.ch - b.ch).forEach(c => {
+    const d = document.createElement("div");
+    d.className = "hcell " + c.kind;
+    d.dataset.ch = c.ch;
+    d.style.left = c.x + "%"; d.style.top = c.y + "%";
+    d.style.width = c.w + "%"; d.style.height = c.h + "%";
+    d.title = `ELE${c.ch} = ${c.el}`;
+    d.innerHTML = `<b>-</b><i>${c.ch}</i>`;
+    el.appendChild(d);
+  });
+}
+
+function paintHeat(){
+  const el = $("heat");
+  if (!el.childElementCount) return;
+  for (let k = 0; k < el.childElementCount; k++){
+    const cell = el.children[k];
+    const i = +cell.dataset.ch;
+    const f = heat.filt[i], b = heat.base[i];
+    const delta = (b * 4) - f;
+    cell.children[0].textContent = f;
+    cell.title = `ELE${i} = ${HEAT_LAYOUT[i].el}  filtered ${f}  base ${b}  delta ${delta}`;
+    cell.style.background = heatColor(delta);
+    // 底色亮的时候用深色字，否则看不清。
+    cell.classList.toggle("dark", delta > 130);
+    cell.classList.toggle("oor", ((heat.oor >> i) & 1) === 1);
+  }
+  $("heatTouch").textContent = "0x" + heat.touch.toString(16).toUpperCase().padStart(3, "0");
+  $("heatOor").textContent = "0x" + heat.oor.toString(16).toUpperCase().padStart(3, "0");
+}
+
+let heatLive = false;
+let warnedNoText = false;
+function setHeatTag(live){
+  if (heatLive === live) return;
+  heatLive = live;
+  $("heatTag").textContent = (S.transport === "mock") ? "模拟数据"
+                            : (live ? "板上实测" : "等待数据");
+}
+
+// 诊断计数：分清"一行都没收到"和"收到了但全是 0"这两件事。
+let textLines = 0, textBad = 0, textLogged = false;
+
+function handleTextLine(line){
+  if (line.length < 3 || line[0] !== "T" || line[1] !== ",") return;
+  textLines++;
+  const f = line.split(",");
+  if (f.length !== 28){
+    if (textBad++ < 3) log("er", "!!", "触摸行字段数 " + f.length + "（应为 28）：" + line.slice(0, 90));
+    return;
+  }
+  if (!textLogged){
+    textLogged = true;
+    log("nt", "--", "收到触摸数据行：" + line.slice(0, 90));
+  }
+  for (let i = 0; i < HEAT_N; i++){
+    heat.filt[i] = +f[4 + i];
+    heat.base[i] = +f[16 + i];
+  }
+  heat.touch = +f[2];
+  heat.oor = +f[3];
+  heat.last = Date.now();
+  heat.count++;
+  paintHeat();
+  setHeatTag(true);
+}
+
+let textBuf = "";
+function sniffText(bytes){
+  for (const b of bytes){
+    if (b === 10 || b === 13){
+      if (textBuf.length) handleTextLine(textBuf);
+      textBuf = "";
+    } else if (textBuf.length < 300){
+      textBuf += String.fromCharCode(b);
+    } else {
+      textBuf = "";
+    }
+  }
+}
+function tick(ms){
+  if (!S.playing || S.paused) return;
+  S.progress += ms;
+  if (S.progress >= S.durationMs){
+    if (S.loop) S.progress = 0;
+    else { S.progress = S.durationMs; setPlaying(false); }
+  }
+  paintProgress();
+}
+function paintProgress(){
+  const p = S.durationMs ? Math.min(1, S.progress / S.durationMs) : 0;
+  $("progressFill").style.width = (p * 100) + "%";
+  $("tNow").textContent = (S.progress / 1000).toFixed(1) + " s";
+  $("tTotal").textContent = (S.durationMs / 1000).toFixed(1) + " s";
+  $("stProg").textContent = Math.round(p * 100) + "%";
+}
+function setPlaying(on){
+  S.playing = on; S.paused = false;
+  $("btnPlay").disabled = on;
+  $("btnPause").disabled = !on;
+  $("btnStop").disabled = !on;
+  $("autoWarn").classList.toggle("show", on && S.transport === "ble");
+}
+function selectSong(i){
+  S.song = i; S.progress = 0;
+  S.durationMs = SONGS[i].durationMs;
+  Array.from($("songList").children).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+  paintProgress();
+  send(CMD.SONG, [i]);
+}
+function paintTransport(){
+  Array.from($("transport").children).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === S.transport)));
+}
+
+/* ---------------- 控件绑定 ---------------- */
+$("transport").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (S.connected) await disconnect();
+  S.transport = b.dataset.t; paintTransport();
+  specLive = false; setSpecTag(false);
+  heatLive = false; setHeatTag(false);
+  warnedNoText = false; textLogged = false; textLines = 0; textBad = 0;
+  heat.last = 0; heat.count = 0; heat.rateAt = Date.now();
+  $("heatRate").textContent = "--";
+  log("nt","--","数据源切换为 " + b.textContent.trim());
+});
+$("btnConnect").onclick = connect;
+$("btnDisconnect").onclick = disconnect;
+
+$("timbrePick").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  S.timbre = +b.dataset.v;
+  Array.from($("timbrePick").children).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  send(CMD.TIMBRE, [S.timbre]);
+});
+
+$("volRange").oninput = e => {
+  S.volume = +e.target.value;
+  $("volVal").textContent = S.volume;
+  send(CMD.VOLUME, [S.volume]);
+};
+$("btnMute").onclick = () => {
+  if (S.muted){ S.volume = S.savedVolume; S.muted = false; }
+  else { S.savedVolume = S.volume; S.volume = 0; S.muted = true; }
+  $("volRange").value = S.volume; $("volVal").textContent = S.volume;
+  send(CMD.VOLUME, [S.volume]);
+};
+
+$("btnPlay").onclick = () => { send(CMD.PLAY, []); setPlaying(true); };
+$("btnPause").onclick = () => {
+  S.paused = !S.paused;
+  send(S.paused ? CMD.PAUSE : CMD.PLAY, []);
+  $("btnPause").title = S.paused ? "继续" : "暂停";
+};
+$("btnStop").onclick = () => { send(CMD.STOP, []); S.progress = 0; setPlaying(false); paintProgress(); };
+$("btnLoop").onclick = e => {
+  S.loop = !S.loop;
+  e.currentTarget.setAttribute("aria-pressed", String(S.loop));
+  send(CMD.LOOP, [S.loop ? 1 : 0]);
+};
+$("progress").onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  S.progress = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * S.durationMs;
+  paintProgress();
+  send(CMD.SEEK, u16(Math.round(S.progress / 8)));
+};
+$("speedRange").oninput = e => {
+  S.speed = +e.target.value;
+  $("speedVal").textContent = S.speed + "%";
+  send(CMD.SPEED, u16(S.speed * 10));
+};
+
+const sliders = [
+  ["transRange","transVal","transpose",v => (v > 0 ? "+" + v : String(v))],
+  ["bendRange","bendVal","bend",v => v + "%"],
+  ["relRange","relVal","release",v => v + "%"]
+];
+for (const [rid, vid, key, fmt] of sliders){
+  $(rid).oninput = e => {
+    S[key] = +e.target.value;
+    $(vid).textContent = fmt(S[key]);
+    const cmd = key === "transpose" ? CMD.TRANSPOSE : key === "bend" ? CMD.BEND : CMD.RELEASE;
+    send(cmd, [S[key] & 0xff]);
+  };
+}
+$("curveSel").onchange = e => { S.curve = +e.target.value; send(CMD.CURVE, [S.curve]); };
+$("btnSavePreset").onclick = () => {
+  localStorage.setItem("fpga-preset", JSON.stringify({
+    timbre:S.timbre, volume:S.volume, transpose:S.transpose, bend:S.bend, release:S.release, curve:S.curve
+  }));
+  log("nt","--","预设已保存到本机 localStorage");
+};
+$("btnLoadPreset").onclick = () => {
+  const raw = localStorage.getItem("fpga-preset");
+  if (!raw){ log("er","!!","没有已保存的预设"); return; }
+  const p = JSON.parse(raw);
+  Object.assign(S, p);
+  $("volRange").value = S.volume; $("volVal").textContent = S.volume;
+  $("transRange").value = S.transpose; $("transVal").textContent = S.transpose > 0 ? "+" + S.transpose : S.transpose;
+  $("bendRange").value = S.bend; $("bendVal").textContent = S.bend + "%";
+  $("relRange").value = S.release; $("relVal").textContent = S.release + "%";
+  $("curveSel").value = S.curve;
+  Array.from($("timbrePick").children).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === S.timbre)));
+  log("nt","--","预设已召回：" + raw);
+};
+
+let scoreWords = null;
+$("scoreFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const txt = await f.text();
+  const words = txt.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith("//")).length;
+  scoreWords = words;
+  $("scoreEvents").textContent = words;
+  $("scoreBytes").textContent = words * 8;
+  $("btnSendScore").disabled = false;
+  const rate = S.transport === "ble" ? 1800 : 11000;
+  $("scoreEta").textContent = (words * 8 / rate).toFixed(1) + " s";
+  log("nt","--", `载入 ${f.name}：${words} 个事件字 / ${words * 8} 字节`);
+};
+$("btnSendScore").onclick = async () => {
+  if (!scoreWords) return;
+  send(CMD.SCORE_BEGIN, [...u16(scoreWords), S.song]);
+  const total = scoreWords, chunk = 16;
+  for (let i = 0; i < total; i += chunk){
+    const n = Math.min(chunk, total - i);
+    send(CMD.SCORE_CHUNK, [...u16(i), ...new Array(n * 8).fill(0)]);
+    $("sendFill").style.width = ((i + n) / total * 100) + "%";
+    await new Promise(r => setTimeout(r, S.transport === "ble" ? 45 : 8));
+  }
+  send(CMD.SCORE_END, []);
+  $("sendFill").style.width = "100%";
+  log("nt","--","曲谱下发完成（模拟负载，等板上 UART 就绪后接真实数据）");
+};
+$("btnClearLog").onclick = () => { logEl.innerHTML = ""; };
+$("btnVerbose").onclick = e => {
+  verbose = !verbose;
+  e.currentTarget.setAttribute("aria-pressed", String(verbose));
+};
+$("btnRawSend").onclick = () => {
+  const txt = $("rawFrame").value.trim();
+  if (!txt) return;
+  const b = txt.split(/[\s,]+/).map(s => parseInt(s, 16));
+  if (b.some(v => !Number.isFinite(v) || v < 0 || v > 255)){ log("er","!!","十六进制格式不对"); return; }
+  if (transport && S.connected) transport.write(Uint8Array.from(b));
+  log("tx","TX", hex(b));
+};
+$("btnPing").onclick = () => send(CMD.PING, []);
+
+/* ---------------- 初始化 ---------------- */
+(function init(){
+  if (!navigator.bluetooth || !navigator.serial){
+    const miss = [!navigator.bluetooth && "Web Bluetooth", !navigator.serial && "Web Serial"].filter(Boolean).join(" / ");
+    $("autoWarn").classList.add("show");
+    $("autoWarn").lastElementChild.textContent =
+      `当前浏览器缺少 ${miss}，只能用"模拟"数据源。请用电脑版 Chrome 或 Edge，并通过 http://localhost 打开本页。`;
+  }
+
+  const kbd = $("kbd");
+  for (let i = 0; i < 21; i++){ const d = document.createElement("div"); d.className = "key"; d.textContent = PITCH_NAMES[i]; kbd.appendChild(d); }
+  const bars = $("bars"), axis = $("axis");
+  for (let i = 0; i < 21; i++){
+    bars.appendChild(document.createElement("div"));
+    const s = document.createElement("span"); s.textContent = AXIS_FREQ[i]; axis.appendChild(s);
+  }
+  const list = $("songList");
+  SONGS.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "song"; b.setAttribute("aria-pressed", String(i === 0));
+    b.innerHTML = `<svg class="ico"><use href="#i-music"/></svg><span class="nm">${s.name}</span>
+      <span class="meta num">${s.events} 事件 · ${(s.durationMs/1000).toFixed(0)} s</span>`;
+    b.onclick = () => selectSong(i);
+    list.appendChild(b);
+  });
+  paintKeys();
+  paintProgress();
+  paintTransport();
+  buildHeat();
+  paintHeat();
+  // 刷新率与掉线监测：文本行是唯一数据源，停了就要看得出来。
+  setInterval(() => {
+    const now = Date.now();
+    const dt = now - heat.rateAt;
+    if (dt >= 1000){
+      const r = heat.count * 1000 / dt;
+      heat.count = 0; heat.rateAt = now;
+      $("heatRate").textContent = (r > 0.05) ? r.toFixed(1) + " 行/秒" : "--";
+      if ((now - heat.last) > 1500) setHeatTag(false);
+      // 连着但一行都没有：这是最常见的情况，直接说清楚，别让人以为是显示坏了。
+      if (!warnedNoText && S.transport !== "mock" && S.connected &&
+          heat.last === 0 && (now - (S.connectedAt || 0)) > 2500){
+        warnedNoText = true;
+        log("er", "!!", "已连接但一行触摸数据都没收到：先确认 COM 口是不是 USB 转 TTL 那一个" +
+                       "（拔插后编号会变），再确认板上跑的是打印 T, 行的固件、PA9 接对了适配器的 RX");
+      }
+    }
+  }, 500);
+  log("nt","--","控制台就绪，数据源为模拟。点右上角扫描连接可切换数据源。");
+  connect();
+  selectSong(0);
+})();
+</script>
+</body>
+</html>

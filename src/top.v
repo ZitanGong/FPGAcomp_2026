@@ -5,6 +5,7 @@ module top #(
     parameter S_LV=32768, parameter R_N=5127
 )(
     input key0_n, input key1_n, input key2_n, input [2:0] key_in,
+    input uart_rx_pin, output uart_tx_pin,
     output shld, output key_clk,
     output hp_bclk, output hp_ws, output hp_sd, output pa_n,
     output ext_i2s_bclk, output ext_i2s_lrck, output ext_i2s_din, output ext_i2s_mclk,
@@ -18,6 +19,17 @@ module top #(
     wire clk,ce,valid,fault;
     wire [20:0] keys;
     wire signed [15:0] pcm;
+    // 蓝牙/串口链路的命令与遥测连线
+    wire        set_timbre_w, set_volume_w, set_song_w, song_val_w;
+    wire        cmd_play_w, cmd_pause_w, cmd_stop_w;
+    wire [1:0]  timbre_val_w;
+    wire [2:0]  volume_val_w;
+    wire [7:0]  ble_cmd;
+    wire [15:0] ble_bad;
+    // 频谱遥测握手（跨到 HDMI 像素域）
+    wire [4:0]  spec_idx_w;
+    wire        spec_req_w, spec_ack_w;
+    wire [7:0]  spec_data_w;
     reg [9:0] ref_div=0;
     reg [1:0] timbre;
     reg [2:0] volume;
@@ -31,7 +43,8 @@ module top #(
     wire key0_short,key0_long,key1_short,key1_long,key2_short,key2_long;
     reg auto_mode=0;
     reg song_sel=0;
-    wire [20:0] song_gate;
+    reg paused=0;
+    wire [20:0] song_gate_raw;
     wire [19:0] song_elapsed;
     // Progress in display pixels, computed once per audio clock in the audio
     // domain so the HDMI pixel path only sees a plain compare.
@@ -39,6 +52,17 @@ module top #(
     wire [32:0] prog_scaled = song_sel ? (song_elapsed * 32'd411)
                                        : (song_elapsed * 32'd4369);
     // Keyboard and score player share the same gate inputs to the engine.
+    // 暂停时不推进曲谱时钟，也不放音：run 拉低会把播放器复位，所以只掐 ce。
+    // 掩码后必须再打一拍：paused 直连 21 个声部的门控会变成新的一条长组合路径
+    // （实测 setup 负余量 0.088 ns），寄存一级多花 19 ns，对演奏毫无影响。
+    reg  [20:0] song_gate_r = 21'd0;
+    reg         song_ce_r   = 1'b0;
+    wire [20:0] song_gate = song_gate_r;
+    wire        song_ce   = song_ce_r;
+    always @(posedge clk) begin
+        song_gate_r <= paused ? 21'd0 : song_gate_raw;
+        song_ce_r   <= paused ? 1'b0 : ce;
+    end
     wire [20:0] all_keys = keys | song_gate;
     wire [15:0] pcm_abs = pcm[15] ? (~pcm + 1'b1) : pcm;
 
@@ -66,17 +90,17 @@ module top #(
     wire [19:0] el_s0,el_s1;
     wire done_s0,done_s1;
     song_player #(.DEPTH(64),.FILE("rom/song_little_star.hex")) u_song0(
-        .clk(clk),.rst(rst),.ce(ce),.run(auto_mode && !song_sel),
+        .clk(clk),.rst(rst),.ce(song_ce),.run(auto_mode && !song_sel),
         .gate(gate_s0),.elapsed_ms(el_s0),.done(done_s0));
     song_player #(.DEPTH(1024),.FILE("rom/song_normal_no_more.hex")) u_song1(
-        .clk(clk),.rst(rst),.ce(ce),.run(auto_mode && song_sel),
+        .clk(clk),.rst(rst),.ce(song_ce),.run(auto_mode && song_sel),
         .gate(gate_s1),.elapsed_ms(el_s1),.done(done_s1));
-    assign song_gate = song_sel ? gate_s1 : gate_s0;
+    assign song_gate_raw = song_sel ? gate_s1 : gate_s0;
     assign song_elapsed = song_sel ? el_s1 : el_s0;
     always @(posedge clk) begin
         if(rst) por<=por-1'b1;
         if(rst) begin
-            timbre<=0; volume<=3'd5; ref_div<=0; auto_mode<=0; song_sel<=0;
+            timbre<=0; volume<=3'd5; ref_div<=0; auto_mode<=0; song_sel<=0; paused<=0;
             scope_keys<=0; scope_amp<=0; scope_peak<=0; scope_toggle<=0; scope_div<=0;
         end
         else begin
@@ -85,13 +109,20 @@ module top #(
             if(key1_short && volume!=0) volume<=volume-1'b1;
             else if(key2_short && volume!=7) volume<=volume+1'b1;
             // Long presses: KEY0 toggles solo/auto, KEY1/KEY2 pick the song.
-            if(key0_long) auto_mode<=~auto_mode;
+            if(key0_long) begin auto_mode<=~auto_mode; paused<=1'b0; end
             if(auto_mode) begin
                 if(key1_long) song_sel<=~song_sel;
                 if(key2_long) song_sel<=~song_sel;
                 // Returning to solo when the score runs out keeps the keyboard live.
                 if(song_sel ? done_s1 : done_s0) auto_mode<=1'b0;
             end
+            // 链路命令优先级高于按键，网页端和面板最终落到同一组状态里。
+            if(set_timbre_w) timbre<=timbre_val_w;
+            if(set_volume_w) volume<=volume_val_w;
+            if(set_song_w)   song_sel<=song_val_w;
+            if(cmd_play_w)   begin auto_mode<=1'b1; paused<=1'b0; end
+            if(cmd_pause_w)  paused<=1'b1;
+            if(cmd_stop_w)   begin auto_mode<=1'b0; paused<=1'b0; end
             progress_px <= prog_scaled[26:16];      // x1280/total, >>16
             ref_div<=ref_div+1'b1;
             // One display update every 128 audio samples (~2.7 ms at 48 kHz).
@@ -136,6 +167,10 @@ module top #(
         .elapsed_ms(song_elapsed),
         .total_ms(song_sel ? 20'd204000 : 20'd19200),
         .progress_px(progress_px),
+        .spec_idx_i(spec_idx_w),
+        .spec_req_i(spec_req_w),
+        .spec_data_o(spec_data_w),
+        .spec_ack_o(spec_ack_w),
         .tmds_clk_n_0(tmds_clk_n_0),
         .tmds_clk_p_0(tmds_clk_p_0),
         .tmds_d_n_0(tmds_d_n_0),
@@ -164,4 +199,21 @@ module top #(
     assign ext_i2s_mclk = ext_mclk;
     // 1 = DVI/HDMI TX, 0 = RX (Tang Mega NEO Dock schematic note).
     assign dvi_dir_sel=1'b1;
+
+    // 蓝牙串口链路：ATK-BLE02 默认 115200 8N1 透传，帧格式见 src/uart/ble_link.v。
+    // 接在 J13 上，TX/RX 与模块的 RXD/TXD 交叉对接。
+    ble_link #(.CLK_HZ(52500000), .BAUD(115200)) u_ble(
+        .clk(clk), .rst(rst),
+        .uart_rx_i(uart_rx_pin), .uart_tx_o(uart_tx_pin),
+        .set_timbre(set_timbre_w), .timbre_val(timbre_val_w),
+        .set_volume(set_volume_w), .volume_val(volume_val_w),
+        .cmd_play(cmd_play_w), .cmd_pause(cmd_pause_w), .cmd_stop(cmd_stop_w),
+        .set_song(set_song_w), .song_val(song_val_w),
+        .stat_timbre(timbre), .stat_volume(volume),
+        .stat_auto(auto_mode), .stat_paused(paused), .stat_song(song_sel),
+        .stat_keys(all_keys), .stat_elapsed(song_elapsed),
+        .spec_idx(spec_idx_w), .spec_req(spec_req_w),
+        .spec_ack(spec_ack_w), .spec_data(spec_data_w),
+        .dbg_cmd(ble_cmd), .dbg_bad_frames(ble_bad)
+    );
 endmodule

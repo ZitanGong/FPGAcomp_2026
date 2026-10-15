@@ -10,6 +10,12 @@ module spectrum_scope_hdmi(
     input [19:0] elapsed_ms,
     input [19:0] total_ms,
     input [10:0] progress_px,
+    // 串口频谱遥测用的握手口。idx/req 来自音频时钟域，data/ack 是像素时钟域
+    // 的寄存器，由调用方用两级同步器取回（见 src/uart/spec_snapshot.v）。
+    input  [4:0]  spec_idx_i,
+    input         spec_req_i,
+    output [7:0]  spec_data_o,
+    output        spec_ack_o,
     output tmds_clk_n_0,
     output tmds_clk_p_0,
     output [2:0] tmds_d_n_0,
@@ -185,6 +191,27 @@ module spectrum_scope_hdmi(
     // Top edge of each bar, precomputed so the per-pixel path is a compare only.
     reg [13:0] bar_top_r [0:20];
 
+    // 拉平成一个向量便于跨时钟域：第 i 个音高的电平在 [8*i +: 8]。
+    wire [167:0] bar_levels = {
+        bar_level[20], bar_level[19], bar_level[18], bar_level[17],
+        bar_level[16], bar_level[15], bar_level[14], bar_level[13],
+        bar_level[12], bar_level[11], bar_level[10], bar_level[9],
+        bar_level[8],  bar_level[7],  bar_level[6],  bar_level[5],
+        bar_level[4],  bar_level[3],  bar_level[2],  bar_level[1],
+        bar_level[0]
+    };
+
+    wire [7:0] spec_data_pix;
+    spec_snapshot u_spec_snapshot(
+        .pixel_clk(pixel_clk),
+        .levels(bar_levels),
+        .idx_async(spec_idx_i),
+        .req_async(spec_req_i),
+        .data_pix(spec_data_pix),
+        .ack_pix(spec_ack_o)
+    );
+    assign spec_data_o = spec_data_pix;
+
     // NOTE_GAIN in synth21.v tapers the upper octaves (B5 sits at 31% of the
     // low octave), which would show up as much shorter bars for high keys, so
     // lift those keys back up. The physical-model timbre (2) uses a flat
@@ -305,28 +332,47 @@ module spectrum_scope_hdmi(
                   (pixel_y == 14'd454) || (pixel_y == Y_BOT);
     wire grid_v = (pixel_x == 14'd31) || (pixel_x == 14'd1250);
 
+    // 颜色优先级链的组合深度太大：pixel_x/pixel_y 要先穿过 21 组数字标签的
+    // 字模查表才能定出颜色，实测在 75 MHz 的 pixel_clk 域里差 0.79 ns。
+    // 这里切成两级流水：先寄存每个像素的“类别”，再由类别译码颜色。
+    // 代价是画面右移一个像素，肉眼不可见。
+    reg in_panel_q, grid_h_q, grid_v_q, bar_track_on_q, bar_fill_on_q;
+    reg label_on_q, prog_bg_q, prog_fill_q, song_digit_on_q, auto_strip_q;
+    always @(posedge pixel_clk) begin
+        in_panel_q      <= in_panel;
+        grid_h_q        <= grid_h;
+        grid_v_q        <= grid_v;
+        bar_track_on_q  <= bar_track_on;
+        bar_fill_on_q   <= bar_fill_on;
+        label_on_q      <= label_on;
+        prog_bg_q       <= prog_bg;
+        prog_fill_q     <= prog_fill;
+        song_digit_on_q <= song_digit_on;
+        auto_strip_q    <= auto_strip;
+    end
+
     reg [23:0] pixel_color_comb;
 
     always @* begin
         pixel_color_comb = COL_BG;
-        if(in_panel) begin
+        if(in_panel_q) begin
             pixel_color_comb = COL_PANEL;
-            if(grid_h || grid_v)
+            if(grid_h_q || grid_v_q)
                 pixel_color_comb = COL_GRID;
-            if(bar_track_on)
+            if(bar_track_on_q)
                 pixel_color_comb = COL_TRACK;
-            if(bar_fill_on)
+            if(bar_fill_on_q)
                 pixel_color_comb = COL_BAR;
-            if(label_on)
+            if(label_on_q)
                 pixel_color_comb = COL_LABEL;
         end
-        if(prog_bg)
+        if(prog_bg_q)
             pixel_color_comb = COL_TRACK;
-        if(prog_fill)
+        if(prog_fill_q)
             pixel_color_comb = COL_BAR;
-        if(song_digit_on)
+        if(song_digit_on_q)
             pixel_color_comb = COL_LABEL;
-        if(auto_strip)
+        if(auto_strip_q)
             pixel_color_comb = COL_BAR;
     end
 

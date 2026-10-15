@@ -54,6 +54,18 @@ IO_PORT "ext_i2s_din"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "ext_i2s_mclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 
 // HDMI/DVI output pins, same connector as the HDMI colorbar example.
+
+// ATK-BLE02 蓝牙串口（透传，115200 8N1）。两个脚都引到 J13 排针上：
+//   uart_tx_pin -> E14 = J13-1（原来触摸板的 SCL）
+//   uart_rx_pin -> C15 = J13-3（原来触摸板的 SDA）
+// 接线：FPGA E14 -> 模块 RXD，FPGA C15 <- 模块 TXD，GND 共地，
+// 模块 VCC 必须接 3V3（模块输入范围 2.1~3.6 V，千万不要接 5 V）。
+IO_LOC "uart_tx_pin" E14;
+IO_PORT "uart_tx_pin" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC "uart_rx_pin" C15;
+// 输入脚不能带 DRIVE 属性（CT1108）。
+IO_PORT "uart_rx_pin" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
 IO_LOC "hdmi_clk" V22;
 IO_PORT "hdmi_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=OFF;
 
