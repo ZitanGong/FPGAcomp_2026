@@ -1,0 +1,62 @@
+      0 ms  E4      568 ms  vel=100  key= 9
+    600 ms  E4      600 ms  vel=100  key= 9
+   1200 ms  F4      600 ms  vel=100  key=10
+   1800 ms  G4      568 ms  vel=100  key=11
+   2400 ms  G4      600 ms  vel=100  key=11
+   3000 ms  F4      600 ms  vel=100  key=10
+   3600 ms  E4      600 ms  vel=100  key= 9
+   4200 ms  D4      600 ms  vel=100  key= 8
+   4800 ms  C4      568 ms  vel=100  key= 7
+   5400 ms  C4      600 ms  vel=100  key= 7
+   6000 ms  D4      600 ms  vel=100  key= 8
+   6600 ms  E4      568 ms  vel=100  key= 9
+   7200 ms  E4      896 ms  vel=100  key= 9
+   8100 ms  D4      264 ms  vel=100  key= 8
+   8400 ms  D4     1200 ms  vel=100  key= 8
+   9600 ms  E4      568 ms  vel=100  key= 9
+  10200 ms  E4      600 ms  vel=100  key= 9
+  10800 ms  F4      600 ms  vel=100  key=10
+  11400 ms  G4      568 ms  vel=100  key=11
+  12000 ms  G4      600 ms  vel=100  key=11
+  12600 ms  F4      600 ms  vel=100  key=10
+  13200 ms  E4      600 ms  vel=100  key= 9
+  13800 ms  D4      600 ms  vel=100  key= 8
+  14400 ms  C4      568 ms  vel=100  key= 7
+  15000 ms  C4      600 ms  vel=100  key= 7
+  15600 ms  D4      600 ms  vel=100  key= 8
+  16200 ms  E4      600 ms  vel=100  key= 9
+  16800 ms  D4      896 ms  vel=100  key= 8
+  17700 ms  C4      264 ms  vel=100  key= 7
+  18000 ms  C4     1200 ms  vel=100  key= 7
+  19200 ms  D4      568 ms  vel=100  key= 8
+  19800 ms  D4      600 ms  vel=100  key= 8
+  20400 ms  E4      600 ms  vel=100  key= 9
+  21000 ms  C4      600 ms  vel=100  key= 7
+  21600 ms  D4      600 ms  vel=100  key= 8
+  22200 ms  E4      296 ms  vel=100  key= 9
+  22500 ms  F4      296 ms  vel=100  key=10
+  22800 ms  E4      600 ms  vel=100  key= 9
+  23400 ms  C4      600 ms  vel=100  key= 7
+  24000 ms  D4      600 ms  vel=100  key= 8
+  24600 ms  E4      296 ms  vel=100  key= 9
+  24900 ms  F4      296 ms  vel=100  key=10
+  25200 ms  E4      600 ms  vel=100  key= 9
+  25800 ms  D4      600 ms  vel=100  key= 8
+  26400 ms  C4      600 ms  vel=100  key= 7
+  27000 ms  D4      600 ms  vel=100  key= 8
+  27600 ms  G3     1200 ms  vel=100  key= 4
+  28800 ms  E4      568 ms  vel=100  key= 9
+  29400 ms  E4      600 ms  vel=100  key= 9
+  30000 ms  F4      600 ms  vel=100  key=10
+  30600 ms  G4      568 ms  vel=100  key=11
+  31200 ms  G4      600 ms  vel=100  key=11
+  31800 ms  F4      600 ms  vel=100  key=10
+  32400 ms  E4      600 ms  vel=100  key= 9
+  33000 ms  D4      600 ms  vel=100  key= 8
+  33600 ms  C4      568 ms  vel=100  key= 7
+  34200 ms  C4      600 ms  vel=100  key= 7
+  34800 ms  D4      600 ms  vel=100  key= 8
+  35400 ms  E4      600 ms  vel=100  key= 9
+  36000 ms  D4      896 ms  vel=100  key= 8
+  36900 ms  C4      264 ms  vel=100  key= 7
+  37200 ms  C4     1200 ms  vel=100  key= 7

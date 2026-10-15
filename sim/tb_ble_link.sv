@@ -116,7 +116,7 @@ module tb_ble_link;
     // 等一帧下行：必须见到 A5 头，并且校验正确。
     // 收一帧指定命令号的上行帧；中间的心跳帧会被跳过。
     task recv_frame(input [7:0] want, output [7:0] cmd, output integer len);
-        integer i, tries;
+        integer i, tries, k, m, n, wait_cycles;
         reg tmo, hit;
         reg [7:0] b, c;
         begin
@@ -127,13 +127,11 @@ module tb_ble_link;
                 // 读满一帧：A5 CMD LEN .. DATA .. CRC
                 for (i = 0; i < 26 && !hit; i = i + 1) begin
                     tmo = 1'b0;
-                    fork
-                        begin @(negedge uart_tx_o); end
-                        // 3.5 ms：足够覆盖“请求帧还没发完、回帧尚未开始”的等待，
-                        // 又能在真的没有回帧时把仿真拉回来。
-                        begin #(BIT_NS * 400.0); tmo = 1'b1; end
-                    join_any
-                    disable fork;
+                    wait_cycles=0;
+                    while(uart_tx_o && wait_cycles<184000) begin
+                        @(posedge clk); wait_cycles=wait_cycles+1;
+                    end
+                    tmo=wait_cycles==184000;
                     if (tmo) begin
                         $display("FAIL: recv timeout waiting %02h", want);
                         errors = errors + 1;
@@ -141,7 +139,7 @@ module tb_ble_link;
                     end else begin
                         b = 8'h00;
                         #(BIT_NS * 1.5);
-                        for (integer k = 0; k < 8; k = k + 1) begin
+                        for (k = 0; k < 8; k = k + 1) begin
                             b[k] = uart_tx_o; #(BIT_NS);
                         end
                         got[got_n] = b; got_n = got_n + 1;
@@ -152,9 +150,9 @@ module tb_ble_link;
                             len = b;
                         end else if (got_n > 3 && got_n == len + 4) begin
                             c = 8'h00;
-                            for (integer m = 1; m < got_n - 1; m = m + 1) begin
+                            for (m = 1; m < got_n - 1; m = m + 1) begin
                                 c = c ^ got[m];
-                                for (integer n = 0; n < 8; n = n + 1)
+                                for (n = 0; n < 8; n = n + 1)
                                     c = c[7] ? ((c << 1) ^ 8'h07) : (c << 1);
                             end
                             if (c != got[got_n-1]) begin
@@ -189,10 +187,9 @@ module tb_ble_link;
     reg cmd_play_done = 0, cmd_pause_done = 0, cmd_stop_done = 0;
 
     initial begin
-        // 全局兜底：任何一处死等都在 30 ms 仿真时间后结束，避免挂住。
-        fork
-            begin #(30_000_000); $display("FAIL: 仿真超时"); $finish; end
-        join_none
+        #(60_000_000); $fatal(1,"simulation timeout");
+    end
+    initial begin
         payload[0] = 8'h00;
         #(CLK_HALF * 20);
         rst = 0;
@@ -271,8 +268,30 @@ module tb_ble_link;
             end
         end
 
-        if (errors == 0) $display("PASS tb_ble_link: rx/cmd/telemetry/crc ok");
-        else $display("FAIL tb_ble_link: %0d errors", errors);
+        // Timestamp negotiation and quick press/release under 20 ms.
+        stat_auto=0;
+        payload[0]=8'h12;payload[1]=8'h34;payload[2]=8'h56;payload[3]=8'h78;
+        fork
+            recv_frame(8'hC3,rcmd,rlen);
+            send_frame(8'h43,4);
+        join
+        chk(rlen==19 && got[3]==8'h12 && got[6]==8'h78,"sync token or length wrong");
+        chk(dut.event_mode,"events not enabled");
+        fork
+            begin
+                recv_frame(8'h86,rcmd,rlen);
+                chk(rlen==11 && got[9]==8'h15,"press snapshot wrong");
+                recv_frame(8'h86,rcmd,rlen);
+                chk(got[9]==8'h05,"quick release lost");
+            end
+            begin
+                #(BIT_NS); stat_keys=21'h15;
+                #(BIT_NS*3); stat_keys=21'h05;
+            end
+        join
+        chk(dut.event_dropped==0,"unexpected FIFO drop");
+        if (errors == 0) $display("PASS tb_ble_link: rx/cmd/telemetry/crc/event/sync ok");
+        else $fatal(1,"tb_ble_link: %0d errors", errors);
         $finish;
     end
 

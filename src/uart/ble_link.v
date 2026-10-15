@@ -11,7 +11,7 @@ module ble_link #(
     parameter integer CLK_HZ = 52500000,
     parameter integer BAUD   = 115200,
     // 频谱遥测帧率（帧/秒）。21 字节一帧，10 Hz 在 BLE 4.2 上约占三成带宽。
-    parameter integer SPEC_HZ = 10
+    parameter integer SPEC_HZ = 5
 )(
     input  clk,
     input  rst,
@@ -104,6 +104,52 @@ module ble_link #(
                                        rx_data[31:24];
 
     assign dbg_cmd = rx_cmd;
+
+    // Millisecond event clock; wraps every 49.7 days. Host uses modular deltas.
+    reg [31:0] ms_div, clock_ms;
+    reg event_mode;
+    reg [20:0] event_prev;
+    reg [15:0] event_seq, event_dropped;
+    reg [84:0] event_fifo [0:15]; // drop count, mask, timestamp, sequence
+    reg [3:0] event_wr, event_rd;
+    reg [4:0] event_count;
+    wire event_pop;
+    wire event_change = stat_keys != event_prev;
+    wire event_push = event_mode && event_change && (event_count < 16 || event_pop);
+    reg sync_pending;
+    reg [31:0] sync_token, sync_rx;
+    reg take_sync;
+    always @(posedge clk) begin
+        if (rst) begin
+            ms_div<=0; clock_ms<=0; event_mode<=0; event_prev<=0;
+            event_seq<=0; event_dropped<=0; event_wr<=0; event_rd<=0; event_count<=0;
+            sync_pending<=0; sync_token<=0; sync_rx<=0;
+        end else begin
+            if(ms_div == CLK_HZ/1000-1) begin ms_div<=0; clock_ms<=clock_ms+1'b1; end
+            else ms_div<=ms_div+1'b1;
+            event_prev<=stat_keys;
+            if(event_change) event_seq<=event_seq+1'b1;
+            if(event_mode && event_change && !event_push) event_dropped<=event_dropped+1'b1;
+            if(event_push) begin
+                event_fifo[event_wr]<={event_dropped,stat_keys,clock_ms,event_seq+16'd1};
+                event_wr<=event_wr+1'b1;
+            end
+            if(event_pop) event_rd<=event_rd+1'b1;
+            case({event_push,event_pop})
+                2'b10: event_count<=event_count+1'b1;
+                2'b01: event_count<=event_count-1'b1;
+                default: ;
+            endcase
+            if(take_sync) sync_pending<=0;
+            // 43 + 4-byte token enables event protocol, also after reconnect.
+            if(rx_exec && rx_cmd==8'h43 && rx_len==4 && !sync_pending) begin
+                event_mode<=1;
+                sync_pending<=1;
+                sync_token<={rx_data[7:0],rx_data[15:8],rx_data[23:16],rx_data[31:24]};
+                sync_rx<=clock_ms;
+            end
+        end
+    end
 
     always @(posedge clk) begin
         if (rst) begin
@@ -203,22 +249,20 @@ module ble_link #(
     // ------------------------------------------------------- 遥测节拍
     localparam integer ST_PERIOD = CLK_HZ / 2;        // 500 ms
     localparam integer PG_PERIOD = CLK_HZ / 4;        // 250 ms
-    localparam integer KEY_GAP   = CLK_HZ / 50;       // 20 ms 最小间隔
 
     // 从“满周期”起步，否则复位后的第一个时钟就会立刻触发一次心跳，
     // 上电瞬间多发一帧状态。
     reg [24:0] st_cnt = ST_PERIOD[24:0] - 1'b1;
     reg [24:0] pg_cnt = PG_PERIOD[24:0] - 1'b1;
     reg [20:0] keys_prev = 21'd0;
-    reg [20:0] key_gap = 21'd0;
 
     always @(posedge clk) begin
         if (rst) begin
             st_cnt <= ST_PERIOD[24:0] - 1'b1;
             pg_cnt <= PG_PERIOD[24:0] - 1'b1;
-            keys_prev <= 21'd0; key_gap <= 21'd0;
+            keys_prev <= 21'd0;
             req_pong <= 1'b0; req_status <= 1'b0;
-            req_key <= 1'b0; req_prog <= 1'b0;
+            req_key <= 1'b0; req_prog <= 1'b0; req_spec <= 1'b0;
         end else begin
             st_cnt <= (st_cnt == 25'd0) ? ST_PERIOD[24:0] - 1'b1 : st_cnt - 1'b1;
             pg_cnt <= (pg_cnt == 25'd0) ? PG_PERIOD[24:0] - 1'b1 : pg_cnt - 1'b1;
@@ -229,12 +273,10 @@ module ble_link #(
             req_prog   <= (req_prog & ~take_prog) |
                           (pg_cnt == 25'd0 && stat_auto);
             req_key    <= req_key & ~take_key;
-            req_spec   <= (req_spec & ~take_spec) | spec_ready | spec_pulse;
-            if (key_gap != 21'd0) key_gap <= key_gap - 1'b1;
+            req_spec   <= (req_spec & ~take_spec) | spec_ready;
             keys_prev <= stat_keys;
-            if ((stat_keys != keys_prev) && key_gap == 21'd0) begin
+            if ((!event_mode && stat_keys != keys_prev) || st_cnt == 0) begin
                 req_key  <= 1'b1;
-                key_gap  <= KEY_GAP[20:0];
             end
         end
     end
@@ -303,7 +345,7 @@ module ble_link #(
 
     // --------------------------------------------------------- 发帧引擎
     localparam FK_PONG = 3'd0, FK_STATUS = 3'd1, FK_KEY = 3'd2,
-               FK_PROG = 3'd3, FK_SPEC = 3'd4;
+               FK_PROG = 3'd3, FK_SPEC = 3'd4, FK_EVENT = 3'd5, FK_SYNC = 3'd6;
     localparam TS_IDLE = 2'd0, TS_LOAD = 2'd1, TS_WAIT = 2'd2;
 
     reg [1:0]  ts;
@@ -315,7 +357,12 @@ module ble_link #(
     reg        tx_wait_seen;
     reg [13:0] tx_wait_cnt;
 
-    wire tx_pending = req_pong | req_status | req_key | req_prog | req_spec;
+    wire tx_pending = req_pong | req_status | req_key | req_prog | req_spec | sync_pending | (event_count != 0);
+    assign event_pop = ts == TS_IDLE && event_count != 0;
+    reg [87:0] event_latch;
+    reg [151:0] sync_latch;
+    reg [20:0] key_latch;
+    reg [167:0] spec_latch;
 
     // 频谱帧第 i 个数据字节取自快照缓冲。
     wire [8:0] tx_spec_base = ({2'b0, tx_idx} - 9'd3) * 9'd8;
@@ -336,6 +383,8 @@ module ble_link #(
                     cur = crc_acc;
                 end else begin
                     case (tx_kind)
+                        FK_EVENT: cur = event_latch >> ((tx_idx-3)*8);
+                        FK_SYNC: cur = sync_latch >> ((tx_idx-3)*8);
                         FK_PONG: case (tx_idx - 7'd3)
                             4'd0: cur = 8'h01;      // 协议版本
                             4'd1: cur = 8'h00;
@@ -355,9 +404,9 @@ module ble_link #(
                             default: cur = 8'h00;
                         endcase
                         FK_KEY: case (tx_idx - 7'd3)
-                            4'd0: cur = stat_keys[7:0];
-                            4'd1: cur = stat_keys[15:8];
-                            4'd2: cur = {3'b0, stat_keys[20:16]};
+                            4'd0: cur = key_latch[7:0];
+                            4'd1: cur = key_latch[15:8];
+                            4'd2: cur = {3'b0, key_latch[20:16]};
                             default: cur = 8'h00;
                         endcase
                         FK_PROG: case (tx_idx - 7'd3)
@@ -366,7 +415,7 @@ module ble_link #(
                             4'd2: cur = stat_elapsed[19:16];
                             default: cur = 8'h00;
                         endcase
-                        FK_SPEC: cur = spec_buf[tx_spec_base[7:0] +: 8];
+                        FK_SPEC: cur = spec_latch[tx_spec_base[7:0] +: 8];
                         default: cur = 8'h00;
                     endcase
                 end
@@ -380,24 +429,34 @@ module ble_link #(
             tx_idx <= 7'd0; crc_acc <= 8'd0; tx_wait_seen <= 1'b0;
             tx_kind <= FK_STATUS; tx_cmd_r <= 8'h00; tx_len_r <= 8'd0;
             tx_wait_cnt <= 14'd0;
+            take_sync<=0; event_latch<=0; sync_latch<=0; key_latch<=0; spec_latch<=0;
             take_pong <= 1'b0; take_status <= 1'b0;
             take_key <= 1'b0; take_prog <= 1'b0; take_spec <= 1'b0;
         end else begin
             tx_start <= 1'b0;
+            take_sync<=0;
             take_pong <= 1'b0; take_status <= 1'b0;
             take_key <= 1'b0; take_prog <= 1'b0; take_spec <= 1'b0;
             case (ts)
                 TS_IDLE: if (tx_pending) begin
-                    if (req_pong) begin
+                    if (event_count != 0) begin
+                        tx_kind<=FK_EVENT; tx_cmd_r<=8'h86; tx_len_r<=11;
+                        event_latch<={event_fifo[event_rd][84:69],3'b0,event_fifo[event_rd][68:0]};
+                    end else if (sync_pending) begin
+                        tx_kind<=FK_SYNC; tx_cmd_r<=8'hC3; tx_len_r<=19;
+                        sync_latch<={event_dropped,event_seq,3'b0,stat_keys,clock_ms,sync_rx,sync_token};
+                        take_sync<=1;
+                    end else if (req_key) begin
+                        tx_kind<=FK_KEY; tx_cmd_r<=8'h82; tx_len_r<=3;
+                        key_latch<=stat_keys; take_key<=1;
+                    end else if (req_pong) begin
                         tx_kind <= FK_PONG;  tx_cmd_r <= 8'hC0; tx_len_r <= 8'd4;
                         take_pong <= 1'b1;
                     end else if (req_status) begin
                         tx_kind <= FK_STATUS; tx_cmd_r <= 8'h81; tx_len_r <= 8'd8;
                         take_status <= 1'b1;
-                    end else if (req_key) begin
-                        tx_kind <= FK_KEY;   tx_cmd_r <= 8'h82; tx_len_r <= 8'd3;
-                        take_key <= 1'b1;
                     end else if (req_spec) begin
+                        spec_latch <= spec_buf;
                         tx_kind <= FK_SPEC;  tx_cmd_r <= 8'h84; tx_len_r <= 8'd21;
                         take_spec <= 1'b1;
                     end else begin

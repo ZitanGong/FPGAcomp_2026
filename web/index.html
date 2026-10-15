@@ -397,6 +397,9 @@
   </section>
 </main>
 
+<script src="ble-session.js"></script>
+<script src="frame-parser.js"></script>
+<script src="rhythm-core.js"></script>
 <script src="board-layout.js"></script>
 <script>
 "use strict";
@@ -465,7 +468,9 @@ logEl.addEventListener("scroll", () => {
 function log(cls, dir, text){
   const t = new Date().toLocaleTimeString("zh-CN", { hour12:false });
   const d = document.createElement("div");
-  d.innerHTML = `<span class="t">${t}</span><span class="${cls}">${dir}</span> ${text}`;
+  const time=document.createElement('span');time.className='t';time.textContent=t;
+  const direction=document.createElement('span');direction.className=cls;direction.textContent=dir;
+  d.append(time,direction,document.createTextNode(' '+text));
   logEl.appendChild(d);
   while (logEl.childElementCount > 400) logEl.removeChild(logEl.firstChild);
   if (autoScroll) logEl.scrollTop = logEl.scrollHeight;
@@ -473,43 +478,38 @@ function log(cls, dir, text){
 
 /* ---------------- 传输层 ---------------- */
 let transport = null;
+let connecting = false;
 let rxBuf = [];
 let verbose = false;
-const telemetryStamp = { 0x81:0, 0x82:0, 0x83:0, 0x84:0 };
+const telemetryStamp = { 0x81:0, 0x82:0, 0x83:0, 0x84:0, 0x86:0, 0xc3:0 };
 
 function onFrame(bytes){
+  window.dispatchEvent(new CustomEvent('fpga-frame',{detail:{cmd:bytes[1],data:bytes.slice(3,3+bytes[2]),at:performance.now()}}));
   const cmd = bytes[1];
   if (verbose || !(cmd in telemetryStamp)) log("rx", "RX", hex(bytes));
   else {
     const now = Date.now();
     if (now - telemetryStamp[cmd] > 2000){ telemetryStamp[cmd] = now; log("rx", "RX", hex(bytes) + "  (...)"); }
   }
-  handleEvent(bytes[1], bytes.slice(3, 3 + bytes[2]));
+  if(bytes[1]===0x86)handleEvent(EVT.KEYGATE,bytes.slice(9,12));
+  else handleEvent(bytes[1], bytes.slice(3, 3 + bytes[2]));
 }
 
+const frameParser=new FrameParser(onFrame,(type,bytes)=>{
+  log('er','!!',type+'：'+hex(bytes));
+  if(S.transport==='ble')bleDevice.record(type,{frame:hex(bytes)});
+});
 function feed(bytes){
   // 同一条串口上可能跑两种东西：A5 二进制帧和触摸板打印的文本行。
   // 文本行不干扰帧解析（ASCII 里没有 0xA5），帧解析也照旧吞掉文本。
   sniffText(bytes);
-  for (const b of bytes){
-    if (rxBuf.length === 0 && b !== 0xA5){ continue; }
-    rxBuf.push(b);
-    if (rxBuf.length < 4) continue;
-    const len = rxBuf[2], need = 4 + len;
-    if (len > 64 || rxBuf.length > need){ rxBuf = []; continue; }
-    if (rxBuf.length === need){
-      const body = rxBuf.slice(1, 3 + len);
-      if (crc8(body) === rxBuf[3 + len]) onFrame(rxBuf);
-      else log("er", "!!", "CRC 校验失败：" + hex(rxBuf));
-      rxBuf = [];
-    }
-  }
+  frameParser.feed(bytes);
 }
 
 function send(cmd, data){
   const f = frame(cmd, data);
   if (!transport || !S.connected){ log("nt", "--", "未连接，仅记录：" + hex(f)); return f; }
-  transport.write(f);
+  Promise.resolve(transport.write(f)).catch(e=>log("er","!!","发送失败："+e.message));
   log("tx", "TX", hex(f));
   return f;
 }
@@ -530,7 +530,7 @@ const mockDevice = {
       for (let i = 0; i < 21; i++) if (Math.random() < 0.12) n++;
       S.keys = (1 << (Math.random() * 21 | 0)) | (n > 1 ? (1 << (Math.random() * 21 | 0)) : 0);
       S.voices = n;
-      feed(frame(EVT.KEYGATE, [S.keys & 0xff, (S.keys >> 8) & 0xff, (S.keys >> 16) & 0xff, 0]));
+      feed(frame(EVT.KEYGATE, [S.keys & 0xff, (S.keys >> 8) & 0xff, (S.keys >> 16) & 0xff]));
     }, 180));
     this.timers.push(setInterval(() => { if (S.playing) tick(1000 / 60); }, 1000 / 60));
     this.timers.push(setInterval(() => {
@@ -558,88 +558,62 @@ const mockDevice = {
   write(){ /* 模拟回路里命令直接改变本地状态，不再回环 */ }
 };
 
-const bleDevice = {
-  device:null, server:null, tx:null, rx:null,
-  async start(){
-    if (!navigator.bluetooth) throw new Error("此浏览器不支持 Web Bluetooth，请用电脑版 Chrome 或 Edge，并通过 localhost 打开");
-    const optionalServices = [0xffe0,0xffe1,0xfff0,0xfff1,0xff00,0xff01,0x1800,0x180a,
-      "0000ffe0-0000-1000-8000-00805f9b34fb","0000ffe1-0000-1000-8000-00805f9b34fb",
-      "0000fff0-0000-1000-8000-00805f9b34fb","0000fff1-0000-1000-8000-00805f9b34fb",
-      // ATK-BLE02 / ATK-MW579 出厂默认的三个自定义服务 UUID
-      // （模块用户手册 AT+RELOAD 默认参数表：Server / TX / RX）
-      "9ecadc24-0ee5-a9e0-93f3-a3b50100406e",
-      "9ecadc24-0ee5-a9e0-93f3-a3b50300406e",
-      "9ecadc24-0ee5-a9e0-93f3-a3b50200406e"];
-    // 模块自带的服务 UUID 不在默认列表里时，在这里补上（支持 FFE1 这种短写法和完整 128 位）
-    for (const raw of $("svcUuid").value.split(/[\s,;]+/).filter(Boolean)){
-      const u = /^[0-9a-f]{4}$/i.test(raw) ? `0000${raw.toLowerCase()}-0000-1000-8000-00805f9b34fb` : raw.toLowerCase();
-      if (!optionalServices.includes(u)) optionalServices.push(u);
-    }
-    const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices:true, optionalServices });
-    dev.addEventListener("gattserverdisconnected", () => { S.connected = false; setStatus(false); log("er","!!","链路断开"); });
-    const server = await dev.gatt.connect();
-    log("nt","--","已连接，枚举服务 ...");
-    const services = await server.getPrimaryServices();
-    let txC = null, rxC = null;
-    for (const svc of services){
-      log("nt","--","服务 " + svc.uuid);
-      for (const ch of await svc.getCharacteristics()){
-        if (!txC && (ch.properties.write || ch.properties.writeWithoutResponse)) txC = ch;
-        if (!rxC && (ch.properties.notify || ch.properties.indicate)) rxC = ch;
-      }
-    }
-    if (!txC) throw new Error("没找到可写特征值：把模块的服务 UUID 填到「服务 UUID」输入框后重连");
-    if (!rxC) log("er","!!","没找到通知特征值，只能发不能收");
-    this.device = dev; this.server = server; this.tx = txC; this.rx = rxC;
-    if (rxC){
-      await rxC.startNotifications();
-      rxC.addEventListener("characteristicvaluechanged", e => feed(new Uint8Array(e.target.value.buffer)));
-      log("nt","--","通知已开启：" + rxC.uuid);
-    }
-    S.connected = true; setStatus(true, dev.name || "BLE 设备");
-  },
-  async write(f){
-    if (!this.tx) return;
-    if (this.tx.properties.writeWithoutResponse) await this.tx.writeValueWithoutResponse(f);
-    else await this.tx.writeValue(f);
-  },
-  stop(){ try { this.device && this.device.gatt.connected && this.device.gatt.disconnect(); } catch(e){} S.connected = false; setStatus(false); }
-};
+const bleDevice = new BleSession({
+  data:feed,
+  state:(on,label)=>{S.connected=on;frameParser.reset();setStatus(on,label);},
+  ready:()=>{S.connectedAt=Date.now();},
+  log:(type,details)=>log(type.includes('error')||type==='disconnect'?'er':'nt','BLE',type+' '+JSON.stringify(details))
+});
+const bleStart=bleDevice.start.bind(bleDevice);
+bleDevice.start=()=>bleStart($("svcUuid").value.split(/[\s,;]+/).filter(Boolean).map(raw=>
+  /^[0-9a-f]{4}$/i.test(raw)?`0000${raw.toLowerCase()}-0000-1000-8000-00805f9b34fb`:raw.toLowerCase()));
 
 const serialDevice = {
-  port:null, writer:null,
+  port:null, writer:null, reader:null, readTask:null, closing:false,
   async start(){
     if (!navigator.serial) throw new Error("此浏览器不支持 Web Serial，请用电脑版 Chrome 或 Edge");
     const port = await navigator.serial.requestPort();
     await port.open({ baudRate:115200 });
-    this.port = port; this.writer = port.writable.getWriter();
+    this.port = port; this.writer = port.writable.getWriter();this.closing=false;
     S.connected = true; setStatus(true, "串口 115200 8N1");
-    (async () => {
+    this.readTask=(async () => {
       const reader = port.readable.getReader();
+      this.reader=reader;
       try { while (true){ const {value, done} = await reader.read(); if (done) break; if (value) feed(value); } }
       catch(e){ log("er","!!","串口读取中断：" + e.message); }
-      finally { reader.releaseLock(); }
+      finally { reader.releaseLock();this.reader=null;
+        if(!this.closing){S.connected=false;setStatus(false);log('er','!!','串口已结束，请断开后重新连接');}
+      }
     })();
   },
   async write(f){ if (this.writer) await this.writer.write(f); },
   async stop(){
+    this.closing=true;
     try {
+      if(this.reader)await this.reader.cancel();
+      if(this.readTask)await this.readTask;
       this.writer && this.writer.releaseLock();
-      this.port && this.port.close();
+      if(this.port)await this.port.close();
     } catch(e){}
-    this.port = null; this.writer = null; S.connected = false; setStatus(false);
+    this.port = null; this.writer = null;this.readTask=null; S.connected = false; setStatus(false);
   }
 };
 
 function setStatus(on, label){
+  window.dispatchEvent(new CustomEvent('fpga-link',{detail:{connected:on}}));
   $("statusDot").className = "dot" + (on ? " on" : "");
   $("statusText").textContent = on ? (label || "已连接") : "未连接";
-  $("btnConnect").disabled = on;
+  $("btnConnect").disabled = on || connecting;
   $("btnDisconnect").disabled = !on;
 }
 
 async function connect(){
+  if(connecting)return;
+  connecting=true;
+  Array.from($("transport").children).forEach(b=>b.disabled=true);
+  $("btnConnect").disabled=true;
   try {
+    if(transport)await transport.stop();
     transport = S.transport === "mock" ? mockDevice : S.transport === "ble" ? bleDevice : serialDevice;
     await transport.start();
     S.connectedAt = Date.now();
@@ -647,12 +621,18 @@ async function connect(){
     send(CMD.PING, []);
   } catch(e){
     log("er","!!", e.message);
+    S.connected=false;
     setStatus(false);
+  } finally {
+    connecting=false;
+    $("btnConnect").disabled=S.connected;
+    Array.from($("transport").children).forEach(b=>b.disabled=false);
   }
 }
 async function disconnect(){
+  clearTimeout(volumeTimer);
   if (transport) await transport.stop();
-  rxBuf = []; setStatus(false); log("nt","--","已断开");
+  rxBuf = [];frameParser.reset();textBuf='';S.keys=0;paintKeys(); setStatus(false); log("nt","--","已断开");
 }
 
 /* ---------------- 上行事件 ---------------- */
@@ -660,6 +640,9 @@ function handleEvent(cmd, d){
   switch(cmd){
     case EVT.STATUS:
       if (d.length >= 5){
+        S.timbre=d[0]&3; S.volume=Math.min(7,d[1]);
+        $("volRange").value=S.volume; $("volVal").textContent=S.volume;
+        Array.from($("timbrePick").children).forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===S.timbre)));
         S.voices = d[2];
         $("stVoices").textContent = d[2] + " / 21";
         $("stRssi").textContent = S.transport === "mock" ? "-42 dBm" : $("stRssi").textContent;
@@ -676,10 +659,12 @@ function handleEvent(cmd, d){
       }
       break;
     case EVT.KEYGATE:
+      if(d.length<3)break;
       S.keys = d[0] | (d[1] << 8) | (d[2] << 16);
       paintKeys();
       break;
     case EVT.PROGRESS:
+      if(d.length<3)break;
       // 0x83: 播放毫秒（小端 3 字节），板子是权威进度。
       S.progress = d[0] | (d[1] << 8) | (d[2] << 16);
       paintProgress();
@@ -699,7 +684,7 @@ function setSpecTag(live){
   if (specLive === live) return;
   specLive = live;
   $("specTag").textContent = (S.transport === "mock") ? "示意数据"
-                           : (live ? "板上实测" : "等待数据");
+                           : (live ? "板上音符电平（非 FFT）" : "等待数据");
 }
 
 /* ---------------- 渲染 ---------------- */
@@ -876,10 +861,12 @@ function paintTransport(){
 /* ---------------- 控件绑定 ---------------- */
 $("transport").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (S.connected) await disconnect();
+  await disconnect();
   S.transport = b.dataset.t; paintTransport();
-  specLive = false; setSpecTag(false);
-  heatLive = false; setHeatTag(false);
+  $("stRssi").textContent='--';
+  for(const cmd of Object.keys(telemetryStamp))telemetryStamp[cmd]=0;
+  specLive = true; setSpecTag(false);
+  heatLive = true; setHeatTag(false);
   warnedNoText = false; textLogged = false; textLines = 0; textBad = 0;
   heat.last = 0; heat.count = 0; heat.rateAt = Date.now();
   $("heatRate").textContent = "--";
@@ -895,10 +882,12 @@ $("timbrePick").addEventListener("click", e => {
   send(CMD.TIMBRE, [S.timbre]);
 });
 
+let volumeTimer;
 $("volRange").oninput = e => {
   S.volume = +e.target.value;
   $("volVal").textContent = S.volume;
-  send(CMD.VOLUME, [S.volume]);
+  clearTimeout(volumeTimer);
+  volumeTimer=setTimeout(()=>send(CMD.VOLUME,[S.volume]),80);
 };
 $("btnMute").onclick = () => {
   if (S.muted){ S.volume = S.savedVolume; S.muted = false; }
@@ -973,7 +962,8 @@ $("scoreFile").onchange = async e => {
   scoreWords = words;
   $("scoreEvents").textContent = words;
   $("scoreBytes").textContent = words * 8;
-  $("btnSendScore").disabled = false;
+  $("btnSendScore").disabled = true;
+  $("btnSendScore").title = '当前固件未实现曲谱下发，请使用下方网页练习谱';
   const rate = S.transport === "ble" ? 1800 : 11000;
   $("scoreEta").textContent = (words * 8 / rate).toFixed(1) + " s";
   log("nt","--", `载入 ${f.name}：${words} 个事件字 / ${words * 8} 字节`);
@@ -1002,7 +992,7 @@ $("btnRawSend").onclick = () => {
   if (!txt) return;
   const b = txt.split(/[\s,]+/).map(s => parseInt(s, 16));
   if (b.some(v => !Number.isFinite(v) || v < 0 || v > 255)){ log("er","!!","十六进制格式不对"); return; }
-  if (transport && S.connected) transport.write(Uint8Array.from(b));
+  if (transport && S.connected) Promise.resolve(transport.write(Uint8Array.from(b))).catch(e=>log('er','!!',e.message));
   log("tx","TX", hex(b));
 };
 $("btnPing").onclick = () => send(CMD.PING, []);
@@ -1048,6 +1038,7 @@ $("btnPing").onclick = () => send(CMD.PING, []);
       if ((now - heat.last) > 1500) setHeatTag(false);
       // 连着但一行都没有：这是最常见的情况，直接说清楚，别让人以为是显示坏了。
       if (!warnedNoText && S.transport !== "mock" && S.connected &&
+          !telemetryStamp[EVT.STATUS] &&
           heat.last === 0 && (now - (S.connectedAt || 0)) > 2500){
         warnedNoText = true;
         log("er", "!!", "已连接但一行触摸数据都没收到：先确认 COM 口是不是 USB 转 TTL 那一个" +
@@ -1060,5 +1051,7 @@ $("btnPing").onclick = () => send(CMD.PING, []);
   selectSong(0);
 })();
 </script>
+<script src="practice-scores.js"></script>
+<script src="practice.js"></script>
 </body>
 </html>
