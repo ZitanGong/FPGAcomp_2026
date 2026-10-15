@@ -141,23 +141,17 @@
   .stat b{display:block;font-size:15px;font-weight:600;color:#d8f3f6;letter-spacing:.01em}
   .stat span{color:var(--faint);font-size:11px}
 
-  /* Touch board heat map. Cells sit where the copper actually is on the PCB
-     (U7 drives E73..E84: 7 full diamonds and 5 half-diamond triangles). */
-  .heat{position:relative;width:100%;aspect-ratio:2389/1282;margin-top:2px}
-  .hcell{
-    position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-family:Consolas,monospace;line-height:1.02;color:#dbeff2;
-    transition:background .08s linear;
-    filter:drop-shadow(0 0 0.5px rgba(120,140,158,.55));
-  }
-  .hcell b{font-size:13px;font-weight:600}
-  .hcell i{font-size:9.5px;font-style:normal;opacity:.7}
-  .hcell.tri_up{clip-path:polygon(50% 1%, 2% 98%, 98% 98%)}
-  .hcell.tri_left{clip-path:polygon(1% 50%, 98% 2%, 98% 98%)}
-  .hcell.dia{clip-path:polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)}
-  .hcell.dark{color:#10161b}
-  .hcell.oor b{color:#ffe2df}
-  .hcell.oor::after{content:"";position:absolute;inset:0;background:rgba(224,114,108,.28)}
+  /* Touch board heat map: all 104 electrodes, each drawn as its real copper
+     polygon, positioned from the PCB coordinates (see tools/epro_layout.py). */
+  .boardcard{grid-column:1/-1}
+  .board{position:relative;width:100%;background:#0d1014;border:1px solid var(--line);
+    border-radius:6px;overflow:hidden;margin-top:2px}
+  .bc{position:absolute;display:flex;align-items:center;justify-content:center;
+    font:600 13px Consolas,monospace;color:#0d1317;transition:background .08s linear;
+    text-shadow:0 0 1px rgba(255,255,255,.25)}
+  .bc.blank{background:#171c22;color:#5b6673;font-weight:400}
+  .bc.oor{outline:1px solid #e0726c;outline-offset:-1px}
+  @media (max-width:900px){ .bc{font-size:7px} }
   .heatmeta{display:flex;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:11.5px;margin-top:9px}
   .heatmeta b{color:#cfe9ec;font-family:Consolas,monospace;font-weight:600}
 
@@ -360,17 +354,6 @@
     </section>
 
     <section class="card">
-      <h2><svg class="ico"><use href="#i-activity"/></svg>触摸板热力图<span class="tag" id="heatTag">等待数据</span></h2>
-      <div class="heat" id="heat"></div>
-      <div class="heatmeta">
-        <span>刷新 <b id="heatRate">--</b></span>
-        <span>触摸位图 <b id="heatTouch">0x000</b></span>
-        <span>越界 OOR <b id="heatOor">0x000</b></span>
-      </div>
-      <div class="hint" style="margin-top:8px">格子位置就是电极在板子上的真实位置，菱形是整电极，三角是半电极。逐格点过去，只有被点的那格明显变化才算正常；泛红表示该路越界（虚焊或短路）。</div>
-    </section>
-
-    <section class="card">
       <h2><svg class="ico"><use href="#i-terminal"/></svg>收发日志
         <button class="btn" id="btnVerbose" aria-pressed="false" style="margin-left:auto;padding:4px 9px;font-size:11.5px">详细</button>
         <button class="btn icon" id="btnClearLog" style="margin-left:auto" title="清空"><svg class="ico"><use href="#i-trash"/></svg></button>
@@ -404,8 +387,20 @@
     </section>
 
   </div>
+
+  <section class="card boardcard">
+    <h2><svg class="ico"><use href="#i-activity"/></svg>触摸板热力图（104 电极 / 9 片 MPR121）<span class="tag" id="heatTag">等待数据</span></h2>
+    <div class="board" id="heat"></div>
+    <div class="heatmeta">
+      <span>刷新 <b id="heatRate">--</b></span>
+      <span>有响应 <b id="heatLive">0</b></span>
+      <span>最大差值 <b id="heatPeak">0</b></span>
+    </div>
+    <div class="hint" style="margin-top:8px">格子的形状和位置就是电极在板子上的真实形状和位置，三角是半菱形电极、菱形是整电极。逐格点过去，被点的那格会亮起来；一直不动的说明那路虚焊或走线断，红框表示该路报越界。</div>
+  </section>
 </main>
 
+<script src="board-layout.js"></script>
 <script>
 "use strict";
 
@@ -527,7 +522,6 @@ const mockDevice = {
   label:"模拟设备",
   timers:[],
   start(){
-    const mBase = [128,130,126,131,129,127,133,125,130,128,132,127];
     let mSeq = 0;
     S.connected = true; setStatus(true, "模拟设备");
     this.timers.push(setInterval(() => {
@@ -549,18 +543,19 @@ const mockDevice = {
       });
       feed(frame(EVT.SPECTRUM, spec));
     }, 110));
-    // 触摸板也模拟一份：走的是和真板子完全一样的文本行解析路径。
+    // 触摸板也模拟一份：和真板子走完全一样的文本行解析路径（新格式 108 通道）。
     this.timers.push(setInterval(() => {
-      const finger = Math.random() < 0.12 ? (Math.random() * 12 | 0) : -1;
-      const parts = ["T", String(mSeq++), String(finger >= 0 ? (1 << finger) : 0), "0"];
-      for (let i = 0; i < 12; i++){
-        const dip = (i === finger) ? (60 + Math.random() * 140) : 0;
-        parts.push(String(Math.max(0, Math.round(mBase[i] * 4 + (Math.random() * 8 - 4) - dip))));
+      const fingers = [];
+      if (Math.random() < 0.25) fingers.push(Math.random() * 108 | 0);
+      const parts = ["T", String(mSeq++), "108"];
+      for (let i = 0; i < 108; i++){
+        const dip = fingers.includes(i) ? (70 + Math.random() * 150) : 0;
+        const noise = Math.random() < 0.03 ? 20 + Math.random() * 40 : 0;
+        parts.push(String(Math.round(dip + noise)));
       }
-      for (let i = 0; i < 12; i++) parts.push(String(mBase[i]));
       const line = parts.join(",") + "\n";
       feed(Uint8Array.from(Array.from(line, c => c.charCodeAt(0))));
-    }, 60));
+    }, 200));
   },
   stop(){ this.timers.forEach(clearInterval); this.timers = []; S.connected = false; setStatus(false); },
   write(){ /* 模拟回路里命令直接改变本地状态，不再回环 */ }
@@ -730,27 +725,10 @@ function paintSpectrum(vals){
  * filtered 是 10 位原始值，手指按上去会变小，所以热度的定义是
  * (baseline<<2) - filtered，没按的时候接近 0。
  */
-const HEAT_N = 12;
-const heat = { filt: new Array(HEAT_N).fill(0), base: new Array(HEAT_N).fill(0),
-               touch: 0, oor: 0, last: 0, count: 0, rateAt: Date.now() };
-
-// U7 管的 12 个电极，坐标直接从 ProPrj_fpga_2026-10-15.epro2 的 PCB 铜箔算出来，
-// 归一化到整簇的外框（2389 x 1282 设计单位），所以摆出来就是板子上的样子。
-// ch 是 MPR121 的通道号，el 是电极网络名，kind 决定画成菱形还是三角形。
-const HEAT_LAYOUT = [
-  { el:"E73", ch:0,  x:47.45, y:78.28, w:23.30, h:21.72, kind:"tri_up"   },
-  { el:"E74", ch:1,  x:73.42, y:78.28, w:23.30, h:21.72, kind:"tri_up"   },
-  { el:"E75", ch:2,  x:88.35, y:49.34, w:11.65, h:43.43, kind:"tri_left" },
-  { el:"E84", ch:3,  x:51.79, y:55.70, w:16.48, h:30.71, kind:"dia"      },
-  { el:"E83", ch:4,  x:65.18, y:31.49, w:16.48, h:30.71, kind:"dia"      },
-  { el:"E82", ch:5,  x:88.35, y:0.00,  w:11.65, h:43.43, kind:"tri_left" },
-  { el:"E81", ch:6,  x:39.21, y:31.00, w:16.48, h:30.71, kind:"dia"      },
-  { el:"E80", ch:7,  x:13.24, y:31.10, w:16.48, h:30.71, kind:"dia"      },
-  { el:"E79", ch:8,  x:25.89, y:55.70, w:16.48, h:30.71, kind:"dia"      },
-  { el:"E78", ch:9,  x:0.25,  y:6.36,  w:16.48, h:30.71, kind:"dia"      },
-  { el:"E77", ch:10, x:0.00,  y:55.70, w:16.48, h:30.71, kind:"dia"      },
-  { el:"E76", ch:11, x:21.47, y:78.28, w:23.30, h:21.72, kind:"tri_up"   }
-];
+// 全板 108 个通道槽（9 片 × 12），值就是 firmware 算好的差值 filtered 相对基线的下降量。
+// 每个格子属于哪个槽位写在 board-layout.js 的 i 字段里（tools/epro_layout.py 生成）。
+const heat = { vals: new Float32Array(108), last: 0, count: 0, rateAt: Date.now() };
+const HEAT_SLOTS = BOARD.cells.length;
 
 function heatColor(delta){
   const t = Math.max(0, Math.min(1, delta / 220));
@@ -765,14 +743,17 @@ function heatColor(delta){
 
 function buildHeat(){
   const el = $("heat");
-  HEAT_LAYOUT.slice().sort((a, b) => a.ch - b.ch).forEach(c => {
+  el.style.aspectRatio = String(BOARD.aspect);
+  BOARD.cells.forEach(c => {
     const d = document.createElement("div");
-    d.className = "hcell " + c.kind;
-    d.dataset.ch = c.ch;
+    d.className = "bc";
+    d.dataset.i = c.i;
     d.style.left = c.x + "%"; d.style.top = c.y + "%";
     d.style.width = c.w + "%"; d.style.height = c.h + "%";
-    d.title = `ELE${c.ch} = ${c.el}`;
-    d.innerHTML = `<b>-</b><i>${c.ch}</i>`;
+    d.style.clipPath = "polygon(" + c.poly + ")";
+    d.title = `${c.n}  ${c.chip} ch${c.ch}  (${c.bus === 1 ? "SCL1/SDA1" :
+                 c.bus === 2 ? "SCL2/SDA2" : "SCL3/SDA3"} @0x${c.addr.toString(16).toUpperCase()})`;
+    d.textContent = "-";
     el.appendChild(d);
   });
 }
@@ -780,20 +761,19 @@ function buildHeat(){
 function paintHeat(){
   const el = $("heat");
   if (!el.childElementCount) return;
+  let live = 0, peak = 0;
   for (let k = 0; k < el.childElementCount; k++){
     const cell = el.children[k];
-    const i = +cell.dataset.ch;
-    const f = heat.filt[i], b = heat.base[i];
-    const delta = (b * 4) - f;
-    cell.children[0].textContent = f;
-    cell.title = `ELE${i} = ${HEAT_LAYOUT[i].el}  filtered ${f}  base ${b}  delta ${delta}`;
-    cell.style.background = heatColor(delta);
+    const v = heat.vals[+cell.dataset.i] || 0;
+    cell.textContent = v;
+    cell.style.background = heatColor(v);
     // 底色亮的时候用深色字，否则看不清。
-    cell.classList.toggle("dark", delta > 130);
-    cell.classList.toggle("oor", ((heat.oor >> i) & 1) === 1);
+    cell.classList.toggle("dark", v > 130);
+    if (v > 40) live++;
+    if (v > peak) peak = v;
   }
-  $("heatTouch").textContent = "0x" + heat.touch.toString(16).toUpperCase().padStart(3, "0");
-  $("heatOor").textContent = "0x" + heat.oor.toString(16).toUpperCase().padStart(3, "0");
+  $("heatLive").textContent = live + " / " + HEAT_SLOTS;
+  $("heatPeak").textContent = peak;
 }
 
 let heatLive = false;
@@ -812,36 +792,44 @@ function handleTextLine(line){
   if (line.length < 3 || line[0] !== "T" || line[1] !== ",") return;
   textLines++;
   const f = line.split(",");
-  if (f.length !== 28){
-    if (textBad++ < 3) log("er", "!!", "触摸行字段数 " + f.length + "（应为 28）：" + line.slice(0, 90));
+  let n = 0;
+  if (f.length === 28){                    // 旧格式：U7 单片的 12 路 filtered + baseline
+    n = 12;
+    for (let i = 0; i < 12; i++){
+      const base = +f[16 + i];
+      heat.vals[72 + i] = Math.max(0, Math.min(255, base * 4 - (+f[4 + i])));
+    }
+  } else if (f.length >= 4 && f.length === 3 + (+f[2])){
+    n = +f[2];                             // 新格式：T,<seq>,<n>,<v0..v(n-1)>
+    for (let i = 0; i < n && i < heat.vals.length; i++) heat.vals[i] = +f[3 + i];
+  } else {
+    if (textBad++ < 3) log("er", "!!", "触摸行字段数 " + f.length + "（新格式应为 3+n）：" + line.slice(0, 90));
     return;
   }
   if (!textLogged){
     textLogged = true;
-    log("nt", "--", "收到触摸数据行：" + line.slice(0, 90));
+    log("nt", "--", "收到触摸数据行（" + n + " 通道）：" + line.slice(0, 70));
   }
-  for (let i = 0; i < HEAT_N; i++){
-    heat.filt[i] = +f[4 + i];
-    heat.base[i] = +f[16 + i];
-  }
-  heat.touch = +f[2];
-  heat.oor = +f[3];
   heat.last = Date.now();
   heat.count++;
   paintHeat();
   setHeatTag(true);
 }
 
-let textBuf = "";
+// 全板一行有 108 个值、约 500 字节，缓冲上限要留够；超长的整行作废，
+// 免得把半行喂给解析器造成误判。
+let textBuf = "", textOverflow = false;
 function sniffText(bytes){
   for (const b of bytes){
     if (b === 10 || b === 13){
-      if (textBuf.length) handleTextLine(textBuf);
-      textBuf = "";
-    } else if (textBuf.length < 300){
+      if (!textOverflow && textBuf.length) handleTextLine(textBuf);
+      textBuf = ""; textOverflow = false;
+    } else if (textOverflow){
+      /* 本行剩余部分丢掉 */
+    } else if (textBuf.length < 1200){
       textBuf += String.fromCharCode(b);
     } else {
-      textBuf = "";
+      textBuf = ""; textOverflow = true;
     }
   }
 }

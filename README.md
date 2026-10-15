@@ -45,12 +45,32 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 
 ![控制台](web/preview.png)
 
-## 触摸板单芯片验证（跟 FPGA 工程无关的独立流程）
+## 触摸板全板验证（跟 FPGA 工程无关的独立流程）
 
-STM32 读 MPR121 的 12 路原始值，从 USART1（PA9，115200）打印 `T,...` 文本行，
-网页控制台按电极在 PCB 上的真实坐标画成热力图。工程在仓库同级的
-`D:\Users\new\Desktop\fpga\stm32\STM32_MPR121_595_USB`（未入库），
-接线和通道对应表见那份工程自己的 README，热力图长什么样见 `web/heatmap-preview.png`。
+整块触摸板 9 片 MPR121、104 个电极全部焊好后，用 STM32 做全板扫描：
+
+| 总线 | FPC2 引脚 | STM32 | 片上地址 |
+| --- | --- | --- | --- |
+| bus1 | SCL1/SDA1 = pin 3/4 | PB6 / PB7 | U1=0x5A, U2=0x5C, U3=0x5B |
+| bus2 | SCL2/SDA2 = pin 6/7 | PB8 / PB9 | U4=0x5A, U5=0x5C, U6=0x5B |
+| bus3 | SCL3/SDA3 = pin 9/10 | PB10 / PB11 | U7=0x5A, U8=0x5C, U9=0x5B |
+
+另有 5V（pin 1）、GND（pin 11），以及 PA9 接 USB 转 TTL 的 RX。地址由 ADDR（4 脚）
+分别接 GND / VCC / SDA 决定；7 脚那个电阻是 REXT 偏置，不是地址。
+
+STM32 每 100 ms 打印一行 `T,<seq>,108,<v0..v107>`，`v` 是 `(baseline<<2)-filtered`
+钳到 0..255 的差值，顺序按芯片排列（U1 ELE0..ELE11、U2 ELE0..ELE11 …）。
+网页控制台把这一行画成整块板子的热力图：格子的形状与位置直接来自 PCB 铜箔坐标。
+
+工程在仓库同级的 `D:\Users\new\Desktop\fpga\stm32\STM32_MPR121_595_USB`（未入库），
+固件里的芯片表 `USER/heat_chips.h` 由 `tools/epro_layout.py` 生成，改板后重跑一次即可：
+
+```powershell
+python tools/epro_layout.py ..\..\ProPrj_fpga_2026-10-15.epro2
+```
+
+它同时更新 `web/board-layout.js`（网页画图用）和固件的 `heat_chips.h`。
+热力图长什么样见 `web/heatmap-preview.png`。
 
 ## 2026-10-14 脱机曲谱自动演奏（SD 卡前置版本）
 
