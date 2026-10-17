@@ -2,7 +2,7 @@
 
 更新日期：2026-10-17。本分支 **`touch-hdmi-v3-20261017`** 基于本地 `piano-shared-engine` 的 `8d8f0c4`，保存当前触摸板直连 FPGA、HDMI 热力图与外接 DAC 的工程快照。远端集成分支后续的节奏练习提交未合入此快照。
 
-**v3 是稳定性诊断测试版。触摸尚未接入音频引擎，大面积触摸掉线的根因待实机确认，尚未证明控制到音频输出总延迟 ≤10 ms。**
+**当前版本为v5／200 kHz，用户本轮上板反馈“没有问题”；v4／100 kHz保留作回退对照。触摸尚未接入音频引擎，独立音频控制通路尚未开始实现，尚未证明控制到音频输出总延迟 ≤10 ms。**
 
 ## 当前功能与验证状态
 
@@ -16,7 +16,9 @@
 | 原外接键盘 | 顶层已移除 74HC165 外接键盘端口，PMOD0 改接触摸板 |
 | 触摸演奏映射 | 未实现；目前不触发音符、和弦、滑音或颤音 |
 | v2 实机反馈 | HDMI 已能显示热力图；大面积覆盖有时出现芯片红灯，偶尔需重新插接才恢复 |
-| v3 验证 | 功能仿真和 Gowin 全流程构建通过，尚无用户实机稳定性验证结果 |
+| v3 验证 | 功能仿真和 Gowin 全流程构建通过；用户反馈本次手掌覆盖全绿、无错误 |
+| v4 验证 | 100 kHz，28字节快速读取+周期性完整读取；仿真与构建通过，用户反馈正常、灯全绿、回落正常 |
+| v5 验证 | 三路扫描器200 kHz，采集策略沿用v4；5项当前配置仿真及Gowin构建通过，用户本轮反馈“没有问题” |
 
 下半柱图基于音符门控和 PCM 幅度包络，**不是 FFT 实时频谱**，不能单独作为赛题独立谱峰数量的验证依据。
 
@@ -24,7 +26,9 @@
 
 | 位流 | 用途 |
 | --- | --- |
-| [synth21_touch_hdmi_v3.fs](impl/pnr/synth21_touch_hdmi_v3.fs) | 当前100 kHz触摸稳定性诊断版，优先用 SRAM Program 测试 |
+| [synth21_touch_hdmi_v5_200k.fs](impl/pnr/synth21_touch_hdmi_v5_200k.fs) | 当前200 kHz版本，本轮实机反馈无问题 |
+| [synth21_touch_hdmi_v4_100k.fs](impl/pnr/synth21_touch_hdmi_v4_100k.fs) | 第2步：100 kHz缩短读取；本轮实机正常，保留作回退对照 |
+| [synth21_touch_hdmi_v3.fs](impl/pnr/synth21_touch_hdmi_v3.fs) | 保留的100 kHz稳定性诊断对照版 |
 | [synth21_touch_hdmi_v2.fs](impl/pnr/synth21_touch_hdmi_v2.fs) | 保留用于回退的显示对照版，仍有触摸掉线问题 |
 | [synth21.fs](impl/pnr/synth21.fs) | 原音频/键盘版，与当前触摸版接线不同 |
 
@@ -32,7 +36,7 @@
 
 1. 断电，拔掉原外接键盘，断开 STM32 到触摸板的六根 I²C 信号线，按下表连接触摸板。
 2. 保留 PCM5102 和蓝牙接线，连接下载器与 HDMI，上电时先不要碰面板。
-3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载 v3，先不覆盖 Flash。
+3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载 v5_200k，先不覆盖 Flash。若表现异常，使用保留的 v4_100k 对比。
 4. 下载后保持供电。SRAM 程序断电丢失，重新上电后须再次下载。等九灯全绿，再轻触、滑动和手掌覆盖测试。
 5. 触摸目前不发声。长按板载 **KEY0 约1秒**启动原自动演奏，检查 PCM5102 声音与柱图。KEY0 短按切音色，KEY1/KEY2 短按调音量，自动演奏时长按 KEY1/KEY2 切曲。
 
@@ -42,7 +46,19 @@ v3 大小 **42,234,794 字节**，SHA-256：
 c9d15226dcf945adc41d069be072b82aa68815a1201101bc10c4d0c7151701b8
 ```
 
-详细说明：[v3 诊断与测试](docs/touch-hdmi-v3.md)、[接线及历史联调](docs/touch-hdmi-bringup.md)、[PCM5102 联调](docs/pcm5102-bringup.md)。
+v4_100k 大小 **42,234,794 字节**，SHA-256：
+
+```text
+debf9312971c01d91a355a81f2f9d6e2ceb2b8256733542c7acbb88c06d937c5
+```
+
+v5_200k 大小 **42,234,794 字节**，SHA-256：
+
+```text
+5191d355482fd0c6269557f3a92641f299659d719b5f36bc860c97bf50867384
+```
+
+详细说明：[v5 200 kHz测试](docs/touch-hdmi-v5-200k.md)、[v4 快速读取](docs/touch-hdmi-v4-100k.md)、[v3 诊断与测试](docs/touch-hdmi-v3.md)、[接线及历史联调](docs/touch-hdmi-bringup.md)、[PCM5102 联调](docs/pcm5102-bringup.md)。
 
 ## 接线
 
@@ -77,9 +93,9 @@ PMOD0 与 SDRAM1 及部分 CPU/SSPI 功能复用；本工程未使用 SDRAM1，�
 
 J13-11 为5 V，J13-12 为 GND；蓝牙模块使用3.3 V。PCM5102 模块供电与 SCK 焊桥见[联调说明](docs/pcm5102-bringup.md)。当前名义音频采样率为 **52.5 MHz / 1024 ≈ 51.27 kHz**，不是标准48 kHz。
 
-## v3 采集与状态灯
+## 当前采集与状态灯
 
-三路扫描器一直独立运行，不等待 HDMI、串口或 IRQ。每路逐颗读取 `0x00…0x29` 的42字节，再检查 ECR；校验后计算 `max((baseline << 2) - filtered, 0)`，限幅到0～255并逐芯片提交。HDMI 每帧取整板快照，显示时再乘两倍增益，原始数据不变。
+三路扫描器一直独立运行，不等待 HDMI、串口或 IRQ。当前v5通过顶层参数设为200 kHz，采集策略沿用v4：每路逐颗快速读取 `0x00…0x1B` 的28字节（状态、OOR、12路连续测量值）；周期性读取42字节和 ECR，刷新基线缓存。初始化、持续故障恢复和缓存过期时先完整读取；全零测量值也立即检查 ECR。校验后计算 `max((baseline << 2) - filtered, 0)`，限幅到0～255并逐芯片提交。快速帧的基线来自较早的完整采样，维护读取会使部分轮询更长，详见 v4 说明。HDMI 每帧取整板快照，显示时再乘两倍增益，原始数据不变。
 
 | 上方小灯 | 含义 |
 | --- | --- |
@@ -101,17 +117,18 @@ J13-11 为5 V，J13-12 为 GND；蓝牙模块使用3.3 V。PCM5102 模块供电�
 & 'C:\Gowin\Gowin_V1.9.12.03_x64\IDE\bin\gw_sh.exe' build_touch_hdmi.tcl
 ```
 
-输出 `impl/pnr/synth21_touch_hdmi_v3.fs`。`build.tcl` 和 IDE 工程 `fpga_project1.gprj` 也统一输出该名称，避免覆盖原音频位流。修改电极几何后先运行 `python tools/gen_touch_hdmi_map.py`；它依赖 Pillow，从 `web/board-layout.js` 生成地图 ROM，当前 ROM 已提交。
+输出 `impl/pnr/synth21_touch_hdmi_v5_200k.fs`。`build.tcl` 和 IDE 工程 `fpga_project1.gprj` 也统一输出该名称，保留v4/v3对照文件。修改电极几何后先运行 `python tools/gen_touch_hdmi_map.py`；它依赖 Pillow，从 `web/board-layout.js` 生成地图 ROM，当前 ROM 已提交。
 
 仿真依赖 Python/Pillow、Icarus Verilog 和 Gowin 官方 GW5A 模型。下面的安装路径按实际位置替换：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File sim/run_touch_hdmi.ps1 `
   -Icarus 'C:\iverilog\bin' `
-  -Gowin 'C:\Gowin\Gowin_V1.9.12.03_x64\IDE'
+  -Gowin 'C:\Gowin\Gowin_V1.9.12.03_x64\IDE' `
+  -TouchBusHz 200000
 ```
 
-主脚本运行7项检查：I²C恢复、九芯片扫描、1008位跨时钟快照、104电极映射、TMDS串行对齐、顶层音频保留、完整720p画面。本次另验证3项旧触摸模块兼容检查，共10项通过；见[验证摘要](docs/validation/touch-hdmi-v3.json)与[详细记录](docs/touch-hdmi-v3.md#验证记录)。完整画面仿真耗时数分钟。
+主脚本运行9项检查：I²C恢复、九芯片扫描、快速读取/缓存、实际时钟下的扫描间隔对比、1008位跨时钟快照、104电极映射、TMDS串行对齐、顶层音频保留、完整720p画面。历史v3另验证过3项旧触摸模块兼容检查；见[v3验证摘要](docs/validation/touch-hdmi-v3.json)。v4记录见[快速读取说明](docs/touch-hdmi-v4-100k.md)，当前测试速率与结果见[v5提频说明](docs/touch-hdmi-v5-200k.md)。完整画面仿真耗时数分钟。
 
 下图使用人工测试数据，**不是实机照片**：
 
@@ -119,10 +136,10 @@ powershell -ExecutionPolicy Bypass -File sim/run_touch_hdmi.ps1 `
 
 ## 已知问题与下一步
 
-- **触摸稳定性待确认。** v2 大面积覆盖会掉线；v3 增强恢复和诊断，尚未确认硬件根因已解决。
-- **尚未全时序收敛。** v3 于2026-10-17 18:16完成构建，普通数据 setup 最差 +0.129 ns、hold +0.181 ns，最小脉宽通过；仍有3个 HDMI 串行器 RESET recovery 违规，最差 −2.316 ns，以及输入时钟 PR1014 通用布线告警。数据路径通过不等于全部时序通过。
-- **演奏延迟未验证。** 当前100 kHz全量读取，正常扫描整板一轮估算约14 ms；这不是触摸到音频输出的实测值，不能作为整机 ≤10 ms 的达标证明。触摸尚未接入音频。
-- 后续先确认掉线原因，再评估减少高速读取量、分离基线/健康检查与连续数据、验证总线提速。滑音和颤音需要连续数据，不能只加速数字触摸状态；音频应直接消费新数据，不等待 HDMI。上述优化尚未实现。
+- **持续观察触摸稳定性。** 用户已反馈v3手掌覆盖全绿、无错误，v4正常、灯全绿、回落正常，v5本轮“没有问题”；此前掉线的硬件根因仍未定位，尚无长期和全部工况的验证结论。
+- **尚未全时序收敛。** v5 于2026-10-17 20:13完成构建，普通数据 setup 最差 +0.386 ns、hold +0.181 ns，最小脉宽通过；仍有3个 HDMI 串行器 RESET recovery 违规，最差 −2.820 ns，与v4相同，以及输入时钟 PR1014 通用布线告警。数据路径通过不等于全部时序通过，详见[v5验证摘要](docs/validation/touch-hdmi-v5-200k.json)。
+- **演奏延迟未验证。** v5在52.5 MHz时钟配置的仿真中，保持快速读取策略，100→200 kHz使同一芯片平均更新间隔由10.16 ms缩到4.96 ms，本次正常测量窗口最大5.23 ms；维护、缓存过期和故障处理还会增加间隔。这不是触摸到音频输出的实测值，不能作为整机 ≤10 ms 的达标证明。触摸尚未接入音频。
+- 当前完成到v5／200 kHz本轮上板验证。下一步是独立音频控制通路，尚未开始实现。滑音和颤音需要连续数据；音频应直接消费采集结果，不等待 HDMI。
 
 ## 网页控制台与工程导航
 

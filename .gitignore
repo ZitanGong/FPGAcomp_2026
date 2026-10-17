@@ -7,6 +7,8 @@
 !/impl/pnr/synth21_known_good.fs
 !/impl/pnr/synth21_touch_hdmi_v2.fs
 !/impl/pnr/synth21_touch_hdmi_v3.fs
+!/impl/pnr/synth21_touch_hdmi_v4_100k.fs
+!/impl/pnr/synth21_touch_hdmi_v5_200k.fs
 /impl/temp/
 *.gprj.user
 /*.log

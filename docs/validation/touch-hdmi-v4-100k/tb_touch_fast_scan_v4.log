@@ -1,0 +1,5 @@
+mode=0 chip revisit avg_us=13802 max_us=13802 intervals=9
+mode=1 chip revisit avg_us=9986 max_us=10410 intervals=12
+fast reads=29 full refreshes=10 ECR checks=10
+PASS fast scan: exact 28/42 byte bursts, periodic baseline/ECR refresh, continuous values, cache expiry, zero-data reset and full-snapshot recovery
+sim/tb_touch_fast_scan.sv:128: $finish called at 328884375000 (1ps)

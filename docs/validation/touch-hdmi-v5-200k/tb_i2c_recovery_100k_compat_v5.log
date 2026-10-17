@@ -1,0 +1,3 @@
+SCL BUS_HZ=100000 min_low_ns=5028 min_high_ns=5028 min_period_ns=10057
+PASS 52.5 MHz / BUS_HZ=100000 I2C: transfer, spike filter, clock stretching, stuck SCL timeout, SDA bus clear and retry
+sim/tb_i2c_recovery.sv:88: $finish called at 2468783708 (1ps)

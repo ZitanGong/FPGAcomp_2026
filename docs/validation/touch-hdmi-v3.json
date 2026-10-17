@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "built_at_beijing": "2026-10-17 18:16:05",
-  "hardware_status": "not tested; large-area touch failure root cause remains unconfirmed",
+  "hardware_status": "User reports v3 palm coverage: all nine status lights green, no errors; long-duration stability and original hardware root cause unconfirmed.",
   "bitstream": "impl/pnr/synth21_touch_hdmi_v3.fs",
   "bytes": 42234794,
   "sha256": "c9d15226dcf945adc41d069be072b82aa68815a1201101bc10c4d0c7151701b8",
@@ -56,5 +56,6 @@
     }
   ],
   "prior_v2_sha256": "f0a6ffb66492f8b044c322730bf46230fa3827b5f7a08fe32c5dcf364d79723c",
-  "original_fs_sha256": "dca00fe288a9b4b456e302b4e6546ae4a8214a0ab66c4fa3ad38005a45485e24"
+  "original_fs_sha256": "dca00fe288a9b4b456e302b4e6546ae4a8214a0ab66c4fa3ad38005a45485e24",
+  "hardware_feedback_date": "2026-10-17"
 }

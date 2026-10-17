@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
-module tb_touch_scan;
+module tb_touch_scan #(parameter CLK_HZ=4000000, BUS_HZ=100000);
     reg clk=0, rst=1;
-    always #125 clk=~clk;
+    always #(500000000.0/CLK_HZ) clk=~clk;
     tri1 [2:0] scl,sda;
     wire [863:0] delta;
     wire [107:0] oor;
@@ -15,8 +15,8 @@ module tb_touch_scan;
     assign scl[2]=hold_scl[2] ? 1'b0 : 1'bz;
     genvar b,c;
     generate for(b=0;b<3;b=b+1) begin: buses
-        mpr121_bus_scan #(.CLK_HZ(4000000),.BUS_HZ(100000),
-            .BOOT_N(10),.RESET_N(5),.SETTLE_N(20),.RETRY_N(20000)) dut(
+        mpr121_bus_scan #(.CLK_HZ(CLK_HZ),.BUS_HZ(BUS_HZ),
+            .BOOT_N(10),.RESET_N(5),.SETTLE_N(20),.RETRY_N(CLK_HZ/200)) dut(
             .clk(clk),.rst(rst),.scl(scl[b]),.sda(sda[b]),
             .delta(delta[b*288 +: 288]),.oor(oor[b*36 +: 36]),
             .ready(ready[b*3 +: 3]),.fault(fault[b*3 +: 3]),.reason(reason[b*6 +: 6]));

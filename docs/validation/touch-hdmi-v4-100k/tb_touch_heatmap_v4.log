@@ -1,0 +1,2 @@
+PASS every heatmap pixel, 104 electrodes, palette, region and status pipeline
+sim/tb_touch_heatmap.sv:57: $finish called at 18432596000 (1ps)

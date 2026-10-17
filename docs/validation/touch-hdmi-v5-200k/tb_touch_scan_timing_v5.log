@@ -1,0 +1,4 @@
+native mode=0 BUS_HZ=100000 FAST_READ=1 avg_us=10164 min_us=8744 max_us=10448 intervals=6
+native mode=1 BUS_HZ=200000 FAST_READ=1 avg_us=4963 min_us=4372 max_us=5225 intervals=13
+PASS native 52.5 MHz scan timing comparison (simulation only)
+sim/tb_touch_scan_timing.sv:58: $finish called at 124239113332 (1ps)

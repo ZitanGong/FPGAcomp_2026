@@ -2,7 +2,10 @@
 module mpr121_bus_scan #(
     parameter CLK_HZ=52500000, BUS_HZ=100000,
     parameter BOOT_N=5250000, RESET_N=105000, SETTLE_N=1050000,
-    parameter RETRY_N=5250000
+    parameter RETRY_N=5250000,
+    // A full snapshot refreshes all baselines and checks ECR. Stagger it across
+    // the three chips instead of putting every maintenance read in one round.
+    parameter FAST_READ=1, REFRESH_POLLS=4, BASE_MAX_N=CLK_HZ/20
 )(
     input clk, input rst, inout scl, inout sda,
     output reg [287:0] delta,
@@ -17,13 +20,18 @@ module mpr121_bus_scan #(
     reg [31:0] delay_n;
     reg [31:0] retry [0:2];
     reg [2:0] configured;
+    reg [2:0] baseline_valid;
+    reg [95:0] baseline_cache [0:2];
+    reg [31:0] baseline_age [0:2];
+    reg [7:0] refresh_phase;
+    reg full_read;
     reg [1:0] failures [0:2];
     reg [1:0] chip;
     reg [5:0] step;
     reg [3:0] electrode;
     reg [7:0] buf_data [0:41];
     reg [95:0] chip_delta;
-    reg bad_data;
+    reg bad_data, all_zero;
     reg go, rd;
     reg [7:0] reg_addr, wr_data;
     wire busy, done, err, rx_v;
@@ -32,7 +40,8 @@ module mpr121_bus_scan #(
     wire [6:0] addr=7'h5a+chip;
     i2c_reg #(.CLK_HZ(CLK_HZ),.BUS_HZ(BUS_HZ),.WAIT_N(CLK_HZ/100)) master(
         .clk(clk),.rst(rst),.go(go),.rd(rd),.addr(addr),
-        .reg_addr(reg_addr),.wr_data(wr_data),.rd_len(step==45 ? 6'd42 : 6'd1),
+        .reg_addr(reg_addr),.wr_data(wr_data),
+        .rd_len(step==45 ? (full_read ? 6'd42 : 6'd28) : 6'd1),
         .scl(scl),.sda(sda),.busy(busy),.done(done),.err(err),
         .rx_v(rx_v),.rx_idx(rx_idx),.rx_data(rx_data));
 
@@ -59,7 +68,9 @@ module mpr121_bus_scan #(
         end
     endfunction
     wire [15:0] cfg=config_word(step);
-    wire [9:0] baseline={buf_data[30+electrode],2'b00};
+    wire [7:0] baseline_byte=full_read ? buf_data[30+electrode] :
+                                             baseline_cache[chip][electrode*8 +: 8];
+    wire [9:0] baseline={baseline_byte,2'b00};
     wire [9:0] filtered={buf_data[5+2*electrode][1:0],buf_data[4+2*electrode]};
     wire [9:0] diff=baseline-filtered;
     // A transport error never recalibrates a still-configured sensor. The first
@@ -70,6 +81,7 @@ module mpr121_bus_scan #(
             reason[chip*2 +: 2]<=2'd1;
             if(!configured[chip] || failures[chip]==2) begin
                 ready[chip]<=0; fault[chip]<=1;
+                baseline_valid[chip]<=0;
                 delta[chip*96 +: 96]<=0; oor[chip*12 +: 12]<=0;
                 retry[chip]<=RETRY_N;
             end
@@ -83,12 +95,20 @@ module mpr121_bus_scan #(
             state<=BOOT; delay_n<=BOOT_N; after_delay<=SELECT;
             chip<=0; step<=0; electrode<=0; chip_delta<=0;
             delta<=0; oor<=0; ready<=0; fault<=0; reason<=0;
-            configured<=0; bad_data<=0;
+            configured<=0; baseline_valid<=0; bad_data<=0; all_zero<=0;
+            refresh_phase<=0; full_read<=1;
             go<=0; rd<=0; reg_addr<=0; wr_data<=0;
-            for(i=0;i<3;i=i+1) begin retry[i]<=0; failures[i]<=0; end
+            for(i=0;i<3;i=i+1) begin
+                retry[i]<=0; failures[i]<=0;
+                baseline_cache[i]<=0; baseline_age[i]<=0;
+            end
         end else begin
             go<=0;
-            for(i=0;i<3;i=i+1) if(retry[i]!=0) retry[i]<=retry[i]-1'b1;
+            for(i=0;i<3;i=i+1) begin
+                if(retry[i]!=0) retry[i]<=retry[i]-1'b1;
+                if(baseline_valid[i] && baseline_age[i]<BASE_MAX_N)
+                    baseline_age[i]<=baseline_age[i]+1'b1;
+            end
             if(rx_v && rx_idx<42) buf_data[rx_idx]<=rx_data;
             case(state)
                 BOOT: if(delay_n==0) state<=SELECT; else delay_n<=delay_n-1'b1;
@@ -96,6 +116,8 @@ module mpr121_bus_scan #(
                     if(retry[chip]!=0) state<=NEXT;
                     else begin
                         step<=configured[chip] ? 6'd45 : 6'd0;
+                        full_read<=!FAST_READ || !baseline_valid[chip] ||
+                                   refresh_phase==0 || baseline_age[chip]>=BASE_MAX_N;
                         state<=ISSUE;
                     end
                 end
@@ -110,6 +132,7 @@ module mpr121_bus_scan #(
                     else if((step==44 || step==46) && buf_data[0]!=8'h8f) begin
                         ready[chip]<=0; fault[chip]<=1;
                         reason[chip*2 +: 2]<=2'd2; configured[chip]<=0;
+                        baseline_valid[chip]<=0;
                         delta[chip*96 +: 96]<=0; oor[chip*12 +: 12]<=0;
                         retry[chip]<=RETRY_N; state<=NEXT;
                     end else if(step==45) begin
@@ -117,11 +140,14 @@ module mpr121_bus_scan #(
                         // fault. Invalid reserved status bits mean corrupt data.
                         if(buf_data[1][6:5]!=0) read_failed();
                         else if(buf_data[1][7]) begin step<=47; state<=ISSUE; end
-                        else begin electrode<=0; bad_data<=0; state<=VALIDATE; end
+                        else begin
+                            electrode<=0; bad_data<=0; all_zero<=1; state<=VALIDATE;
+                        end
                     end else if(step==47) begin
                         if(buf_data[0][6:5]!=0 || !buf_data[0][7]) read_failed();
                         else begin
                             configured[chip]<=0; ready[chip]<=0; fault[chip]<=1;
+                            baseline_valid[chip]<=0;
                             reason[chip*2 +: 2]<=2'd3;
                             delta[chip*96 +: 96]<=0; oor[chip*12 +: 12]<=0;
                             retry[chip]<=RETRY_N; state<=NEXT;
@@ -130,7 +156,7 @@ module mpr121_bus_scan #(
                     end else if(step==44) begin
                         // A successful ECR alone is insufficient: publish ready
                         // only after a complete, validated data snapshot.
-                        configured[chip]<=1; state<=NEXT;
+                        configured[chip]<=1; baseline_valid[chip]<=0; state<=NEXT;
                     end else begin
                         step<=step+1'b1;
                         if(step==0 || step==43) begin
@@ -144,9 +170,19 @@ module mpr121_bus_scan #(
                     // All unused bits of each 10-bit filtered high byte are 0.
                     // This catches common floating/noisy reads, not every bit error.
                     if(buf_data[5+2*electrode][7:2]!=0) bad_data<=1;
+                    if(filtered!=0) all_zero<=0;
                     if(electrode==11) begin
                         if(bad_data || buf_data[27][7:2]!=0) read_failed();
-                        else begin step<=46; state<=ISSUE; end
+                        else if(!full_read && (!baseline_valid[chip] || baseline_age[chip]>=BASE_MAX_N)) begin
+                            // The cache can expire while a short read is in
+                            // flight. Reacquire a full coherent sensor snapshot.
+                            full_read<=1; step<=45; state<=ISSUE;
+                        end else if(full_read || (all_zero && filtered==0)) begin
+                            // A chip reset produces valid-looking all-zero data.
+                            // Check ECR immediately rather than publishing a
+                            // false all-touched frame against an old baseline.
+                            step<=46; state<=ISSUE;
+                        end else begin electrode<=0; state<=PROCESS; end
                     end else electrode<=electrode+1'b1;
                 end
                 PROCESS: begin
@@ -156,13 +192,28 @@ module mpr121_bus_scan #(
                     else electrode<=electrode+1'b1;
                 end
                 COMMIT: begin
-                    delta[chip*96 +: 96]<=chip_delta;
-                    oor[chip*12 +: 12]<={buf_data[3][3:0],buf_data[2]};
-                    ready[chip]<=1; fault[chip]<=0;
-                    reason[chip*2 +: 2]<=0; failures[chip]<=0;
-                    state<=NEXT;
+                    // Validation/ECR/processing also consume time. Never publish
+                    // a short frame whose cache expired after VALIDATE.
+                    if(!full_read && (!baseline_valid[chip] || baseline_age[chip]>=BASE_MAX_N)) begin
+                        full_read<=1; step<=45; state<=ISSUE;
+                    end else begin
+                        delta[chip*96 +: 96]<=chip_delta;
+                        oor[chip*12 +: 12]<={buf_data[3][3:0],buf_data[2]};
+                        ready[chip]<=1; fault[chip]<=0;
+                        reason[chip*2 +: 2]<=0; failures[chip]<=0;
+                        if(full_read) begin
+                            for(i=0;i<12;i=i+1)
+                                baseline_cache[chip][i*8 +: 8]<=buf_data[30+i];
+                            baseline_valid[chip]<=1; baseline_age[chip]<=0;
+                        end
+                        state<=NEXT;
+                    end
                 end
-                NEXT: begin chip<=(chip==2) ? 0 : chip+1'b1; state<=SELECT; end
+                NEXT: begin
+                    chip<=(chip==2) ? 0 : chip+1'b1;
+                    refresh_phase<=(refresh_phase==REFRESH_POLLS-1) ? 0 : refresh_phase+1'b1;
+                    state<=SELECT;
+                end
                 default:state<=BOOT;
             endcase
         end

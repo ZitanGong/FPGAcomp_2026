@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module tb_i2c_recovery;
+module tb_i2c_recovery #(parameter BUS_HZ=100000);
     reg clk=0,rst=1,go=0,rd=0;
     always #9.52381 clk=~clk;
     tri1 scl,sda;
@@ -10,7 +10,29 @@ module tb_i2c_recovery;
     wire [5:0] rx_idx;
     wire [7:0] rx_data;
     reg [7:0] received;
-    i2c_reg #(.BUS_HZ(100000),.WAIT_N(2000)) dut(
+    reg measure_bus=0;
+    time last_rise=0,last_fall=0,min_low=64'hffffffffffffffff;
+    time min_high=64'hffffffffffffffff,min_period=64'hffffffffffffffff;
+    time edge_gap;
+    always @(posedge scl) if(measure_bus) begin
+        if(last_fall!=0) begin
+            edge_gap=$time-last_fall;
+            if(edge_gap<min_low) min_low=edge_gap;
+        end
+        if(last_rise!=0) begin
+            edge_gap=$time-last_rise;
+            if(edge_gap<min_period) min_period=edge_gap;
+        end
+        last_rise=$time;
+    end
+    always @(negedge scl) if(measure_bus) begin
+        if(last_rise!=0) begin
+            edge_gap=$time-last_rise;
+            if(edge_gap<min_high) min_high=edge_gap;
+        end
+        last_fall=$time;
+    end
+    i2c_reg #(.BUS_HZ(BUS_HZ),.WAIT_N(2000)) dut(
         .clk(clk),.rst(rst),.go(go),.rd(rd),.addr(7'h5a),
         .reg_addr(8'h10),.wr_data(8'ha5),.rd_len(6'd1),
         .scl(scl),.sda(sda),.busy(busy),.done(done),.err(err),
@@ -34,9 +56,15 @@ module tb_i2c_recovery;
     integer i,pulses;
     initial begin
         repeat(8) @(negedge clk); rst=0;
+        measure_bus=1;
         start(0); @(posedge done); #1;
-        if(err || slave.mem[16]!==8'ha5) $fatal(1,"100 kHz write");
+        if(err || slave.mem[16]!==8'ha5) $fatal(1,"write at BUS_HZ=%0d",BUS_HZ);
         read_good();
+        measure_bus=0;
+        if(min_low < (BUS_HZ>100000 ? 1300 : 4700) ||
+           min_high < (BUS_HZ>100000 ? 600 : 4000) || min_period<1000000000/BUS_HZ)
+            $fatal(1,"SCL timing too short: low=%0d high=%0d period=%0d ns",min_low,min_high,min_period);
+        $display("SCL BUS_HZ=%0d min_low_ns=%0d min_high_ns=%0d min_period_ns=%0d",BUS_HZ,min_low,min_high,min_period);
         check_spike=1;
         for(i=0;i<12;i=i+1) begin
             #(101+i*7); hold_sda=1; #30; hold_sda=0; #200;
@@ -56,7 +84,7 @@ module tb_i2c_recovery;
         join
         if(pulses!=7) $fatal(1,"missing bus recovery clocks");
         #1000; read_good();
-        $display("PASS 52.5 MHz / 100 kHz I2C: transfer, spike filter, clock stretching, stuck SCL timeout, SDA bus clear and retry");
+        $display("PASS 52.5 MHz / BUS_HZ=%0d I2C: transfer, spike filter, clock stretching, stuck SCL timeout, SDA bus clear and retry",BUS_HZ);
         $finish;
     end
     initial begin #10000000; $fatal(1,"I2C recovery timeout"); end

@@ -161,7 +161,7 @@ module top #(
     wire [17:0] touch_reason;
     genvar bus;
     generate for(bus=0;bus<3;bus=bus+1) begin: touch_bus
-        mpr121_bus_scan scanner(
+        mpr121_bus_scan #(.BUS_HZ(200000)) scanner(
             .clk(clk),.rst(rst),.scl(touch_scl[bus]),.sda(touch_sda[bus]),
             .delta(touch_delta[bus*288 +: 288]),.oor(touch_oor[bus*36 +: 36]),
             .ready(touch_ready[bus*3 +: 3]),.fault(touch_fault[bus*3 +: 3]),

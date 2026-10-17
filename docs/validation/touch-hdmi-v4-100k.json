@@ -1,0 +1,46 @@
+{
+  "version": "v4_100k",
+  "built_at_beijing": "2026-10-17 19:38:49",
+  "hardware_status": "User reports v4 normal, all status lights green, heatmap returns normally after release. Long-duration/all-condition stability unconfirmed.",
+  "bitstream": "impl/pnr/synth21_touch_hdmi_v4_100k.fs",
+  "bytes": 42234794,
+  "sha256": "debf9312971c01d91a355a81f2f9d6e2ceb2b8256733542c7acbb88c06d937c5",
+  "bus_hz_parameter": 100000,
+  "clock_hz": 52500000,
+  "fast_read_bytes": 28,
+  "full_read_bytes": 42,
+  "data_setup_min_ns": 0.386,
+  "data_hold_min_ns": 0.181,
+  "reset_recovery_violated_endpoints": 3,
+  "reset_recovery_min_ns": -2.82,
+  "min_pulse_width_slack_ns": 3.833,
+  "pixel_fmax_mhz": 78.142,
+  "audio_fmax_mhz": 53.585,
+  "pr1014_remains": true,
+  "logic_tests_passed": 7,
+  "tests": [
+    "touch-hdmi-v4-100k/tb_touch_cdc_v4.log",
+    "touch-hdmi-v4-100k/tb_touch_fast_scan_v4.log",
+    "touch-hdmi-v4-100k/tb_touch_hdmi_v4.log",
+    "touch-hdmi-v4-100k/tb_touch_heatmap_v4.log",
+    "touch-hdmi-v4-100k/tb_touch_scan_timing_v4.log",
+    "touch-hdmi-v4-100k/tb_touch_scan_v4.log",
+    "touch-hdmi-v4-100k/tb_touch_top_v4.log"
+  ],
+  "native_clock_benchmark_us": {
+    "reference_avg": 13858,
+    "fast_avg": 10164,
+    "fast_min": 8744,
+    "fast_max": 10448,
+    "reference_intervals": 4,
+    "fast_intervals": 6,
+    "window_ms": 70,
+    "scope": "steady-state chip data commit intervals in simulation, not touch-to-output latency or a worst-case guarantee"
+  },
+  "preserved_bitstream_sha256": {
+    "synth21_touch_hdmi_v3.fs": "c9d15226dcf945adc41d069be072b82aa68815a1201101bc10c4d0c7151701b8",
+    "synth21_touch_hdmi_v2.fs": "f0a6ffb66492f8b044c322730bf46230fa3827b5f7a08fe32c5dcf364d79723c",
+    "synth21.fs": "dca00fe288a9b4b456e302b4e6546ae4a8214a0ab66c4fa3ad38005a45485e24"
+  },
+  "hardware_feedback_date": "2026-10-17"
+}
