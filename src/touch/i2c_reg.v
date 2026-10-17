@@ -19,6 +19,8 @@ module i2c_reg #(
     reg [4:0] st;
     reg sl,dl;
     reg [1:0] sc,sd;
+    reg [2:0] sc_hist,sd_hist;
+    reg scl_hi,sda_hi;
     reg [31:0] div,wd;
     reg [7:0] tx,rx,ra,dat;
     reg [6:0] dev;
@@ -33,8 +35,16 @@ module i2c_reg #(
     assign scl=sl ? 1'b0 : 1'bz;
     assign sda=dl ? 1'b0 : 1'bz;
     always @(posedge clk) begin
-        if(rst) begin sc<=3; sd<=3; end
-        else begin sc<={sc[0],scl}; sd<={sd[0],sda}; end
+        if(rst) begin
+            sc<=3; sd<=3; sc_hist<=7; sd_hist<=7; scl_hi<=1; sda_hi<=1;
+        end else begin
+            sc<={sc[0],scl}; sd<={sd[0],sda};
+            // Qualify three consecutive synchronized samples before accepting
+            // either edge (~57 ns qualification at 52.5 MHz).
+            sc_hist<={sc_hist[1:0],sc[1]}; sd_hist<={sd_hist[1:0],sd[1]};
+            if(&sc_hist) scl_hi<=1; else if(~|sc_hist) scl_hi<=0;
+            if(&sd_hist) sda_hi<=1; else if(~|sd_hist) sda_hi<=0;
+        end
         if(rst) begin
             st<=IDLE; sl<=0; dl<=0; div<=0; wd<=0;
             busy<=0; done<=0; err<=0; rx_v<=0; rx_idx<=0; rx_data<=0;
@@ -43,7 +53,7 @@ module i2c_reg #(
         end else begin
             done<=0; rx_v<=0;
             if(tick) div<=0; else div<=div+1'b1;
-            if(busy && wait_hi && !sc[1]) wd<=wd+1'b1; else wd<=0;
+            if(busy && wait_hi && !scl_hi) wd<=wd+1'b1; else wd<=0;
             if(busy && wd==WAIT_N-1) begin
                 sl<=0; dl<=0; busy<=0; err<=1; done<=1; st<=IDLE; wd<=0;
             end else if(st==IDLE) begin
@@ -55,20 +65,20 @@ module i2c_reg #(
                     sl<=0; dl<=0; div<=0; st<=START;
                 end
             end else if(tick) case(st)
-                START: if(sc[1]) begin
-                    if(sd[1]) begin dl<=1; st<=START_L; end
+                START: if(scl_hi) begin
+                    if(sda_hi) begin dl<=1; st<=START_L; end
                     else begin clear_n<=0; err<=1; st<=CLR_L; end
                 end
                 START_L: begin sl<=1; st<=TX_L; end
                 TX_L: begin dl<=~tx[bit_n]; st<=TX_R; end
-                TX_R: begin sl<=0; if(sc[1]) st<=TX_H; end
+                TX_R: begin sl<=0; if(scl_hi) st<=TX_H; end
                 TX_H: begin
                     sl<=1;
                     if(bit_n==0) st<=ACK_L;
                     else begin bit_n<=bit_n-1'b1; st<=TX_L; end
                 end
                 ACK_L: begin dl<=0; st<=ACK_R; end
-                ACK_R: begin sl<=0; if(sc[1]) begin ack<=!sd[1]; st<=ACK_H; end end
+                ACK_R: begin sl<=0; if(scl_hi) begin ack<=!sda_hi; st<=ACK_H; end end
                 ACK_H: begin sl<=1; st<=ACK_F; end
                 ACK_F: begin
                     bit_n<=7;
@@ -82,17 +92,17 @@ module i2c_reg #(
                     endcase
                 end
                 REP_L: begin dl<=0; st<=REP_R; end
-                REP_R: begin sl<=0; if(sc[1]) st<=REP_H; end
+                REP_R: begin sl<=0; if(scl_hi) st<=REP_H; end
                 REP_H: begin dl<=1; tx<={dev,1'b1}; phase<=3; st<=START_L; end
                 RX_L: begin dl<=0; st<=RX_R; end
-                RX_R: begin sl<=0; if(sc[1]) begin rx<={rx[6:0],sd[1]}; st<=RX_H; end end
+                RX_R: begin sl<=0; if(scl_hi) begin rx<={rx[6:0],sda_hi}; st<=RX_H; end end
                 RX_H: begin
                     sl<=1;
                     if(bit_n==0) st<=MA_L;
                     else begin bit_n<=bit_n-1'b1; st<=RX_L; end
                 end
                 MA_L: begin dl<=(rx_idx!=len-1'b1); st<=MA_R; end
-                MA_R: begin sl<=0; if(sc[1]) st<=MA_H; end
+                MA_R: begin sl<=0; if(scl_hi) st<=MA_H; end
                 MA_H: begin sl<=1; st<=MA_F; end
                 MA_F: begin
                     dl<=0; rx_data<=rx; rx_v<=1;
@@ -100,11 +110,11 @@ module i2c_reg #(
                     else begin st<=RX_L; bit_n<=7; end
                 end
                 STOP_L: begin sl<=1; dl<=1; st<=STOP_R; end
-                STOP_R: begin sl<=0; if(sc[1]) st<=STOP_H; end
+                STOP_R: begin sl<=0; if(scl_hi) st<=STOP_H; end
                 STOP_H: begin dl<=0; st<=STOP_F; end
                 STOP_F: begin busy<=0; done<=1; st<=IDLE; end
                 CLR_L: begin sl<=1; dl<=0; st<=CLR_R; end
-                CLR_R: begin sl<=0; if(sc[1]) st<=CLR_H; end
+                CLR_R: begin sl<=0; if(scl_hi) st<=CLR_H; end
                 CLR_H: begin
                     sl<=1;
                     if(clear_n==8) st<=STOP_L;

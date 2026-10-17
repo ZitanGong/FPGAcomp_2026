@@ -10,3 +10,11 @@ create_clock -name pixel_clk_5x -period 2.6667 -waveform {0 1.3334} [get_nets {u
 # key bus is sourced by the 52.5 MHz OSC domain, while the HDMI pipeline runs
 # from the PLL output, so do not time them as a synchronous data path.
 set_false_path -from [get_regs {scope_toggle* scope_keys* scope_amp* timbre*}] -to [get_regs {u_scope/toggle_sync* u_scope/bar_level* u_scope/bar_top_r*}]
+
+# Touch mailbox: asynchronous control enters two-stage synchronizers.
+set_false_path -to [get_regs {u_scope/u_touch_snapshot/req_sync_0*}]
+set_false_path -to [get_regs {u_scope/u_touch_snapshot/ack_sync_0*}]
+# held is stable before acknowledged and remains stable until the next frame.
+set_false_path -from [get_regs {u_scope/u_touch_snapshot/held*}] -to [get_regs {u_scope/u_touch_snapshot/back*}]
+# Serializer reset uses the original PCLK register again. Keep the OSER10
+# recovery/removal paths timed; do not hide them with a false path.

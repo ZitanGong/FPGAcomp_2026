@@ -1,0 +1,2 @@
+PASS TMDS serial decoder: 24 reset phases, 768 words, all three lanes aligned
+sim/tb_tmds_reset.sv:44: $finish called at 18564701 (1ps)

@@ -1,0 +1,3 @@
+PASS touch_case FIRST=0: init, channel offsets, pairs, multitouch, release, polling, recovery, 595
+PASS tb_touch
+sim/tb_touch.sv:106: $finish called at 16012650000 (1ps)

@@ -1,0 +1,2 @@
+PASS 52.5 MHz / 100 kHz I2C: transfer, spike filter, clock stretching, stuck SCL timeout, SDA bus clear and retry
+sim/tb_i2c_recovery.sv:60: $finish called at 2468783708 (1ps)

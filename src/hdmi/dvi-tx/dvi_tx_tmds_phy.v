@@ -7,6 +7,9 @@ module dvi_tx_tmds_phy(
 	output	[1 : 0]		tmds_lane
 );
 	
+	// Retain the original board-proven PCLK reset for this serializer.
+	// The first touch build with a fast-clock reset chain produced no signal.
+	// The root cause is unconfirmed; keep the original reset for comparison.
 	reg reset_reg;
 	
 	wire dq_tmds;

@@ -40,5 +40,12 @@
         <File path="constraints/neo31005.cst" type="file.cst" enable="1"/>
         <File path="constraints/audio.sdc" type="file.sdc" enable="1"/>
         <File path="constraints/hdmi.sdc" type="file.sdc" enable="1"/>
+        <File path="src/touch/mpr121_bus_scan.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_snapshot_cdc.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/touch_heatmap.v" type="file.verilog" enable="1"/>
+        <File path="src/uart/uart_rx.v" type="file.verilog" enable="1"/>
+        <File path="src/uart/uart_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/uart/ble_link.v" type="file.verilog" enable="1"/>
+        <File path="src/uart/spec_snapshot.v" type="file.verilog" enable="1"/>
     </FileList>
 </Project>

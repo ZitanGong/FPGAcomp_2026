@@ -1,0 +1,2 @@
+PASS tb_touch_speed: default bus tLOW/tHIGH and 2 ms valid cadence (2000059.048000 ns)
+sim/tb_touch_speed.sv:31: $finish called at 10242290556 (1ps)

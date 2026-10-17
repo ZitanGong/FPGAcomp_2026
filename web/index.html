@@ -317,7 +317,7 @@
       </div>
       <div class="row">
         <span class="lbl" style="min-width:auto">事件数</span><span class="val num" id="scoreEvents">0</span>
-        <span class="lbl" style="min-width:auto;margin-left:10px">字节</span><span class="val num" id="scoreBytes">0</span>
+        <span class="lbl" style="min-width:auto;margin-left:10px">曲谱字节</span><span class="val num" id="scoreBytes">0</span>
         <span class="lbl" style="min-width:auto;margin-left:10px">预计</span><span class="val num" id="scoreEta">-</span>
       </div>
       <div class="progress" style="margin-top:10px"><i id="sendFill"></i></div>
@@ -389,10 +389,20 @@
     <h2><svg class="ico"><use href="#i-activity"/></svg>触摸板热力图（104 电极 / 9 片 MPR121）<span class="tag" id="heatTag">等待数据</span></h2>
     <svg id="heat" preserveAspectRatio="xMidYMid meet" role="img" aria-label="触摸板电极热力图"></svg>
     <div class="heatmeta">
+      <span>原始接收 <b id="rxBytes">0 B</b></span>
+      <span>有效触摸行 <b id="rxTouchLines">0</b></span>
+      <span>无效触摸行 <b id="rxBadLines">0</b></span>
+      <span>二进制帧 <b id="rxFrames">0</b></span>
+      <span>最近接收 <b id="rxLast">--</b></span>
+      <span>芯片初始化 <b id="chipInitStatus">等待 STM32 启动信息</b></span>
       <span>刷新 <b id="heatRate">--</b></span>
       <span>有响应 <b id="heatLive">0</b></span>
       <span>最大差值 <b id="heatPeak">0</b></span>
     </div>
+    <details style="margin-top:8px">
+      <summary>最近一行触摸原始数据</summary>
+      <pre id="lastTouchLine" style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%">--</pre>
+    </details>
     <div class="hint" style="margin-top:8px">格子的形状和位置就是电极在板子上的真实形状和位置，三角是半菱形电极、菱形是整电极。逐格点过去，被点的那格会亮起来；一直不动的说明那路虚焊或走线断，红框表示该路报越界。</div>
   </section>
 </main>
@@ -475,9 +485,32 @@ function log(cls, dir, text){
 let transport = null;
 let rxBuf = [];
 let verbose = false;
+const rxDiag = { bytes:0, touchLines:0, badLines:0, frames:0, last:0, painted:0, previewLogged:false };
+function paintRxDiagnostics(force = false){
+  const now = Date.now();
+  if (!force && now - rxDiag.painted < 100) return;
+  rxDiag.painted = now;
+  $("rxBytes").textContent = rxDiag.bytes.toLocaleString() + " B";
+  $("rxTouchLines").textContent = rxDiag.touchLines;
+  $("rxBadLines").textContent = rxDiag.badLines;
+  $("rxFrames").textContent = rxDiag.frames;
+  $("rxLast").textContent = rxDiag.last ? new Date(rxDiag.last).toLocaleTimeString("zh-CN", { hour12:false }) : "--";
+}
+function resetRxDiagnostics(){
+  Object.assign(rxDiag, { bytes:0, touchLines:0, badLines:0, frames:0, last:0, painted:0, previewLogged:false });
+  rxBuf = []; textBuf = ""; textOverflow = false;
+  warnedNoText = false; textLogged = false; textLines = 0; textBad = 0;
+  heat.last = 0; heat.count = 0; heat.rateAt = Date.now();
+  chipInit.fill(null);
+  $("chipInitStatus").textContent = "等待 STM32 启动信息";
+  $("lastTouchLine").textContent = "--";
+  paintRxDiagnostics(true);
+}
 const telemetryStamp = { 0x81:0, 0x82:0, 0x83:0, 0x84:0 };
 
 function onFrame(bytes){
+  rxDiag.frames++;
+  paintRxDiagnostics();
   const cmd = bytes[1];
   if (verbose || !(cmd in telemetryStamp)) log("rx", "RX", hex(bytes));
   else {
@@ -488,6 +521,14 @@ function onFrame(bytes){
 }
 
 function feed(bytes){
+  if (!bytes.length) return;
+  rxDiag.bytes += bytes.length;
+  rxDiag.last = Date.now();
+  if (!rxDiag.previewLogged && S.transport !== "mock"){
+    rxDiag.previewLogged = true;
+    log("rx", "RX 原始", hex(bytes.slice(0, 24)) + (bytes.length > 24 ? " ..." : ""));
+  }
+  paintRxDiagnostics();
   // 同一条串口上可能跑两种东西：A5 二进制帧和触摸板打印的文本行。
   // 文本行不干扰帧解析（ASCII 里没有 0xA5），帧解析也照旧吞掉文本。
   sniffText(bytes);
@@ -607,27 +648,36 @@ const bleDevice = {
 };
 
 const serialDevice = {
-  port:null, writer:null,
+  port:null, writer:null, reader:null, readTask:null,
   async start(){
     if (!navigator.serial) throw new Error("此浏览器不支持 Web Serial，请用电脑版 Chrome 或 Edge");
+    if (this.port) await this.stop();
     const port = await navigator.serial.requestPort();
-    await port.open({ baudRate:115200 });
+    await port.open({ baudRate:115200, dataBits:8, stopBits:1, parity:"none", flowControl:"none" });
     this.port = port; this.writer = port.writable.getWriter();
     S.connected = true; setStatus(true, "串口 115200 8N1");
-    (async () => {
-      const reader = port.readable.getReader();
+    const reader = port.readable.getReader();
+    this.reader = reader;
+    this.readTask = (async () => {
       try { while (true){ const {value, done} = await reader.read(); if (done) break; if (value) feed(value); } }
-      catch(e){ log("er","!!","串口读取中断：" + e.message); }
-      finally { reader.releaseLock(); }
+      catch(e){ if (S.connected) log("er","!!","串口读取中断：" + e.message); }
+      finally {
+        reader.releaseLock();
+        if (this.reader === reader) this.reader = null;
+        if (S.connected && this.port === port){ S.connected = false; setStatus(false); }
+      }
     })();
   },
   async write(f){ if (this.writer) await this.writer.write(f); },
   async stop(){
+    S.connected = false;
     try {
-      this.writer && this.writer.releaseLock();
-      this.port && this.port.close();
-    } catch(e){}
-    this.port = null; this.writer = null; S.connected = false; setStatus(false);
+      if (this.reader) await this.reader.cancel();
+      if (this.readTask) await this.readTask;
+      if (this.writer) this.writer.releaseLock();
+      if (this.port) await this.port.close();
+    } catch(e){ log("er","!!","串口关闭失败：" + e.message); }
+    this.port = null; this.writer = null; this.reader = null; this.readTask = null; setStatus(false);
   }
 };
 
@@ -640,6 +690,7 @@ function setStatus(on, label){
 
 async function connect(){
   try {
+    resetRxDiagnostics();
     transport = S.transport === "mock" ? mockDevice : S.transport === "ble" ? bleDevice : serialDevice;
     await transport.start();
     S.connectedAt = Date.now();
@@ -793,9 +844,22 @@ function setHeatTag(live){
 
 // 诊断计数：分清"一行都没收到"和"收到了但全是 0"这两件事。
 let textLines = 0, textBad = 0, textLogged = false;
+const chipInit = new Array(9).fill(null);
 
 function handleTextLine(line){
+  if (/^(?:MPR121|scan bus\d|chip\d)/.test(line)){
+    const m = /^chip(\d+) bus(\d+) addr=0x([0-9a-f]+) probe=(\d+) ECR=0x([0-9a-f]+) (ok|retry)/i.exec(line);
+    if (m && +m[1] < chipInit.length){
+      chipInit[+m[1]] = m[6].toLowerCase() === "ok";
+      const seen = chipInit.filter(v => v !== null).length;
+      const good = chipInit.filter(v => v === true).length;
+      $("chipInitStatus").textContent = "已报告 " + seen + "/9，当前成功 " + good + "/9";
+    }
+    log("nt", "STM32", line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+    return;
+  }
   if (line.length < 3 || line[0] !== "T" || line[1] !== ",") return;
+  $("lastTouchLine").textContent = line;
   textLines++;
   const f = line.split(",");
   let n = 0;
@@ -809,6 +873,8 @@ function handleTextLine(line){
     n = +f[2];                             // 新格式：T,<seq>,<n>,<v0..v(n-1)>
     for (let i = 0; i < n && i < heat.vals.length; i++) heat.vals[i] = +f[3 + i];
   } else {
+    rxDiag.badLines++;
+    paintRxDiagnostics();
     if (textBad++ < 3) log("er", "!!", "触摸行字段数 " + f.length + "（新格式应为 3+n）：" + line.slice(0, 90));
     return;
   }
@@ -818,6 +884,8 @@ function handleTextLine(line){
   }
   heat.last = Date.now();
   heat.count++;
+  rxDiag.touchLines++;
+  paintRxDiagnostics();
   paintHeat();
   setHeatTag(true);
 }
@@ -881,6 +949,7 @@ $("transport").addEventListener("click", async e => {
   specLive = false; setSpecTag(false);
   heatLive = false; setHeatTag(false);
   warnedNoText = false; textLogged = false; textLines = 0; textBad = 0;
+  resetRxDiagnostics();
   heat.last = 0; heat.count = 0; heat.rateAt = Date.now();
   $("heatRate").textContent = "--";
   log("nt","--","数据源切换为 " + b.textContent.trim());
@@ -1039,6 +1108,7 @@ $("btnPing").onclick = () => send(CMD.PING, []);
   paintHeat();
   // 刷新率与掉线监测：文本行是唯一数据源，停了就要看得出来。
   setInterval(() => {
+    paintRxDiagnostics(true);
     const now = Date.now();
     const dt = now - heat.rateAt;
     if (dt >= 1000){
@@ -1050,8 +1120,13 @@ $("btnPing").onclick = () => send(CMD.PING, []);
       if (!warnedNoText && S.transport !== "mock" && S.connected &&
           heat.last === 0 && (now - (S.connectedAt || 0)) > 2500){
         warnedNoText = true;
-        log("er", "!!", "已连接但一行触摸数据都没收到：先确认 COM 口是不是 USB 转 TTL 那一个" +
-                       "（拔插后编号会变），再确认板上跑的是打印 T, 行的固件、PA9 接对了适配器的 RX");
+        if (rxDiag.bytes === 0){
+          log("er", "!!", "串口已打开，但原始接收为 0 B：检查所选 COM、STM32 PA9→适配器 RX、共地，以及板上是否运行 USART1 115200 输出固件。");
+        } else if (rxDiag.frames > 0){
+          log("nt", "--", "已收到二进制协议帧，但没有触摸 T, 文本行；FPGA 状态数据与 STM32 触摸数据是不同来源。");
+        } else {
+          log("er", "!!", "已收到 " + rxDiag.bytes + " 字节，但没有有效触摸行：检查 115200 8N1 和 T,<seq>,108,... 输出格式。");
+        }
       }
     }
   }, 500);

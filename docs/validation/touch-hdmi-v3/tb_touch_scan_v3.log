@@ -1,0 +1,7 @@
+scan: initialized at          54087625000
+scan: transient NACK recovered at          86394125000
+scan: corrupt data recovered at         140391125000
+scan: persistent NACK recovered at         191454375000
+scan: ECR loss recovered at         241678125000
+PASS nine-chip scan: multi-touch, transient/persistent NACK, corrupt data, ECR loss, confirmed OVCF, stuck SCL and isolated recovery
+sim/tb_touch_scan.sv:93: $finish called at 395826875000 (1ps)

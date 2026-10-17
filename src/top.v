@@ -4,9 +4,9 @@ module top #(
     parameter A_N=51, parameter D_N=2563,
     parameter S_LV=32768, parameter R_N=5127
 )(
-    input key0_n, input key1_n, input key2_n, input [2:0] key_in,
+    input key0_n, input key1_n, input key2_n,
+    inout [2:0] touch_scl, inout [2:0] touch_sda,
     input uart_rx_pin, output uart_tx_pin,
-    output shld, output key_clk,
     output hp_bclk, output hp_ws, output hp_sd, output pa_n,
     output ext_i2s_bclk, output ext_i2s_lrck, output ext_i2s_din, output ext_i2s_mclk,
     output dbg_key, output dbg_err,
@@ -149,13 +149,27 @@ module top #(
     audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/notes.hex"),
         .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
-        .clk(clk),.rst(rst),.key_in(key_in),.timbre(timbre),.volume(volume),.test_en(1'b0),
+        .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
         .ext_gate(song_gate),
         .pitch_bend(16'sd0),
         .cfg_we(1'b0),.cfg_idx(5'd0),.cfg_fcw(32'd0),
-        .shld(shld),.key_clk(key_clk),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
+        .shld(),.key_clk(),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
         .mclk(),.keys(keys),.pcm(pcm),.valid(valid),.ce(ce),.fault(fault));
+    wire [863:0] touch_delta;
+    wire [107:0] touch_oor;
+    wire [8:0] touch_ready, touch_fault;
+    wire [17:0] touch_reason;
+    genvar bus;
+    generate for(bus=0;bus<3;bus=bus+1) begin: touch_bus
+        mpr121_bus_scan scanner(
+            .clk(clk),.rst(rst),.scl(touch_scl[bus]),.sda(touch_sda[bus]),
+            .delta(touch_delta[bus*288 +: 288]),.oor(touch_oor[bus*36 +: 36]),
+            .ready(touch_ready[bus*3 +: 3]),.fault(touch_fault[bus*3 +: 3]),
+            .reason(touch_reason[bus*6 +: 6]));
+    end endgenerate
     spectrum_scope_hdmi u_scope(
+        .touch_clk(clk),.touch_rst(rst),
+        .touch_data({touch_reason,touch_fault,touch_ready,touch_oor,touch_delta}),
         .hdmi_clk(hdmi_clk),
         .ext_rst(~rst),
         .keys(scope_keys),

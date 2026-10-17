@@ -5,6 +5,8 @@
 !/impl/pnr/ao_0_organ_bend_v2.fs
 !/impl/pnr/synth21.fs
 !/impl/pnr/synth21_known_good.fs
+!/impl/pnr/synth21_touch_hdmi_v2.fs
+!/impl/pnr/synth21_touch_hdmi_v3.fs
 /impl/temp/
 *.gprj.user
 /*.log
