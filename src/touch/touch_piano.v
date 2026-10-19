@@ -14,8 +14,10 @@ module touch_piano #(
     output reg [20:0] note_mask
 );
     localparam IDLE=0, PREP=1, SEARCH=2, PICK=3, SUM=4,
-               DIV_INIT=5, DIVIDE=6, MATCH=7, ASSIGN=8, ZONE=9, STORE=10, PUBLISH=11,
-               FILTER=12, CENTER=13, ABS=14, STEP=15, APPLY=16, LOCK=17;
+               DIV_INIT=5, DIVIDE=6, MATCH=7, ZONE=9, STORE=10, PUBLISH=11,
+               FILTER=12, POP=13, ABS=14, STEP=15, APPLY=16, LOCK=17,
+               BFS_NEXT=18, COMP_STORE=19, MATCH_INIT=20, MATCH_RESET=21,
+               MATCH_PICK=22, ALLOC=23, LOAD=24;
     reg [4:0] state;
     reg [31:0] tick;
     reg [7:0] age [0:8];
@@ -28,10 +30,15 @@ module touch_piano #(
     reg [31:0] scale [0:20];
     reg [6:0] idx;
     reg [7:0] peak;
+    reg [6:0] seed,queue[0:107],head,tail;
     reg [9:0] px,py,cx,cy;
     reg [9:0] hx,hy,raw_x,raw_y;
-    reg [2:0] count,mi,slot;
-    reg [3:0] used;
+    reg [2:0] count,mi,slot,ci,best_c;
+    reg [3:0] used,bound,cont;
+    reg [9:0] ux[0:3],uy[0:3];
+    reg [7:0] strength[0:3];
+    reg [15:0] weight[0:3];
+    reg [2:0] link[0:3];
     reg [9:0] tx [0:3],ty [0:3];
     (* syn_preserve=1 *) reg [13:0] fx [0:3],fy [0:3];
     (* syn_preserve=1 *) reg signed [14:0] dfx,dfy,stepx,stepy;
@@ -55,6 +62,7 @@ module touch_piano #(
     reg [16:0] rx,ry;
     reg [4:0] bitno;
     wire [20:0] meta=map[idx];
+    wire [20:0] qmeta=map[queue[head]];
     wire [9:0] ex=meta[19:10],ey=meta[9:0];
     wire [9:0] dx=ex>hx ? ex-hx : hx-ex;
     wire [9:0] dy=ey>hy ? ey-hy : hy-ey;
@@ -103,6 +111,7 @@ module touch_piano #(
     wire [9:0] quiet_dy=out_y>my[slot] ? out_y-my[slot] : my[slot]-out_y;
     wire [9:0] lock_size=sw<XY_WEAK_SUM && XY_WEAK>XY_LOCK ? XY_WEAK : XY_LOCK;
     wire [9:0] lock_now=lim[slot]>lock_size ? lim[slot] : lock_size;
+    wire held=match_id<4;
     wire far_move=lock_dx>lock_now || lock_dy>lock_now;
     wire quiet=quiet_dx<=XY_STILL_DEAD && quiet_dy<=XY_STILL_DEAD;
     genvar g;
@@ -129,13 +138,16 @@ module touch_piano #(
             idx<=0; peak<=0; px<=0; py<=0; cx<=0; cy<=0;
             hx<=0;hy<=0;raw_x<=0;raw_y<=0;
             dfx<=0;dfy<=0;magx<=0;magy<=0;stepx<=0;stepy<=0;
-            count<=0; mi<=0; slot<=0; used<=0; nearest<=0; match_id<=4;moving<=0;
+            count<=0; mi<=0; slot<=0; ci<=0;best_c<=4;
+            used<=0;bound<=0;cont<=0;nearest<=0;match_id<=4;moving<=0;
+            seed<=0;head<=0;tail<=0;
             sx<=0;sy<=0;sw<=0;qx<=0;qy<=0;rx<=0;ry<=0;bitno<=0;
             data_q<=0;good_q<=0;chosen<=0;next_gate<=0;next_points<=0;
             next_target<=0;next_vel<={21{8'd128}};next_notes<=0;new_col<=0;new_row<=0;
             for(i=0;i<4;i=i+1) begin
                 tx[i]<=0;ty[i]<=0;fx[i]<=0;fy[i]<=0;col[i]<=0;row[i]<=0;
                 lx[i]<=0;ly[i]<=0;mx[i]<=0;my[i]<=0;run[i]<=0;still[i]<=0;lim[i]<=XY_LOCK;
+                ux[i]<=0;uy[i]<=0;strength[i]<=0;weight[i]<=0;link[i]<=4;
             end
         end else begin
             update<=0;
@@ -150,26 +162,31 @@ module touch_piano #(
                     if(idx==107) begin idx<=0;state<=SEARCH; end else idx<=idx+1'b1;
                 end
                 SEARCH: begin
-                    if(level[idx]>peak) begin peak<=level[idx];px<=ex;py<=ey; end
+                    if(level[idx]>peak) begin peak<=level[idx];px<=ex;py<=ey;seed<=idx;end
                     if(idx==107) state<=PICK;else idx<=idx+1'b1;
                 end
                 PICK: begin
-                    if(peak<OFF_TH) state<=PUBLISH;
-                    else begin hx<=px;hy<=py;mi<=0;nearest<=RADIUS+1;state<=CENTER; end
-                end
-                CENTER: begin
-                    // Keep the neighbourhood stable when adjacent peaks swap strength.
-                    if(gate[mi] && !used[mi] && distance(px,py,tx[mi],ty[mi])<nearest) begin
-                        nearest<=distance(px,py,tx[mi],ty[mi]);hx<=tx[mi];hy<=ty[mi];
+                    if(peak<OFF_TH) state<=MATCH_INIT;
+                    else begin
+                        sx<=peak*px;sy<=peak*py;sw<=peak;
+                        queue[0]<=seed;head<=0;tail<=1;level[seed]<=0;chosen[seed]<=1;
+                        state<=POP;
                     end
-                    if(mi==3) begin sx<=0;sy<=0;sw<=0;idx<=0;state<=SUM; end
-                    else mi<=mi+1'b1;
+                end
+                POP: begin
+                    // Flood the whole connected region, not just the strongest cell's radius.
+                    hx<=qmeta[19:10];hy<=qmeta[9:0];head<=head+1'b1;
+                    idx<=0;state<=SUM;
                 end
                 SUM: begin
                     if(sep<=RADIUS && w!=0) begin
                         sx<=sx+wx;sy<=sy+wy;sw<=sw+w;level[idx]<=0;chosen[idx]<=1;
+                        queue[tail]<=idx;tail<=tail+1'b1;
                     end
-                    if(idx==107) state<=DIV_INIT;else idx<=idx+1'b1;
+                    if(idx==107) state<=BFS_NEXT;else idx<=idx+1'b1;
+                end
+                BFS_NEXT: begin
+                    if(head<tail) state<=POP;else state<=DIV_INIT;
                 end
                 DIV_INIT: begin
                     if(sw==0) state<=PUBLISH;
@@ -178,31 +195,63 @@ module touch_piano #(
                 DIVIDE: begin
                     rx<=nx>=sw ? nx-sw : nx; qx<={qx[24:0],nx>=sw};
                     ry<=ny>=sw ? ny-sw : ny; qy<={qy[24:0],ny>=sw};
-                    if(bitno==0) begin mi<=0;nearest<=TRACK_R+1;match_id<=4;state<=MATCH; end
+                    if(bitno==0) state<=COMP_STORE;
                     else bitno<=bitno-1'b1;
                 end
-                MATCH: begin
-                    if(mi==0) begin cx<=qx[9:0];cy<=qy[9:0];mi<=1; end
+                COMP_STORE: begin
+                    ux[count]<=qx[9:0];uy[count]<=qy[9:0];
+                    strength[count]<=peak;weight[count]<=sw;count<=count+1'b1;
+                    if(count==3) state<=MATCH_INIT;
                     else begin
-                        if(mi==4) state<=ASSIGN;
-                        mi<=mi+1'b1;
-                        if(gate[mi-1] && !used[mi-1] &&
-                           distance(cx,cy,tx[mi-1],ty[mi-1])<nearest) begin
-                            nearest<=distance(cx,cy,tx[mi-1],ty[mi-1]);match_id<=mi-1;
-                        end
+                        idx<=0;peak<=0;state<=SEARCH;
                     end
                 end
-                ASSIGN: begin
-                    if(match_id<4) begin slot<=match_id;state<=FILTER; end
-                    else if(peak<ON_TH || ((used | gate[3:0])==4'b1111)) begin
-                        if(count==3) state<=PUBLISH;
-                        else begin count<=count+1'b1;idx<=0;peak<=0;state<=SEARCH; end
+                MATCH_INIT: begin
+                    // Bind closest pairs globally before allocating any new track.
+                    used<=0;bound<=0;cont<=0;
+                    for(i=0;i<4;i=i+1) link[i]<=4;
+                    state<=MATCH_RESET;
+                end
+                MATCH_RESET: begin
+                    ci<=0;mi<=0;nearest<=TRACK_R+1;match_id<=4;best_c<=4;
+                    state<=MATCH;
+                end
+                MATCH: begin
+                    if(ci<count && !bound[ci] && gate[mi] && !used[mi] &&
+                       distance(ux[ci],uy[ci],tx[mi],ty[mi])<nearest) begin
+                        nearest<=distance(ux[ci],uy[ci],tx[mi],ty[mi]);
+                        match_id<=mi;best_c<=ci;
+                    end
+                    if(mi==3) begin
+                        mi<=0;
+                        if(ci==3) state<=MATCH_PICK;else ci<=ci+1'b1;
+                    end else mi<=mi+1'b1;
+                end
+                MATCH_PICK: begin
+                    if(match_id<4) begin
+                        link[best_c]<=match_id;bound[best_c]<=1;cont[best_c]<=1;
+                        used[match_id]<=1;state<=MATCH_RESET;
+                    end else begin ci<=0;state<=ALLOC;end
+                end
+                ALLOC: begin
+                    if(ci<count && !bound[ci] && strength[ci]>=ON_TH && (used|gate[3:0])!=4'b1111) begin
+                        if(!used[0] && !gate[0]) begin link[ci]<=0;used[0]<=1;end
+                        else if(!used[1] && !gate[1]) begin link[ci]<=1;used[1]<=1;end
+                        else if(!used[2] && !gate[2]) begin link[ci]<=2;used[2]<=1;end
+                        else begin link[ci]<=3;used[3]<=1;end
+                        bound[ci]<=1;
+                    end
+                    if(ci==3) begin ci<=0;state<=LOAD;end
+                    else ci<=ci+1'b1;
+                end
+                LOAD: begin
+                    if(ci>=count) state<=PUBLISH;
+                    else if(link[ci]<4) begin
+                        slot<=link[ci];cx<=ux[ci];cy<=uy[ci];
+                        peak<=strength[ci];sw<=weight[ci];
+                        match_id<=cont[ci] ? link[ci] : 3'd4;state<=FILTER;
                     end else begin
-                        if(!used[0] && !gate[0]) slot<=0;
-                        else if(!used[1] && !gate[1]) slot<=1;
-                        else if(!used[2] && !gate[2]) slot<=2;
-                        else slot<=3;
-                        state<=FILTER;
+                        ci<=ci+1'b1;
                     end
                 end
                 FILTER: begin
@@ -221,7 +270,7 @@ module touch_piano #(
                     state<=APPLY;
                 end
                 APPLY: begin
-                    if(!gate[slot] || XY_SHIFT==0) begin
+                    if(!held || XY_SHIFT==0) begin
                         fx[slot]<={raw_x,4'b0000};fy[slot]<={raw_y,4'b0000};
                     end else begin
                         if(magx>XY_DEAD*16) fx[slot]<=$signed({1'b0,fx[slot]})+stepx;
@@ -230,7 +279,7 @@ module touch_piano #(
                     state<=LOCK;
                 end
                 LOCK: begin
-                    if(!gate[slot] || XY_SHIFT==0 || XY_LOCK==0) begin
+                    if(!held || XY_SHIFT==0 || XY_LOCK==0) begin
                         cx<=out_x;cy<=out_y;lx[slot]<=out_x;ly[slot]<=out_y;
                         mx[slot]<=out_x;my[slot]<=out_y;
                         moving[slot]<=0;run[slot]<=0;still[slot]<=0;lim[slot]<=lock_size;
@@ -258,14 +307,13 @@ module touch_piano #(
                     state<=STORE;
                 end
                 STORE: begin
-                    used[slot]<=1;next_gate[slot]<=1;
+                    next_gate[slot]<=1;
                     next_points[slot*21 +: 21]<={1'b1,cx,cy};
                     next_target[slot*32 +: 32]<=scale[degree];
                     next_notes[key_index(degree)]<=1;
-                    if(!gate[slot]) next_vel[slot*8 +: 8]<=gain(peak);
+                    if(!held) next_vel[slot*8 +: 8]<=gain(peak);
                     tx[slot]<=raw_x;ty[slot]<=raw_y;col[slot]<=new_col;row[slot]<=new_row;
-                    if(count==3) state<=PUBLISH;
-                    else begin count<=count+1'b1;idx<=0;peak<=0;state<=SEARCH; end
+                    ci<=ci+1'b1;state<=LOAD;
                 end
                 PUBLISH: begin
                     gate<={17'd0,next_gate};velocity<=next_vel;points<=next_points;
