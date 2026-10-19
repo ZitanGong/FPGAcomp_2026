@@ -5,6 +5,8 @@
     <Version>5</Version>
     <Device name="GW5AST-138B" pn="GW5AST-LV138PG484AC1/I0">gw5ast138b-011</Device>
     <FileList>
+        <File path="src/touch/touch_capture_uart.v" type="file.verilog" enable="1"/>
+        <File path="src/top_touch_capture.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_glide.v" type="file.verilog" enable="1"/>
         <File path="src/hdmi/touch_xy_view.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_piano.v" type="file.verilog" enable="1"/>

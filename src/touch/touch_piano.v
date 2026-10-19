@@ -11,7 +11,8 @@ module touch_piano #(
     output reg [20:0] gate, output reg [167:0] velocity,
     output reg [107:0] selected, output reg update,
     output reg [83:0] points, output reg [127:0] target,
-    output reg [20:0] note_mask
+    output reg [20:0] note_mask,
+    output [83:0] debug_raw_points
 );
     localparam IDLE=0, PREP=1, SEARCH=2, PICK=3, SUM=4,
                DIV_INIT=5, DIVIDE=6, MATCH=7, ZONE=9, STORE=10, PUBLISH=11,
@@ -48,6 +49,7 @@ module touch_piano #(
     reg [7:0] run [0:3],still [0:3];
     reg [3:0] moving;
     wire [83:0] raw_points /* synthesis syn_keep=1 */;
+    assign debug_raw_points=raw_points;
     reg [2:0] col [0:3],new_col;
     reg [1:0] row [0:3],new_row;
     reg [3:0] next_gate;

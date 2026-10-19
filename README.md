@@ -1,5 +1,9 @@
 # Tang Mega NEO 138K 实时多音色合成电子乐器
 
+**v13数据记录工具（独立诊断构建）**：新增[原始触摸采集与回放](docs/touch-capture-v13.md)，按5/10/20ms记录96帧完整电极数据，再经串口/蓝牙逐帧取回。用于验证下一版邻指分离算法，**当前四点映射算法未修复、未扩展六指**；演奏基线仍为下述v12。新构建的资源、时序和验证状态见v13说明及验证清单。
+
+v13已完成构建与七组自动检查，普通数据setup +1.989 ns、hold +0.124 ns，BSRAM 338/340；既有HDMI复位recovery违规及PR1014仍在，全工程时序未闭合，未实板验证。网页服务启动后访问 `http://localhost:8123/touch-capture.html`，需先切换至诊断位流并断开旧控制台。[构建清单](docs/validation/touch-capture-v13.json)。
+
 更新日期：2026-10-19。当前本地分支 **`integrate-touch-mapping-v12-20261019`**，在v11（`6a01229`）上整合队友 `10.19映射` 的最新提交 **`5c7609d`**。保留v6–v10音频优化、网页21键与历史位流；未推送，未上板验证。
 
 **当前v12整合候选：合入全连通区域加权及一对一轨迹匹配，单指多电极改善；邻音双指的合并/分裂和四候选容量竞争仍存在。** 生产RTL的468组区域/质心检查及动态用例已复现：中间电极4→5可将C4/D4两点合并；第五候选可能挤掉已有弱手指。四个十字是四个轨迹/声部，不能仅靠增加显示数量解决。[邻指问题分析与图表](docs/touch-neighbours-v12.md)。本次原样合入上游算法，尚未加入分峰或分合迟滞。
@@ -43,6 +47,7 @@ v12回归：`python tools/check_touch_neighbours.py`；图表：`python tools/re
 
 | 位流 | 用途 |
 | --- | --- |
+| [synth21_touch_capture_v13.fs](impl/pnr/synth21_touch_capture_v13.fs) | 原始触摸短时记录与回放诊断；替代UART旧控制协议，映射仍四点，尚未上板验证 |
 | [synth21_touch_audio_integrated_v12.fs](impl/pnr/synth21_touch_audio_integrated_v12.fs) | 最新上游连通分组/匹配＋本地音频；数据时序通过，仍有HDMI复位违规，邻指干扰未修复 |
 | [synth21_touch_audio_integrated_v11.fs](impl/pnr/synth21_touch_audio_integrated_v11.fs) | 触摸钢琴＋v10拨弦整合候选；数据时序通过，尚有HDMI复位违规，未上板 |
 | [synth21_pluck_gain_fold_v10.fs](impl/pnr/synth21_pluck_gain_fold_v10.fs) | 保留的幅度常量化对照版；声音与v9的数字测试输出一致，待上板 |

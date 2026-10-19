@@ -1,0 +1,1 @@
+PASS capture protocol: {"passed":true,"wireBytes":3865,"packets":19,"decodedFrames":11,"exactRamComparisons":11,"checks":["independent CRC known vector","arbitrary serial fragmentation","negative delta preserved","18bit boundary packing","timestamp/age/status","busy and abort results","RAM freeze/re-export","CRC corruption resync","duplicate/damaged/cross-session rejection"]}

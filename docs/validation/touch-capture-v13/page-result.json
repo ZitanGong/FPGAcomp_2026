@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "hardwareTested": false,
+  "checks": [
+    "104 real polygons",
+    "synthetic provenance",
+    "seek/play/pause",
+    "JSON download",
+    "simulation import",
+    "invalid file preserves record",
+    "electrode details",
+    "mobile width",
+    "no browser exceptions",
+    "mock serial handshake/capture/export/disconnect",
+    "corrupt frame timeout/retry",
+    "recover existing recording"
+  ]
+}

@@ -1,0 +1,2 @@
+PASS raw debug scan: 600 channel checks; debug on/off cycle-identical, signed/overrange source preserved, corrupt read rejection/recovery
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_capture_scan.sv:57: $finish called at 138541125000 (1ps)

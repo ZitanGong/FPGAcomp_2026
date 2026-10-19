@@ -1,0 +1,1 @@
+PASS capture analysis: repeated sensor samples deduplicated, OOR/fault/stale excluded, per-chip independence, idle MAD, invalid recordings rejected

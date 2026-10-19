@@ -1,5 +1,5 @@
 module top #(
-    parameter GAIN=3, parameter SHIFT=6,
+    parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0,
     parameter DB_N=3,
     parameter A_N=51, parameter D_N=2563,
     parameter S_LV=32768, parameter R_N=5127,
@@ -201,16 +201,20 @@ module top #(
         .shld(),.key_clk(),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
         .mclk(),.keys(keys),.pcm(pcm),.valid(valid),.ce(ce),.fault(fault));
     wire [863:0] touch_delta;
+    wire [1943:0] touch_raw_debug;
+    wire [83:0] touch_raw_points;
+    wire touch_update;
     wire [107:0] touch_oor;
     wire [8:0] touch_ready, touch_fault, touch_fresh;
     wire [17:0] touch_reason;
     genvar bus;
     generate for(bus=0;bus<3;bus=bus+1) begin: touch_bus
-        mpr121_bus_scan #(.BUS_HZ(200000)) scanner(
+        mpr121_bus_scan #(.BUS_HZ(200000),.RAW_DEBUG(TOUCH_CAPTURE)) scanner(
             .clk(clk),.rst(rst),.scl(touch_scl[bus]),.sda(touch_sda[bus]),
             .delta(touch_delta[bus*288 +: 288]),.oor(touch_oor[bus*36 +: 36]),
             .ready(touch_ready[bus*3 +: 3]),.fault(touch_fault[bus*3 +: 3]),
-            .reason(touch_reason[bus*6 +: 6]),.fresh(touch_fresh[bus*3 +: 3]));
+            .reason(touch_reason[bus*6 +: 6]),.fresh(touch_fresh[bus*3 +: 3]),
+            .raw_debug(touch_raw_debug[bus*648 +: 648]));
     end endgenerate
     touch_piano #(.ON_TH(TOUCH_ON),.OFF_TH(TOUCH_OFF),.NOISE(TOUCH_NOISE),
         .XY_SHIFT(TOUCH_XY_SHIFT),.XY_DEAD(TOUCH_XY_DEAD),.XY_FAST(TOUCH_XY_FAST),
@@ -219,8 +223,8 @@ module top #(
         .XY_WEAK(TOUCH_XY_WEAK),.XY_WEAK_SUM(TOUCH_XY_WEAK_SUM)) u_touch_piano(
         .clk(clk),.rst(rst),.enable(1'b1),
         .delta(touch_delta),.oor(touch_oor),.ready(touch_ready),.fault(touch_fault),
-        .fresh(touch_fresh),.gate(touch_gate),.velocity(touch_vel),.selected(),.update(),
-        .points(touch_points),.target(touch_target),.note_mask(touch_notes));
+        .fresh(touch_fresh),.gate(touch_gate),.velocity(touch_vel),.selected(),.update(touch_update),
+        .points(touch_points),.target(touch_target),.note_mask(touch_notes),.debug_raw_points(touch_raw_points));
     spectrum_scope_hdmi u_scope(
         .touch_clk(clk),.touch_rst(rst),
         .touch_data({touch_reason,touch_fault,touch_ready,touch_oor,touch_delta}),
@@ -271,6 +275,20 @@ module top #(
 
     // 蓝牙串口链路：ATK-BLE02 默认 115200 8N1 透传，帧格式见 src/uart/ble_link.v。
     // 接在 J13 上，TX/RX 与模块的 RXD/TXD 交叉对接。
+    generate if(TOUCH_CAPTURE) begin: capture_link
+        assign {set_timbre_w,set_volume_w,set_song_w,song_val_w,cmd_play_w,cmd_pause_w,cmd_stop_w}=0;
+        assign timbre_val_w=0;
+        assign volume_val_w=0;
+        assign remote_gate=0;
+        assign spec_idx_w=0;
+        assign spec_req_w=0;
+        assign ble_cmd=0;
+        assign ble_bad=0;
+        touch_capture_uart u_capture(.clk(clk),.rst(rst),.rx(uart_rx_pin),.tx(uart_tx_pin),
+            .raw(touch_raw_debug),.oor(touch_oor),.ready(touch_ready),.fault(touch_fault),
+            .reason(touch_reason),.fresh(touch_fresh),.points(touch_points),
+            .raw_points(touch_raw_points),.notes(touch_notes),.mapping_update(touch_update));
+    end else begin: performance_link
     ble_link #(.CLK_HZ(52500000), .BAUD(115200)) u_ble(
         .clk(clk), .rst(rst),
         .uart_rx_i(uart_rx_pin), .uart_tx_o(uart_tx_pin),
@@ -286,4 +304,5 @@ module top #(
         .spec_ack(spec_ack_w), .spec_data(spec_data_w),
         .dbg_cmd(ble_cmd), .dbg_bad_frames(ble_bad)
     );
+    end endgenerate
 endmodule

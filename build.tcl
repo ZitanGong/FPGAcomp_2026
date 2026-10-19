@@ -35,6 +35,8 @@ add_file src/uart/uart_rx.v
 add_file src/uart/uart_tx.v
 add_file src/uart/ble_link.v
 add_file src/uart/spec_snapshot.v
+add_file src/touch/touch_capture_uart.v
+add_file src/top_touch_capture.v
 add_file src/synth/adsr.v
 add_file src/synth/div16.v
 add_file src/synth/mix21.v
@@ -45,10 +47,22 @@ add_file src/synth/piano_modal.v
 add_file src/synth/piano_bank.v
 add_file constraints/neo31005.cst
 add_file constraints/audio.sdc
-add_file constraints/hdmi.sdc
-set_option -top_module top
+if {[info exists touch_capture_build] && $touch_capture_build} {
+    add_file constraints/hdmi_capture.sdc
+} else {
+    add_file constraints/hdmi.sdc
+}
+if {[info exists touch_capture_build] && $touch_capture_build} {
+    set_option -top_module top_touch_capture
+} else {
+    set_option -top_module top
+}
 set_option -verilog_std v2001
-set_option -output_base_name synth21_touch_audio_integrated_v12
+if {[info exists touch_capture_build] && $touch_capture_build} {
+    set_option -output_base_name synth21_touch_capture_v13
+} else {
+    set_option -output_base_name synth21_touch_audio_integrated_v12
+}
 # PMOD0 IO0..IO3 share CPU/SSPI functions; release them after configuration.
 # JTAG stays enabled, so SRAM/Flash programming remains available.
 set_option -use_cpu_as_gpio 1
@@ -66,4 +80,8 @@ foreach line [split $cst "\n"] {
         dict set used_pins $pin $port
     }
 }
-run all
+if {[info exists touch_capture_pnr_only] && $touch_capture_pnr_only} {
+    run pnr
+} else {
+    run all
+}

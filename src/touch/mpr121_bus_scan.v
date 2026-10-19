@@ -5,7 +5,8 @@ module mpr121_bus_scan #(
     parameter RETRY_N=5250000,
     // A full snapshot refreshes all baselines and checks ECR. Stagger it across
     // the three chips instead of putting every maintenance read in one round.
-    parameter FAST_READ=1, REFRESH_POLLS=4, BASE_MAX_N=CLK_HZ/20
+    parameter FAST_READ=1, REFRESH_POLLS=4, BASE_MAX_N=CLK_HZ/20,
+    parameter RAW_DEBUG=0
 )(
     input clk, input rst, inout scl, inout sda,
     output reg [287:0] delta,
@@ -13,7 +14,10 @@ module mpr121_bus_scan #(
     output reg [2:0] ready, output reg [2:0] fault,
     // Per chip: 0=healthy/init, 1=transport, 2=configuration, 3=confirmed OVCF.
     output reg [5:0] reason,
-    output reg [2:0] fresh
+    output reg [2:0] fresh,
+    // Validated samples only; baseline bytes are exactly those used for delta.
+    // No additional I2C reads. Optimized away in normal builds.
+    output reg [647:0] raw_debug
 );
     localparam BOOT=0, SELECT=1, ISSUE=2, WAIT=3, DELAY=4,
                PROCESS=5, COMMIT=6, NEXT=7, VALIDATE=8;
@@ -32,6 +36,7 @@ module mpr121_bus_scan #(
     reg [3:0] electrode;
     reg [7:0] buf_data [0:41];
     reg [95:0] chip_delta;
+    reg [215:0] chip_raw;
     reg bad_data, all_zero;
     reg go, rd;
     reg [7:0] reg_addr, wr_data;
@@ -94,7 +99,7 @@ module mpr121_bus_scan #(
     always @(posedge clk) begin
         if(rst) begin
             state<=BOOT; delay_n<=BOOT_N; after_delay<=SELECT;
-            chip<=0; step<=0; electrode<=0; chip_delta<=0;
+            chip<=0; step<=0; electrode<=0; chip_delta<=0; chip_raw<=0; raw_debug<=0;
             delta<=0; oor<=0; ready<=0; fault<=0; reason<=0; fresh<=0;
             configured<=0; baseline_valid<=0; bad_data<=0; all_zero<=0;
             refresh_phase<=0; full_read<=1;
@@ -187,6 +192,7 @@ module mpr121_bus_scan #(
                     end else electrode<=electrode+1'b1;
                 end
                 PROCESS: begin
+                    if(RAW_DEBUG) chip_raw[electrode*18 +: 18]<={filtered,baseline_byte};
                     chip_delta[electrode*8 +: 8] <= (baseline<=filtered) ? 8'd0 :
                         ((diff>255) ? 8'hff : diff[7:0]);
                     if(electrode==11) state<=COMMIT;
@@ -199,6 +205,7 @@ module mpr121_bus_scan #(
                         full_read<=1; step<=45; state<=ISSUE;
                     end else begin
                         delta[chip*96 +: 96]<=chip_delta;
+                        if(RAW_DEBUG) raw_debug[chip*216 +: 216]<=chip_raw;
                         oor[chip*12 +: 12]<={buf_data[3][3:0],buf_data[2]};
                         ready[chip]<=1; fault[chip]<=0; fresh[chip]<=1;
                         reason[chip*2 +: 2]<=0; failures[chip]<=0;

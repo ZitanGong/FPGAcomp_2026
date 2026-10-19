@@ -40,3 +40,4 @@ __pycache__/
 !/impl/pnr/synth21_touch_audio_integrated_v11.fs
 
 !/impl/pnr/synth21_touch_audio_integrated_v12.fs
+!/impl/pnr/synth21_touch_capture_v13.fs

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>触摸原始数据记录与回放</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#0d161e;color:#e5eef4}*{box-sizing:border-box}
+body{max-width:1250px;margin:0 auto;padding:28px}h1{font-size:26px;margin:0 0 10px}h2{font-size:17px}p{line-height:1.65;color:#aebfcb;margin:10px 0}
+.card{background:#15232e;border:1px solid #2e4452;border-radius:12px;padding:20px;margin:16px 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:inherit;background:#203846;border:1px solid #496272;border-radius:6px;padding:9px 12px}button{cursor:pointer}button.primary{background:#206e7d;border-color:#3898a9}button:disabled{opacity:.4;cursor:default}input[type=number]{width:80px}input[type=text]{min-width:230px;flex:1}input[type=range]{padding:0;width:100%}label{color:#b6cbd7}.pill{display:inline-block;border-radius:20px;padding:4px 12px;background:#233e4c;font-size:13px}.warn{color:#ffd27e}.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}.muted{color:#93aab9;font-size:13px}
+svg{width:100%;display:block;background:#0c1821;border-radius:7px}polygon{stroke:#273e4c;stroke-width:10;cursor:crosshair}polygon.selected{stroke:#fff;stroke-width:24}text{pointer-events:none}#details{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;line-height:1.7}#log{white-space:pre-wrap;max-height:155px;overflow:auto;font-size:13px;color:#a8becb}#summary{white-space:pre-wrap;line-height:1.65;font-size:14px}.stat{font-variant-numeric:tabular-nums;color:#d9f3ff}a{color:#7cdae6}@media(max-width:850px){.grid{grid-template-columns:1fr}body{padding:16px}}
+</style></head><body>
+<h1>触摸原始数据记录与回放</h1>
+<p>先记录真实电极响应，再验证邻指分离。页面显示原始有符号差值与当前四触点算法的结果；这里还没有部署新的六指算法。</p>
+<div class="card">
+ <div class="row"><select id="transport" aria-label="连接方式"><option value="serial">USB串口 · 115200</option><option value="ble">现有蓝牙透传</option></select>
+ <button id="connect" class="primary">连接诊断固件</button><button id="disconnect" disabled>断开</button><span id="connection" class="pill">未连接</span></div>
+ <p class="muted">先下载 v13 记录版位流，关闭其他占用串口或蓝牙的控制页面。UART引脚和波特率沿用现有接线；记录版不接收原控制台的琴键命令。</p>
+ <div class="row"><label for="service">蓝牙额外服务UUID（可选）</label><input id="service" type="text" placeholder="使用默认 ATK-BLE02 服务时可留空"></div>
+</div>
+<div class="card">
+ <div class="row"><label for="scenario">按压场景</label><select id="scenario"><option>空载</option><option>单指固定位置</option><option>单指轻中重</option><option>单指移动</option><option>邻音双指同时落下</option><option>邻音双指先后落下</option><option>一指固定、一指移动</option><option>双指抬一留一</option><option>同键双指</option><option>六指和弦</option></select>
+ <label for="expected">预期指头数</label><input id="expected" type="number" min="0" max="10" value="0">
+ <select id="period" aria-label="采样间隔"><option value="5">5 ms · 约0.48秒</option><option value="10" selected>10 ms · 约0.96秒</option><option value="20">20 ms · 约1.92秒</option></select></div>
+ <p><input id="note" type="text" placeholder="备注：例如 C4+D4，右指保持，左指抬起"></p>
+ <div class="row"><button id="snapshot" disabled>读一帧</button><button id="capture" class="primary" disabled>倒数3秒后记录并取回</button><button id="recover" disabled>取回板上已有记录</button><button id="save" disabled>保存原始JSON</button><span id="progress" class="stat">等待数据</span></div>
+ <p class="muted">96帧先保存在FPGA上，再逐帧取回。蓝牙慢会延长取回时间，不会拉长已记录帧之间的间隔。动态场景先用5 ms；稳定按压、六指保持可用10/20 ms。</p>
+</div>
+<div class="grid"><div class="card"><div class="row"><h2>电极响应</h2><span id="source" class="pill">无记录</span></div>
+ <svg id="board" viewBox="0 0 5585 3162.84" role="img" aria-label="104电极原始响应及当前触点"></svg>
+ <p class="muted">颜色用于观察，不能单凭橙色判错。圆圈：显示坐标；十字：滤波前坐标；灰框：芯片异常或数据超过20 ms未刷新。点击电极查看原始值。</p></div>
+<div class="card"><h2>当前帧</h2><div id="details">点击电极查看 baseline / filtered / 差值。</div><h2>记录质量</h2><div id="summary">尚未载入记录。</div></div></div>
+<div class="card"><div class="row"><button id="play" disabled>播放</button><button id="demo">载入模拟演示</button><label>导入JSON <input id="file" type="file" accept="application/json,.json"></label><span id="frame" class="stat"></span></div><p><input id="seek" type="range" min="0" max="0" value="0" aria-label="回放帧" disabled></p><div id="log" role="status"></div></div>
+<script src="board-layout.js"></script><script src="capture-protocol.js"></script><script src="touch-capture.js"></script>
+</body></html>
