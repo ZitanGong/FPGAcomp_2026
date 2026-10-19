@@ -1,2 +1,0 @@
-PASS top: no external keyboard, silent idle, score playback and external I2S clocks
-sim/tb_touch_top.sv:27: $finish called at 1833608100 (1ps)

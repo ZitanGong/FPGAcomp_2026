@@ -2,7 +2,7 @@
 
 2026-10-16：按当前 top、CST 和工作区 31005 底板原理图逐条核对。音箱为漫步者 MR4（有源，自带功放），DAC 模块模拟输出为 3.5 mm 插座。
 
-数据手册：`docs/references/PCM5102A_TI_SLAS859C.pdf`（TI SLAS859C，本地副本）。
+参考数据手册：TI PCM5102A，SLAS859C；本精简分支不附 PDF。
 
 ## 1. 信号连线（FPGA -> DAC 模块）
 

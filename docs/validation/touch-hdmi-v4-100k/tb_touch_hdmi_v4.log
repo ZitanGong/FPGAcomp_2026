@@ -1,2 +1,0 @@
-PASS complete 720p frame: aligned sync/RGB, heat=176612 bars=141704 blank=230400
-sim/tb_touch_hdmi.sv:46: $finish called at 16439676110 (1ps)

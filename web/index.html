@@ -233,11 +233,12 @@
     <section class="card">
       <h2><svg class="ico"><use href="#i-music"/></svg>音色</h2>
       <div class="pick" id="timbrePick">
-        <button data-v="0" aria-pressed="true"><b>正弦</b><small>波表</small></button>
+        <button data-v="0" aria-pressed="false"><b>正弦</b><small>波表</small></button>
         <button data-v="1" aria-pressed="false"><b>拉杆风琴</b><small>可弯音</small></button>
         <button data-v="2" aria-pressed="false"><b>拨弦</b><small>Karplus-Strong</small></button>
-        <button data-v="3" aria-pressed="false"><b>钢琴</b><small>混合模态</small></button>
+        <button data-v="3" aria-pressed="true"><b>钢琴</b><small>混合模态</small></button>
       </div>
+      <p style="color:var(--dim);margin:12px 0 0">触控演奏：选择钢琴并停止自动演奏，按触摸强度计算质心发音：左下角为原点，横向 C～B，纵向三个八度；滑动时平滑变音。<a href="touch-piano-map.svg" target="_blank" rel="noopener" style="color:var(--accent)">查看坐标音区图</a></p>
     </section>
 
     <section class="card">
@@ -441,7 +442,7 @@ function u16(v){ return [v & 0xff, (v >> 8) & 0xff]; }
 /* ---------------- 界面状态 ---------------- */
 const S = {
   transport:"mock", connected:false,
-  timbre:0, volume:5, muted:false, savedVolume:5,
+  timbre:3, volume:5, muted:false, savedVolume:5,
   song:0, playing:false, paused:false,
   progress:0, total:0, durationMs:0,
   loop:false, speed:100,

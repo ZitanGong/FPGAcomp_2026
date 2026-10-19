@@ -16,6 +16,15 @@ module voice #(
     output reg signed [15:0] pcm,
     output reg valid
 );
+    reg [1:0] mode_q /* synthesis syn_preserve=1 */;
+    reg [15:0] aq /* synthesis syn_preserve=1 */;
+    reg [15:0] dq /* synthesis syn_preserve=1 */;
+    reg [15:0] sq /* synthesis syn_preserve=1 */;
+    reg [15:0] rq /* synthesis syn_preserve=1 */;
+    always @(posedge clk) begin
+        if(rst) begin mode_q<=0;aq<=0;dq<=0;sq<=0;rq<=0;end
+        else begin mode_q<=timbre;aq<=a_n;dq<=d_n;sq<=s_lv;rq<=r_n;end
+    end
     // 临时测试：D3 使用固定种子，其他音保持原种子
     wire [15:0] ks_seed =(KS_DELAY == 348) ? 16'hace1 : (16'hace1 ^ KS_DELAY);
     (* syn_preserve = 1 *) reg [31:0] phase;
@@ -54,7 +63,7 @@ module voice #(
     reg [31:0] pitch_base_q /* synthesis syn_preserve=1 */;
     reg [31:0] organ_fcw_q /* synthesis syn_preserve=1 */;
     wire signed [48:0] pitch_delta=pitch_product_q>>>15;
-    wire [31:0] fcw_eff=(timbre==2'd1) ?
+    wire [31:0] fcw_eff=(mode_q==2'd1) ?
         organ_fcw_q : fcw;
     wire signed [16:0] ks_pair_sum=ks_read+ks_z1;
     wire signed [15:0] ks_average=ks_pair_sum>>>1;
@@ -66,9 +75,9 @@ module voice #(
     wire [15:0] ks_abs=ks_read[15] ? (~ks_read+1'b1) : ks_read;
     wire [15:0] ks_z1_abs=ks_z1[15] ? (~ks_z1+1'b1) : ks_z1;
 
-    wire note_trigger = gate && (!old_gate || timbre != old_timbre);
-    wire [15:0] selected_env = (timbre==2'd2 || timbre==2'd3) ? 16'hffff : adsr_env;
-    wire [15:0] active_note_gain = (timbre==2'd2) ? KS_NOTE_GAIN : NOTE_GAIN;
+    wire note_trigger = gate && (!old_gate || mode_q != old_timbre);
+    wire [15:0] selected_env = (mode_q==2'd2 || mode_q==2'd3) ? 16'hffff : adsr_env;
+    wire [15:0] active_note_gain = (mode_q==2'd2) ? KS_NOTE_GAIN : NOTE_GAIN;
     wire [32:0] tracked_amp={1'b0,selected_env}*active_note_gain+33'd16384;
     wire signed [16:0] attack_weight={1'b0,16'hffff-colour};
     wire signed [16:0] body_weight={1'b0,colour};
@@ -79,9 +88,9 @@ module voice #(
     wire signed [33:0] pcm_rounded=prod+34'sd32768-(prod[33] ? 34'sd1 : 34'sd0);
     // Legacy piano banks remain in the original ROM for reproducibility.
     // Timbre 3 now takes its output from u_piano, not these periodic tables.
-    wire [1:0] rom_bank=(timbre==2'd3 && KS_DELAY>=207) ? 2'd2 : timbre;
+    wire [1:0] rom_bank=(mode_q==2'd3 && KS_DELAY>=207) ? 2'd2 : mode_q;
 
-    adsr u_env(clk,rst,ce,gate,a_n,d_n,s_lv,r_n,adsr_env,state);
+    adsr u_env(clk,rst,ce,gate,aq,dq,sq,rq,adsr_env,state);
     sine_rom #(.FILE(FILE),.AW(12)) u_rom(
         clk,v[0],{rom_bank,phase[31:22]},wave_attack,wave_body);
 
@@ -106,7 +115,7 @@ module voice #(
             if (ce) begin
                 phase <= phase + fcw_eff;
                 old_gate <= gate;
-                old_timbre <= timbre;
+                old_timbre <= mode_q;
 
                 // 16/65536 at 51.2 kHz: attack spectrum reaches body in 80 ms.
                 if (note_trigger) spectral_age<=0;
@@ -117,7 +126,7 @@ module voice #(
             end
 
             // Noise-burst initialization has priority over loop playback.
-            if (ce && timbre==2'd2 && note_trigger) begin
+            if (ce && mode_q==2'd2 && note_trigger) begin
                 ks_fill_ptr<=0;
                 //ks_lfsr<=16'hace1^KS_DELAY;
                 ks_lfsr<=ks_seed;
@@ -138,7 +147,7 @@ module voice #(
                     ks_active<=1;
                 end else ks_fill_ptr<=ks_fill_ptr+1'b1;
             end else begin
-                if (ce && timbre==2'd2 && ks_active) begin
+                if (ce && mode_q==2'd2 && ks_active) begin
                     ks_read<=ks_mem[ks_ptr];
                     ks_read_ptr<=ks_ptr;
                     ks_ptr<=(ks_ptr==KS_DELAY-1) ? 9'd0 : ks_ptr+1'b1;
@@ -157,15 +166,15 @@ module voice #(
 
             if (v[0]) begin
                 amp <= tracked_amp[30:15];
-                colour <= (timbre==2'd2 || timbre==2'd3) ? spectral_age : 16'hffff;
+                colour <= (mode_q==2'd2 || mode_q==2'd3) ? spectral_age : 16'hffff;
             end
             if (v[1]) begin
                 attack_product <= wave_attack*attack_weight;
                 body_product <= wave_body*body_weight;
             end
             if (v[2]) wave_mix <= blend_rounded[31:16];
-            if (v[3]) prod <= (timbre==2'd2 ? ks_out :
-                              timbre==2'd3 ? piano_sample : wave_mix)
+            if (v[3]) prod <= (mode_q==2'd2 ? ks_out :
+                              mode_q==2'd3 ? piano_sample : wave_mix)
                               *$signed({1'b0,amp});
             if (v[4]) pcm <= pcm_rounded[31:16];
         end

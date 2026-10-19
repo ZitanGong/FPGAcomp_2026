@@ -202,6 +202,7 @@ module piano_bank #(
                 ephase<=E_IDLE; slot<=0; widx<=0; sub<=0; ctx_we<=0;
                 ctx_wa<=0; ctx_wd<=0;
                 pcm<=0; busy<=0; state<=0; index<=0;
+                pcm_hold[0]<=0; pcm_hold[1]<=0; pcm_hold[2]<=0;
                 old_gate<=0; old_enable<=0; trigger<=0; frame_gate<=0;
                 cfg<=0; frame_fcw<=0; phase_value<=0; frequency_product<=0;
                 ef<=0; es<=0; ea<=0; level_product<=0; sine_address<=0; sine_value<=0;

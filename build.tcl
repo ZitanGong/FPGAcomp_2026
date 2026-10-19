@@ -3,6 +3,10 @@ set_device -name GW5AST-138B GW5AST-LV138PG484AC1/I0
 add_file src/audio_core.v
 add_file src/top.v
 add_file src/touch/mpr121_bus_scan.v
+add_file src/touch/touch_piano.v
+add_file src/touch/touch_glide.v
+add_file src/hdmi/touch_xy_view.v
+add_file src/synth/strike_gain.v
 add_file src/touch/touch_snapshot_cdc.v
 add_file src/hdmi/touch_heatmap.v
 add_file src/touch/i2c_reg.v
@@ -44,7 +48,7 @@ add_file constraints/audio.sdc
 add_file constraints/hdmi.sdc
 set_option -top_module top
 set_option -verilog_std v2001
-set_option -output_base_name synth21_touch_hdmi_v5_200k
+set_option -output_base_name synth21_touch_centroid_v4
 # PMOD0 IO0..IO3 share CPU/SSPI functions; release them after configuration.
 # JTAG stays enabled, so SRAM/Flash programming remains available.
 set_option -use_cpu_as_gpio 1
