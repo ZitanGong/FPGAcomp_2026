@@ -1,0 +1,71 @@
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
+//All rights reserved.
+
+
+1. PnR Messages
+
+  <Report Title>: PnR Report
+  <Design File>: D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\impl\gwsynthesis\synth21_touch_audio_integrated_v11.vg
+  <Physical Constraints File>: D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\constraints\neo31005.cst
+  <Timing Constraints File>: D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\constraints\hdmi.sdc
+  <Tool Version>: V1.9.12.03 (64-bit)
+  <Part Number>: GW5AST-LV138PG484AC1/I0
+  <Device>: GW5AST-138
+  <Device Version>: B
+  <Created Time>:Mon Oct 19 15:04:34 2026
+
+
+2. PnR Details
+
+  Running placement:
+    Placement Phase 0: CPU time = 0h 1m 53s, Elapsed time = 0h 1m 53s
+    Placement Phase 1: CPU time = 0h 0m 11s, Elapsed time = 0h 0m 11s
+    Placement Phase 2: CPU time = 0h 9m 27s, Elapsed time = 0h 9m 27s
+    Placement Phase 3: CPU time = 0h 4m 21s, Elapsed time = 0h 4m 21s
+    Total Placement: CPU time = 0h 15m 52s, Elapsed time = 0h 15m 52s
+ Running routing:
+    Routing Phase 0: CPU time = 0h 0m 1s, Elapsed time = 0h 0m 1s
+    Routing Phase 1: CPU time = 0h 4m 39s, Elapsed time = 0h 4m 39s
+    Routing Phase 2: CPU time = 0h 0m 3s, Elapsed time = 0h 0m 3s
+    Routing Phase 3: CPU time = 0h 0m 0s, Elapsed time = 0h 0m 0s
+    Total Routing: CPU time = 0h 4m 42s, Elapsed time = 0h 4m 42s
+ Generate output files:
+    CPU time = 0h 0m 19s, Elapsed time = 0h 0m 19s
+
+ Total Time and Memory Usage: CPU time = 0h 20m 54s, Elapsed time = 0h 20m 54s, Peak memory usage = 2398MB
+
+
+3. Resource Usage Summary
+
+  --------------------------------------------------------------------------------
+  Resources                   | Usage                               | Utilization
+  --------------------------------------------------------------------------------
+  Logic                       | 73439/138240                        |  54%
+    --LUT,ALU,ROM16           | 73439(64081 LUT, 9358 ALU, 0 ROM16) | -
+    --SSRAM(RAM16)            | 0                                   | -
+  Register                    | 43296/139095                        |  32%
+    --Logic Register as Latch | 0/138240                            |  0%
+    --Logic Register as FF    | 43296/138240                        |  32%
+    --I/O Register as Latch   | 0/855                               |  0%
+    --I/O Register as FF      | 0/855                               |  0%
+  CLS                         | 53518/69120                         |  78%
+  I/O Port                    | 34/297                              |  12%
+  I/O Buf                     | 30                                  | -
+    --Input Buf               | 5                                   | -
+    --Output Buf              | 19                                  | -
+    --Inout Buf               | 6                                   | -
+  IOLOGIC                     | 6/285                               | 3%
+    --OSER10                  | 3
+  BSRAM                       | 320/340                             | 95%
+    --SDPB                    | 43
+    --SDPX9B                  | 42
+    --pROM                    | 235
+  DSP                         | 137.5/298                           | 47%
+    --MULT12X12               | 13
+    --MULTADDALU12X12         | 2
+    --MULT27X36               | 14
+    --MULTALU27X18            | 101
+  ================================================================================
+
+
+
