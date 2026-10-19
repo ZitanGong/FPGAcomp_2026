@@ -2,7 +2,11 @@ module top #(
     parameter GAIN=3, parameter SHIFT=6,
     parameter DB_N=3,
     parameter A_N=51, parameter D_N=2563,
-    parameter S_LV=32768, parameter R_N=5127
+    parameter S_LV=32768, parameter R_N=5127,
+    parameter TOUCH_ON=12, TOUCH_OFF=7,
+    parameter TOUCH_NOISE=4, TOUCH_XY_SHIFT=2, TOUCH_XY_DEAD=2, TOUCH_XY_FAST=32,
+    parameter TOUCH_XY_LOCK=12, TOUCH_XY_CONFIRM=3, TOUCH_XY_STILL=6, TOUCH_XY_STILL_DEAD=2,
+    parameter TOUCH_XY_WEAK=32, TOUCH_XY_WEAK_SUM=40
 )(
     input key0_n, input key1_n, input key2_n,
     inout [2:0] touch_scl, inout [2:0] touch_sda,
@@ -27,7 +31,7 @@ module top #(
     wire [7:0]  ble_cmd;
     wire [15:0] ble_bad;
     wire [20:0] remote_gate;
-    reg [20:0] engine_gate=21'd0;
+    reg [20:0] engine_gate=0;
     // 频谱遥测握手（跨到 HDMI 像素域）
     wire [4:0]  spec_idx_w;
     wire        spec_req_w, spec_ack_w;
@@ -64,10 +68,48 @@ module top #(
     always @(posedge clk) begin
         song_gate_r <= paused ? 21'd0 : song_gate_raw;
         song_ce_r   <= paused ? 1'b0 : ce;
-        engine_gate <= rst ? 21'd0 : (song_gate | remote_gate);
     end
-    wire [20:0] all_keys = keys | engine_gate;
+    wire [20:0] touch_gate;
+    wire [167:0] touch_vel;
+    wire [83:0] touch_points;
+    wire [127:0] touch_target, touch_fcw;
+    wire [20:0] touch_notes;
+    wire touch_mode=timbre==2'd3 && !auto_mode && !(|remote_gate);
+    reg touch_active_q=0;
+    reg owner_changed_q=0;
+    reg [20:0] touch_gate_r=0;
+    reg [4:0] pitch_idx=21;
+    reg [31:0] base_fcw [0:20];
+    initial $readmemh("rom/notes.hex",base_fcw);
+    wire [31:0] live_fcw=touch_active_q && pitch_idx<4 ? touch_fcw[pitch_idx*32 +: 32] : base_fcw[pitch_idx];
+    wire [20:0] play_gate = engine_gate;
+    wire [20:0] all_keys = keys | song_gate | remote_gate | (touch_active_q ? touch_notes : 21'd0);
+    wire [167:0] key_vel = touch_active_q ? touch_vel : {21{8'd128}};
     wire [15:0] pcm_abs = pcm[15] ? (~pcm + 1'b1) : pcm;
+    always @(posedge clk) begin
+        // A source handoff holds gates low across one complete audio sample.
+        // The first four FCWs are restored before the new source can trigger.
+        engine_gate <= (rst || owner_changed_q || touch_active_q!=touch_mode)
+                     ? 21'd0 : (song_gate | remote_gate | touch_gate_r);
+    end
+    integer tp;
+    always @(posedge clk) begin
+        if(rst) begin pitch_idx<=21;touch_gate_r<=0;touch_active_q<=0;owner_changed_q<=0;end
+        else begin
+            if(ce) begin
+                pitch_idx<=0;touch_active_q<=touch_mode;
+                owner_changed_q<=touch_mode!=touch_active_q;
+            end
+            else if(pitch_idx<21) pitch_idx<=pitch_idx+1'b1;
+            if(!touch_mode || !touch_active_q) touch_gate_r<=0;
+            else if(pitch_idx==20) begin
+                for(tp=0;tp<4;tp=tp+1)
+                    touch_gate_r[tp]<=touch_gate[tp] && touch_fcw[tp*32 +: 32]!=0;
+            end
+        end
+    end
+    touch_glide u_touch_glide(.clk(clk),.rst(rst),.ce(ce),.gate(touch_gate[3:0]),
+        .target(touch_target),.fcw(touch_fcw));
 
     // 16-bit sample magnitude -> 8-bit display level, saturating at 255.
     function [7:0] peak_level;
@@ -103,7 +145,7 @@ module top #(
     always @(posedge clk) begin
         if(rst) por<=por-1'b1;
         if(rst) begin
-            timbre<=0; volume<=3'd5; ref_div<=0; auto_mode<=0; song_sel<=0; paused<=0;
+            timbre<=3; volume<=3'd5; ref_div<=0; auto_mode<=0; song_sel<=0; paused<=0;
             scope_keys<=0; scope_amp<=0; scope_peak<=0; scope_toggle<=0; scope_div<=0;
         end
         else begin
@@ -149,18 +191,18 @@ module top #(
             end
         end
     end
-    audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/notes.hex"),
+    audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/notes.hex"),.VEL_EN(1),
         .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
         .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
-        .ext_gate(engine_gate),
+        .ext_gate(play_gate),.key_vel(key_vel),
         .pitch_bend(16'sd0),
-        .cfg_we(1'b0),.cfg_idx(5'd0),.cfg_fcw(32'd0),
+        .cfg_we(pitch_idx<21),.cfg_idx(pitch_idx),.cfg_fcw(live_fcw),
         .shld(),.key_clk(),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
         .mclk(),.keys(keys),.pcm(pcm),.valid(valid),.ce(ce),.fault(fault));
     wire [863:0] touch_delta;
     wire [107:0] touch_oor;
-    wire [8:0] touch_ready, touch_fault;
+    wire [8:0] touch_ready, touch_fault, touch_fresh;
     wire [17:0] touch_reason;
     genvar bus;
     generate for(bus=0;bus<3;bus=bus+1) begin: touch_bus
@@ -168,11 +210,21 @@ module top #(
             .clk(clk),.rst(rst),.scl(touch_scl[bus]),.sda(touch_sda[bus]),
             .delta(touch_delta[bus*288 +: 288]),.oor(touch_oor[bus*36 +: 36]),
             .ready(touch_ready[bus*3 +: 3]),.fault(touch_fault[bus*3 +: 3]),
-            .reason(touch_reason[bus*6 +: 6]));
+            .reason(touch_reason[bus*6 +: 6]),.fresh(touch_fresh[bus*3 +: 3]));
     end endgenerate
+    touch_piano #(.ON_TH(TOUCH_ON),.OFF_TH(TOUCH_OFF),.NOISE(TOUCH_NOISE),
+        .XY_SHIFT(TOUCH_XY_SHIFT),.XY_DEAD(TOUCH_XY_DEAD),.XY_FAST(TOUCH_XY_FAST),
+        .XY_LOCK(TOUCH_XY_LOCK),.XY_CONFIRM(TOUCH_XY_CONFIRM),
+        .XY_STILL(TOUCH_XY_STILL),.XY_STILL_DEAD(TOUCH_XY_STILL_DEAD),
+        .XY_WEAK(TOUCH_XY_WEAK),.XY_WEAK_SUM(TOUCH_XY_WEAK_SUM)) u_touch_piano(
+        .clk(clk),.rst(rst),.enable(1'b1),
+        .delta(touch_delta),.oor(touch_oor),.ready(touch_ready),.fault(touch_fault),
+        .fresh(touch_fresh),.gate(touch_gate),.velocity(touch_vel),.selected(),.update(),
+        .points(touch_points),.target(touch_target),.note_mask(touch_notes));
     spectrum_scope_hdmi u_scope(
         .touch_clk(clk),.touch_rst(rst),
         .touch_data({touch_reason,touch_fault,touch_ready,touch_oor,touch_delta}),
+        .touch_points(touch_points),
         .hdmi_clk(hdmi_clk),
         .ext_rst(~rst),
         .keys(scope_keys),
@@ -194,7 +246,7 @@ module top #(
         .tmds_d_p_0(tmds_d_p_0)
     );
     assign pa_n=rst;
-    assign dbg_key=|keys;
+    assign dbg_key=|all_keys;
     assign dbg_err=fault;
     assign dbg_ref=ref_div[9];
     assign dbg_lock=1'b1;

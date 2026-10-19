@@ -1,0 +1,2 @@
+PASS touch health: OOR, fault, not-ready, stale timeout, fresh recovery, disable all release gates
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_piano_health.sv:28: $finish called at 764840000 (1ps)

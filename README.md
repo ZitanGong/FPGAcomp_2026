@@ -1,12 +1,14 @@
 # Tang Mega NEO 138K 实时多音色合成电子乐器
 
-更新日期：2026-10-19。本分支 **`touch-hdmi-v3-20261017`** 基于本地 `piano-shared-engine` 的 `8d8f0c4`，保存当前触摸板直连 FPGA、HDMI 热力图与外接 DAC 的工程快照。远端集成分支后续的节奏练习提交未合入此快照。
+更新日期：2026-10-19。当前本地分支 **`integrate-touch-mapping-v10-20261019`**，将队友 `10.19映射` 的 `c5531ec` 与本地v6–v10音频优化保存点 `983f62b` 整合，保留历史测试、文档及位流。尚未推送、未上板验证。
 
-**当前开发版本为v10：固定包络幅度在编译期计算，保留v9音区平衡及余音；完整音频逐字节对照、四音色混音及输出时刻检查通过，尚待实机验证。起音RMS极差仍为6.41 dB。网页21键可经蓝牙/串口控制引擎；触摸采集仍为200 kHz，触摸到音频的映射仍未接入，尚未证明整机控制到音频输出总延迟 ≤10 ms。**
+**当前为v11整合候选：保留v10拨弦引擎、音区平衡与网页21键，增加触摸钢琴（最多4点）及HDMI右上坐标显示。位置算法原样保留；已复现弱触摸锁定造成单点偏位、宽响应分组依赖落手历史，整合本身不修复这些缺陷。** 详见[整合与位置问题分析](docs/touch-integration-v11.md)。触摸映射仅接钢琴，其他音色继续用网页21键；尚未证明整机控制到音频输出总延迟≤10 ms。
 
 当前实现与验证见[v10常量化说明](docs/pluck-gain-fold-v10.md)；音区平衡与试听方法见[v9说明](docs/pluck-balance-v9.md)；流水线见[v8说明](docs/pluck-pipeline-v8.md)，余音参数见[v7说明](docs/pluck-release-v7.md)，网页操作与提前截尾修复见[v6说明](docs/pluck-web-v6.md)。
 
 原始21音电平与衰减基线见[v8测量报告](docs/pluck-registers-v8.md)；[v9对比表](docs/validation/pluck-balance-v9/comparison.csv)记录调音后的变化。v10保留v9的平衡曲线和全部测量指标；八度交界的衰减跳变仍保留，v9/v8位流不覆盖。
+
+v11复现与整合回归：`python tools/check_touch_integration.py`；报告图表：`python tools/report_touch_diagnosis.py`。
 
 ## 当前功能与验证状态
 
@@ -14,13 +16,13 @@
 | --- | --- |
 | 硬件 | Tang Mega NEO 138K / 31005 Dock、9 颗 MPR121、PCM5102、漫步者 MR4 有源音箱 |
 | 电容采集 | 三个 I²C 硬件扫描器并行，每路顺序轮询 0x5A、0x5B、0x5C，共108路数据、104块实际电极 |
-| HDMI | 左上四分之一显示热力图；右上空白；下半保留21根音频活动柱 |
+| HDMI | 左上热力图；右上原点在左下的坐标/3×7音区图；下半21根音频活动柱 |
 | 外接音频 | 标准 I²S → PCM5102 → MR4，现有硬件链路已由用户跑通 |
 | 原有功能 | 保留多音色实时合成、脱机曲谱自动演奏、板载按键、蓝牙/串口控制 |
 | 原外接键盘 | 顶层已移除 74HC165 外接键盘端口，PMOD0 改接触摸板 |
 | 网页21键 | v6支持鼠标、电脑键盘、多点触摸和弦；按住门控、松开余音、750 ms失联释放 |
 | 拨弦尾音 | v6以完整弦周期判静音，采用24位Q16.8内部状态；不再因两个近零采样误关声部 |
-| 触摸演奏映射 | 未实现；目前不触发音符、和弦、滑音或颤音 |
+| 触摸演奏映射 | 钢琴最多4触点、3×7自然音区、FCW平滑过渡；位置算法缺陷已复现，尚未校准 |
 | v2 实机反馈 | HDMI 已能显示热力图；大面积覆盖有时出现芯片红灯，偶尔需重新插接才恢复 |
 | v3 验证 | 功能仿真和 Gowin 全流程构建通过；用户反馈本次手掌覆盖全绿、无错误 |
 | v4 验证 | 100 kHz，28字节快速读取+周期性完整读取；仿真与构建通过，用户反馈正常、灯全绿、回落正常 |
@@ -29,6 +31,7 @@
 | v7 调整 | 松键损耗从长按值的4倍降为2倍；用户已试听并接受余音长度；数据setup余量仅0.001 ns |
 | v8 优化 | 113,153次有效PCM逐采样对照及三项RTL回归通过；普通数据setup余量提高到1.225 ns；用户本轮上板反馈“没有问题”，仍有既有HDMI复位违规 |
 | v9 平衡 | 构建完成，数据setup +0.165 ns；21音42段采样通过、其他音色384帧逐位一致；六音最高音量和21音默认音量测试无削波；仍有HDMI复位违规，待上板试听 |
+| v11 整合 | 本地整合和功能回归完成；位流构建中，定位原算法未改，待上板 |
 | v10 常量化 | 构建完成，setup +0.269 ns，DSP 119→112；105份完整PCM文件、四音色/时刻对照通过；增益路径退出最差25条，其他控制路径仍紧，待上板 |
 
 下半柱图基于音符门控和 PCM 幅度包络，**不是 FFT 实时频谱**，不能单独作为赛题独立谱峰数量的验证依据。
@@ -37,7 +40,8 @@
 
 | 位流 | 用途 |
 | --- | --- |
-| [synth21_pluck_gain_fold_v10.fs](impl/pnr/synth21_pluck_gain_fold_v10.fs) | 当前幅度常量化候选版；声音与v9的数字测试输出一致，待上板 |
+| [synth21_touch_audio_integrated_v11.fs](impl/pnr/synth21_touch_audio_integrated_v11.fs) | 触摸钢琴＋v10拨弦整合候选，构建中，尚未上板 |
+| [synth21_pluck_gain_fold_v10.fs](impl/pnr/synth21_pluck_gain_fold_v10.fs) | 保留的幅度常量化对照版；声音与v9的数字测试输出一致，待上板 |
 | [synth21_pluck_balance_v9.fs](impl/pnr/synth21_pluck_balance_v9.fs) | 保留的音区平衡对照版，setup余量+0.165 ns |
 | [synth21_pluck_pipeline_v8.fs](impl/pnr/synth21_pluck_pipeline_v8.fs) | 用户已确认可用的声音对照版 |
 | [synth21_pluck_release_v7.fs](impl/pnr/synth21_pluck_release_v7.fs) | 用户已接受余音长度的听感对照版 |
@@ -52,7 +56,7 @@
 
 1. 断电，拔掉原外接键盘，断开 STM32 到触摸板的六根 I²C 信号线，按下表连接触摸板。
 2. 保留 PCM5102 和蓝牙接线，连接下载器与 HDMI，上电时先不要碰面板。
-3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载 v10，先不覆盖 Flash。逻辑优化对照使用保留的v9，音区平衡对照使用v8；触摸显示对照可用v5_200k。
+3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载 v11整合候选，先不覆盖 Flash。逻辑优化对照使用保留的v9，音区平衡对照使用v8；触摸显示对照可用v5_200k。
 4. 下载后保持供电。SRAM 程序断电丢失，重新上电后须再次下载。等九灯全绿，再轻触、滑动和手掌覆盖测试。
 5. 触摸目前不发声。用 Edge/Chrome 打开 `http://localhost:8123/`，连接蓝牙并选择“拨弦”，在右侧21键上按住/松开测试；快捷键低音 `ZXCVBNM`、中音 `ASDFGHJ`、高音 `QWERTYU`。先停止自动演奏，以便单独听手动音符。
 6. 长按板载 **KEY0 约1秒**仍可启动原自动演奏。KEY0 短按切音色，KEY1/KEY2 短按调音量，自动演奏时长按 KEY1/KEY2 切曲。
@@ -161,10 +165,10 @@ J13-11 为5 V，J13-12 为 GND；蓝牙模块使用3.3 V。PCM5102 模块供电�
 在工程根目录运行。工具：**Gowin V1.9.12.03**；器件：**GW5AST-LV138PG484AC1/I0**。
 
 ```powershell
-& 'C:\Gowin\Gowin_V1.9.12.03_x64\IDE\bin\gw_sh.exe' build_pluck_gain_fold_v10.tcl
+& 'C:\Gowin\Gowin_V1.9.12.03_x64\IDE\bin\gw_sh.exe' build_touch_audio_integrated_v11.tcl
 ```
 
-输出 `impl/pnr/synth21_pluck_gain_fold_v10.fs`。`build.tcl`、`build_touch_hdmi.tcl`、旧`build_pluck_*`入口同样输出v10，保留v9/v8/v7/v6/v5/v4/v3对照文件。本轮未覆盖工作区原有的IDE输出设置，建议使用上述脚本；IDE若仍指定v3名称，重建会覆盖同名回退文件。修改电极几何后先运行 `python tools/gen_touch_hdmi_map.py`；它依赖 Pillow，从 `web/board-layout.js` 生成地图 ROM，当前 ROM 已提交。
+输出 `impl/pnr/synth21_touch_audio_integrated_v11.fs`。`build.tcl`、`build_touch_hdmi.tcl`、旧`build_pluck_*`入口都构建当前源码并输出v11，保留v9/v8/v7/v6/v5/v4/v3对照文件。本轮未覆盖工作区原有的IDE输出设置，建议使用上述脚本；IDE若仍指定v3名称，重建会覆盖同名回退文件。修改电极几何后先运行 `python tools/gen_touch_hdmi_map.py`；它依赖 Pillow，从 `web/board-layout.js` 生成地图 ROM，当前 ROM 已提交。
 
 v9音区平衡验证见[复现步骤](docs/pluck-balance-v9.md)，包含其他音色逐位对照、和弦压力测试与21音完整测量。
 
@@ -190,7 +194,7 @@ powershell -ExecutionPolicy Bypass -File sim/run_touch_hdmi.ps1 `
   -TouchBusHz 200000
 ```
 
-主脚本运行9项检查：I²C恢复、九芯片扫描、快速读取/缓存、实际时钟下的扫描间隔对比、1008位跨时钟快照、104电极映射、TMDS串行对齐、顶层音频保留、完整720p画面。历史v3另验证过3项旧触摸模块兼容检查；见[v3验证摘要](docs/validation/touch-hdmi-v3.json)。v4记录见[快速读取说明](docs/touch-hdmi-v4-100k.md)，当前测试速率与结果见[v5提频说明](docs/touch-hdmi-v5-200k.md)。完整画面仿真耗时数分钟。
+历史触摸主脚本运行9项检查：I²C恢复、九芯片扫描、快速读取/缓存、实际时钟下的扫描间隔对比、1008位跨时钟快照、104电极映射、TMDS串行对齐、顶层音频保留、完整720p画面。历史v3另验证过3项旧触摸模块兼容检查；见[v3验证摘要](docs/validation/touch-hdmi-v3.json)。v4记录见[快速读取说明](docs/touch-hdmi-v4-100k.md)，当前测试速率与结果见[v5提频说明](docs/touch-hdmi-v5-200k.md)。完整画面仿真耗时数分钟。
 
 下图使用人工测试数据，**不是实机照片**：
 
@@ -202,8 +206,8 @@ powershell -ExecutionPolicy Bypass -File sim/run_touch_hdmi.ps1 `
 - **v10尚未全时序收敛。** 普通数据setup +0.269 ns、hold +0.181 ns；DSP降到112，PCM与v9逐位一致。setup改善有限，新的最紧路径为音色/触发到弦状态控制；像素域Fmax降至76.997 MHz，实际75 MHz未变。HDMI RESET recovery仍有3个违规端点，最差-3.623 ns，PR1014仍在；详见[v10记录](docs/validation/pluck-gain-fold-v10.json)。
 - **v9历史时序。** 普通数据setup最差+0.165 ns、hold +0.181 ns、最小脉宽通过；3个HDMI RESET recovery端点仍违规，最差−3.459 ns，PR1014仍在。setup余量低于v8，不能称为全时序通过；详见[v9验证记录](docs/validation/pluck-balance-v9.json)。
 - **v8历史时序。** v8于2026-10-18 22:53完成构建，普通数据setup最差 +1.225 ns、hold +0.181 ns，最小脉宽通过；v7最紧的弦反馈路径已拆开。仍有3个HDMI串行器RESET recovery违规，最差 −2.977 ns，以及输入时钟PR1014通用布线告警，不能称为全时序收敛；详见[v8验证摘要](docs/validation/pluck-pipeline-v8.json)。v7历史结果见[上版验证](docs/validation/pluck-release-v7.json)。
-- **演奏延迟未验证。** v5在52.5 MHz时钟配置的仿真中，保持快速读取策略，100→200 kHz使同一芯片平均更新间隔由10.16 ms缩到4.96 ms，本次正常测量窗口最大5.23 ms；维护、缓存过期和故障处理还会增加间隔。这不是触摸到音频输出的实测值，不能作为整机 ≤10 ms 的达标证明。触摸尚未接入音频。
-- v5／200 kHz已有用户上板反馈；v6已确认截尾修复有效；v7余音长度已被用户接受。v8优化反馈流水线，2026-10-18用户本轮上板反馈“没有问题”，作为当前可用对照基准；尚未完成全面长期稳定性验证。v9仅调整拨弦增益，尚待实机试听；默认音量5的21音测试通过，最高音量7的极端21音齐奏仍可能限幅。队友继续触摸与引擎集成；滑音和颤音需要连续数据，音频应直接消费采集结果，不等待 HDMI。
+- **演奏延迟未验证。** v5在52.5 MHz时钟配置的仿真中，保持快速读取策略，100→200 kHz使同一芯片平均更新间隔由10.16 ms缩到4.96 ms，本次正常测量窗口最大5.23 ms；维护、缓存过期和故障处理还会增加间隔。这不是触摸到音频输出的实测值，不能作为整机 ≤10 ms 的达标证明。v11已接钢琴映射，但尚未实测整机演奏延迟。
+- v5／200 kHz已有用户上板反馈；v6已确认截尾修复有效；v7余音长度已被用户接受。v8优化反馈流水线，2026-10-18用户本轮上板反馈“没有问题”，作为当前可用对照基准；尚未完成全面长期稳定性验证。v9仅调整拨弦增益，尚待实机试听；默认音量5的21音测试通过，最高音量7的极端21音齐奏仍可能限幅。v11合入队友钢琴映射；连续滑音和颤音还需改善定位与音高映射，音频应直接消费采集结果，不等待 HDMI。
 
 ## 网页控制台与工程导航
 

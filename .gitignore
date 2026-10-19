@@ -35,3 +35,6 @@ __pycache__/
 !/impl/pnr/synth21_pluck_balance_v9.fs
 
 !/impl/pnr/synth21_pluck_gain_fold_v10.fs
+
+!/impl/pnr/synth21_touch_centroid_v4.fs
+!/impl/pnr/synth21_touch_audio_integrated_v11.fs

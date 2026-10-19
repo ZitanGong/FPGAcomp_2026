@@ -1,0 +1,13 @@
+PASS voice.v identical to v10 checkpoint 983f62b
+PASS touch_piano.v identical to upstream c5531ec
+ src/audio_core.v               |   9 +-
+ src/hdmi/spectrum_scope_hdmi.v |  16 ++-
+ src/hdmi/touch_xy_view.v       |  53 ++++++++
+ src/synth/piano_bank.v         |   1 +
+ src/synth/strike_gain.v        |  34 +++++
+ src/synth/synth21.v            |  16 ++-
+ src/top.v                      |  74 +++++++++--
+ src/touch/mpr121_bus_scan.v    |   9 +-
+ src/touch/touch_glide.v        |  24 ++++
+ src/touch/touch_piano.v        | 280 +++++++++++++++++++++++++++++++++++++++++
+ 10 files changed, 489 insertions(+), 27 deletions(-)

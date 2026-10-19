@@ -9,6 +9,7 @@ if(!$Icarus) { $Icarus=Join-Path (Split-Path $root -Parent) 'tmp/piano-iverilog/
 Push-Location $root
 try {
     New-Item -ItemType Directory -Force sim_out | Out-Null
+    New-Item -ItemType Directory -Force sim_out/touch_integration_v11 | Out-Null
     python tools/gen_touch_hdmi_map.py
     if($LASTEXITCODE) { throw 'Map generation failed' }
     $rtl=(Get-ChildItem src -Recurse -Filter *.v).FullName

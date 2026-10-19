@@ -1,0 +1,2 @@
+PASS 50 asynchronous atomic frame snapshots
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_cdc.sv:24: $finish called at 13225344 (1ps)

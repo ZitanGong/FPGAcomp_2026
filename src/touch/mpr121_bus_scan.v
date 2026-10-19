@@ -12,7 +12,8 @@ module mpr121_bus_scan #(
     output reg [35:0] oor,
     output reg [2:0] ready, output reg [2:0] fault,
     // Per chip: 0=healthy/init, 1=transport, 2=configuration, 3=confirmed OVCF.
-    output reg [5:0] reason
+    output reg [5:0] reason,
+    output reg [2:0] fresh
 );
     localparam BOOT=0, SELECT=1, ISSUE=2, WAIT=3, DELAY=4,
                PROCESS=5, COMMIT=6, NEXT=7, VALIDATE=8;
@@ -94,7 +95,7 @@ module mpr121_bus_scan #(
         if(rst) begin
             state<=BOOT; delay_n<=BOOT_N; after_delay<=SELECT;
             chip<=0; step<=0; electrode<=0; chip_delta<=0;
-            delta<=0; oor<=0; ready<=0; fault<=0; reason<=0;
+            delta<=0; oor<=0; ready<=0; fault<=0; reason<=0; fresh<=0;
             configured<=0; baseline_valid<=0; bad_data<=0; all_zero<=0;
             refresh_phase<=0; full_read<=1;
             go<=0; rd<=0; reg_addr<=0; wr_data<=0;
@@ -103,7 +104,7 @@ module mpr121_bus_scan #(
                 baseline_cache[i]<=0; baseline_age[i]<=0;
             end
         end else begin
-            go<=0;
+            go<=0; fresh<=0;
             for(i=0;i<3;i=i+1) begin
                 if(retry[i]!=0) retry[i]<=retry[i]-1'b1;
                 if(baseline_valid[i] && baseline_age[i]<BASE_MAX_N)
@@ -199,7 +200,7 @@ module mpr121_bus_scan #(
                     end else begin
                         delta[chip*96 +: 96]<=chip_delta;
                         oor[chip*12 +: 12]<={buf_data[3][3:0],buf_data[2]};
-                        ready[chip]<=1; fault[chip]<=0;
+                        ready[chip]<=1; fault[chip]<=0; fresh[chip]<=1;
                         reason[chip*2 +: 2]<=0; failures[chip]<=0;
                         if(full_read) begin
                             for(i=0;i<12;i=i+1)

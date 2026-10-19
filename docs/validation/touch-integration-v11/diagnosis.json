@@ -1,0 +1,17 @@
+{
+  "arithmetic_checks": 464,
+  "weak_lock": {
+    "filtered_x": 208,
+    "unfiltered_x": 238,
+    "error_mm": 4.39882697947214
+  },
+  "history": {
+    "fresh_count": 1,
+    "history_count": 2,
+    "fresh_x": 283,
+    "history_x": [
+      226,
+      398
+    ]
+  }
+}

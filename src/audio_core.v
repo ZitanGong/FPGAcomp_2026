@@ -1,7 +1,7 @@
 module audio_core #(
     parameter CLK_HZ=49152000, parameter PT_MODE=0,
     parameter NOTES="rom/notes.hex",
-    parameter SHIFT=5, parameter GAIN=1,
+    parameter SHIFT=5, parameter GAIN=1, parameter VEL_EN=0,
     parameter DB_N=3,
     parameter A_N=48, parameter D_N=2400,
     parameter S_LV=32768, parameter R_N=4800
@@ -15,7 +15,8 @@ module audio_core #(
     output bclk, output lrck, output sd, output mclk,
     output [20:0] keys,
     output signed [15:0] pcm, output valid, output ce,
-    output reg fault
+    output reg fault,
+    input [167:0] key_vel
 );
     wire [20:0] raw;
     wire done, good, clip, under, over;
@@ -44,12 +45,12 @@ module audio_core #(
     end
     scan165 #(.CLK_HZ(CLK_HZ)) u_scan(clk,rst,key_in,shld,key_clk,raw,done,good);
     key_filter u_filter(clk,rst,done,good,raw,DB_N[7:0],keys);
-    synth21 #(.NOTES(NOTES),.SHIFT(SHIFT),.GAIN(GAIN)) u_synth(
+    synth21 #(.NOTES(NOTES),.SHIFT(SHIFT),.GAIN(GAIN),.VEL_EN(VEL_EN)) u_synth(
         .clk(clk),.rst(rst),.ce(ce),.keys(gates),.timbre(timbre),.volume(volume),
         .pitch_bend(pitch_bend),
         .cfg_we(cfg_we),.cfg_idx(cfg_idx),.cfg_fcw(cfg_fcw),
         .a_n(a_cfg),.d_n(d_cfg),.s_lv(s_cfg),.r_n(r_cfg),
-        .pcm(pcm),.valid(valid),.clip(clip));
+        .pcm(pcm),.valid(valid),.clip(clip),.key_vel(key_vel));
     generate if (PT_MODE) begin: PT
         pt8211_tx u_tx(clk,rst,pcm,valid,bclk,lrck,sd,ce,under,over);
         assign mclk=1'b0;

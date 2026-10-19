@@ -1,0 +1,2 @@
+PASS XY renderer: 230400 grid/dot pixels, eight-cycle alignment, quadrant borders
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_xy_view.sv:43: $finish called at 2318530000 (1ps)

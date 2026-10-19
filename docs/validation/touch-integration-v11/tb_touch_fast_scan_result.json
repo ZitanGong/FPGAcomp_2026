@@ -1,0 +1,8 @@
+{
+  "test": "tb_touch_fast_scan",
+  "passed": true,
+  "parameters": [
+    "-Ptb_touch_fast_scan.CLK_HZ=8000000",
+    "-Ptb_touch_fast_scan.BUS_HZ=200000"
+  ]
+}

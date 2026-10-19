@@ -1,0 +1,2 @@
+PASS velocity compatibility: 512 final mixed PCM frames exact vs v9 after one fabric-clock delay; four timbres, 21-note chords, release, retrigger, volume/clip, real CE=1024
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_synth_velocity_compat.sv:54: $finish called at 5243040000 (1ps)

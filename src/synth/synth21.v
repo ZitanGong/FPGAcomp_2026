@@ -1,7 +1,7 @@
 module synth21 #(
     parameter FILE = "rom/timbres4.hex",
     parameter NOTES = "rom/notes.hex",
-    parameter SHIFT = 5, parameter GAIN=1
+    parameter SHIFT = 5, parameter GAIN=1, parameter VEL_EN=0
 )(
     input clk, input rst, input ce, input [20:0] keys,
     input [1:0] timbre, input [2:0] volume,
@@ -9,7 +9,8 @@ module synth21 #(
     input cfg_we, input [4:0] cfg_idx, input [31:0] cfg_fcw,
     input [15:0] a_n, input [15:0] d_n,
     input [15:0] s_lv, input [15:0] r_n,
-    output signed [15:0] pcm, output valid, output clip
+    output signed [15:0] pcm, output valid, output clip,
+    input [167:0] key_vel
 );
     reg [31:0] init_fcw [0:20];
     reg [31:0] fcw [0:20];
@@ -173,5 +174,14 @@ module synth21 #(
             .a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
             .pcm(voices[g*16 +: 16]),.valid(vv[g]));
     end endgenerate
-    mix21 #(.SHIFT(SHIFT),.GAIN(GAIN)) u_mix(clk,rst,vv[0],voices,volume,pcm,valid,clip);
+    wire [335:0] mix_pcm;
+    wire mix_valid;
+    generate if(VEL_EN) begin: VELOCITY
+        strike_gain u_gain(.clk(clk),.rst(rst),.ce(ce),.gate(keys),.velocity(key_vel),
+            .valid(vv[0]),.pcm(voices),.out(mix_pcm),.done(mix_valid));
+    end else begin: FIXED_GAIN
+        assign mix_pcm=voices;
+        assign mix_valid=vv[0];
+    end endgenerate
+    mix21 #(.SHIFT(SHIFT),.GAIN(GAIN)) u_mix(clk,rst,mix_valid,mix_pcm,volume,pcm,valid,clip);
 endmodule

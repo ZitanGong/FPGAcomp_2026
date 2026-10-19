@@ -1,0 +1,5 @@
+mode=0 chip revisit avg_us=6901 max_us=6901 intervals=18
+mode=1 chip revisit avg_us=5001 max_us=5205 intervals=25
+fast reads=59 full refreshes=19 ECR checks=19
+PASS fast scan: exact 28/42 byte bursts, periodic baseline/ECR refresh, continuous values, cache expiry, zero-data reset and full-snapshot recovery
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_fast_scan.sv:128: $finish called at 276783937500 (1ps)
