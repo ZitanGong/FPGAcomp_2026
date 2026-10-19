@@ -9,6 +9,9 @@
 !/impl/pnr/synth21_touch_hdmi_v3.fs
 !/impl/pnr/synth21_touch_hdmi_v4_100k.fs
 !/impl/pnr/synth21_touch_hdmi_v5_200k.fs
+!/impl/pnr/synth21_pluck_web_v6.fs
+!/impl/pnr/synth21_pluck_release_v7.fs
+!/impl/pnr/synth21_pluck_pipeline_v8.fs
 /impl/temp/
 *.gprj.user
 /*.log
@@ -28,3 +31,7 @@ __pycache__/
 !/impl/pnr/ao_0_piano_hybrid_v4.fs
 !/impl/pnr/ao_0_piano_register_v3.fs
 !/impl/pnr/ao_0_piano_timing_v2.fs
+
+!/impl/pnr/synth21_pluck_balance_v9.fs
+
+!/impl/pnr/synth21_pluck_gain_fold_v10.fs

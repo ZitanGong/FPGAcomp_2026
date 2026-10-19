@@ -1,0 +1,2 @@
+PASS tb_i2s: independent decoder, MSB delay, 32-bit slots, signed stereo, rates, underrun/overrun
+sim/tb_i2s.sv:65: $finish called at 287220000 (1ps)

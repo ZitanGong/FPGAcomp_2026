@@ -1,0 +1,2 @@
+PASS tb_ble_link: rx/cmd/telemetry/crc/manual gates/lease/release telemetry ok
+sim/tb_ble_link.sv:323: $finish called at 55405276421 (1ps)

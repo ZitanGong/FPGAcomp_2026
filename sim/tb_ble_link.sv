@@ -16,6 +16,7 @@ module tb_ble_link;
     wire        song_val;
     wire [7:0]  dbg_cmd;
     wire [15:0] dbg_bad_frames;
+    wire [20:0] remote_gate;
 
     reg [1:0]  stat_timbre = 2'd0;
     reg [2:0]  stat_volume = 3'd5;
@@ -49,12 +50,13 @@ module tb_ble_link;
     assign spec_ack  = sack_r;
 
     // 周期帧率压到 1 Hz：测试期间不会有背景频谱帧干扰，需要时用 0x42 主动要一帧。
-    ble_link #(.CLK_HZ(52500000), .BAUD(115200), .SPEC_HZ(1)) dut(
+    ble_link #(.CLK_HZ(52500000), .BAUD(115200), .SPEC_HZ(1), .GATE_TIMEOUT_MS(5)) dut(
         .clk(clk), .rst(rst), .uart_rx_i(rx_line), .uart_tx_o(uart_tx_o),
         .set_timbre(set_timbre), .timbre_val(timbre_val),
         .set_volume(set_volume), .volume_val(volume_val),
         .cmd_play(cmd_play), .cmd_pause(cmd_pause), .cmd_stop(cmd_stop),
         .set_song(set_song), .song_val(song_val),
+        .remote_gate(remote_gate),
         .stat_timbre(stat_timbre), .stat_volume(stat_volume),
         .stat_auto(stat_auto), .stat_paused(stat_paused), .stat_song(stat_song),
         .stat_keys(stat_keys), .stat_elapsed(stat_elapsed),
@@ -129,9 +131,8 @@ module tb_ble_link;
                     tmo = 1'b0;
                     fork
                         begin @(negedge uart_tx_o); end
-                        // 3.5 ms：足够覆盖“请求帧还没发完、回帧尚未开始”的等待，
-                        // 又能在真的没有回帧时把仿真拉回来。
-                        begin #(BIT_NS * 400.0); tmo = 1'b1; end
+                        // Include the 20 ms key-report throttle in the timeout.
+                        begin #(BIT_NS * 3000.0); tmo = 1'b1; end
                     join_any
                     disable fork;
                     if (tmo) begin
@@ -191,7 +192,7 @@ module tb_ble_link;
     initial begin
         // 全局兜底：任何一处死等都在 30 ms 仿真时间后结束，避免挂住。
         fork
-            begin #(30_000_000); $display("FAIL: 仿真超时"); $finish; end
+            begin #(80_000_000); $fatal(1,"BLE timeout"); end
         join_none
         payload[0] = 8'h00;
         #(CLK_HALF * 20);
@@ -271,8 +272,54 @@ module tb_ble_link;
             end
         end
 
-        if (errors == 0) $display("PASS tb_ble_link: rx/cmd/telemetry/crc ok");
-        else $display("FAIL tb_ble_link: %0d errors", errors);
+        // 7) Full-state manual keys: all bits, chords, release and renewal.
+        for(n=0;n<21;n=n+1) begin
+            payload[0]=(21'd1<<n)&255;
+            payload[1]=((21'd1<<n)>>8)&255;
+            payload[2]=((21'd1<<n)>>16)&31;
+            send_frame(8'h0e,3); #(CLK_HALF*20);
+            chk(remote_gate === (21'd1<<n), "manual key bit mapping");
+        end
+        payload[0]=8'h10; payload[1]=8'h08; payload[2]=8'h04;
+        send_frame(8'h0e,3); #(CLK_HALF*20);
+        chk(remote_gate===21'h040810,"C3/C4/C5 chord");
+        // Other controls cannot extend a note lease; malformed frames cannot alter it.
+        payload[2]=8'he4; send_frame(8'h0e,3); #(CLK_HALF*20);
+        chk(remote_gate===21'h040810,"reserved mask bits accepted");
+        send_frame(8'h0e,2); #(CLK_HALF*20);
+        chk(remote_gate===21'h040810,"short gate frame accepted");
+        send_byte(8'ha5); send_byte(8'h0e); send_byte(3);
+        send_byte(0); send_byte(0); send_byte(0); send_byte(0); // bad CRC
+        #(CLK_HALF*20); chk(remote_gate===21'h040810,"bad CRC released keys");
+        payload[2]=4; send_frame(8'h0e,3);
+        #(3_000_000); send_frame(8'h0e,3); // renew before 5 ms test lease
+        #(3_000_000); chk(remote_gate===21'h040810,"heartbeat did not renew lease");
+        send_frame(8'h40,0); #(2_000_000);
+        chk(remote_gate===0,"disconnect lease did not expire");
+        payload[0]=8'hff; payload[1]=8'hff; payload[2]=8'h1f;
+        send_frame(8'h0e,3); #(CLK_HALF*20);
+        chk(remote_gate===21'h1fffff,"full polyphony gate");
+        send_frame(8'h05,0); #(CLK_HALF*20);
+        chk(remote_gate===0,"STOP failed to clear manual keys");
+        send_frame(8'h0e,3);
+        payload[0]=0; payload[1]=0; payload[2]=0;
+        send_frame(8'h0e,3); #(CLK_HALF*20);
+        chk(remote_gate===0,"explicit key release failed");
+        // 8) A release inside the 20 ms telemetry throttle must be delivered.
+        // The first whole packet is received before release, to distinguish
+        // two real frames rather than inspecting internal pending flags.
+        fork
+            recv_frame(8'h82,rcmd,rlen);
+            begin stat_keys=21'h100000; end
+        join
+        chk(got[3]===0 && got[4]===0 && got[5]===8'h10,"pressed telemetry state");
+        fork
+            recv_frame(8'h82,rcmd,rlen);
+            begin stat_keys=0; end
+        join
+        chk(got[3]===0 && got[4]===0 && got[5]===0,"throttled release telemetry lost");
+        if (errors == 0) $display("PASS tb_ble_link: rx/cmd/telemetry/crc/manual gates/lease/release telemetry ok");
+        else $fatal(1,"tb_ble_link: %0d errors", errors);
         $finish;
     end
 

@@ -1,0 +1,23 @@
+PASS register note=0 off=0 period=1024 samples=256
+PASS register note=1 off=0 period=1024 samples=256
+PASS register note=2 off=0 period=1024 samples=256
+PASS register note=3 off=0 period=1024 samples=256
+PASS register note=4 off=0 period=1024 samples=256
+PASS register note=5 off=0 period=1024 samples=256
+PASS register note=6 off=0 period=1024 samples=256
+PASS register note=7 off=0 period=1024 samples=256
+PASS register note=8 off=0 period=1024 samples=256
+PASS register note=9 off=0 period=1024 samples=256
+PASS register note=10 off=0 period=1024 samples=256
+PASS register note=11 off=0 period=1024 samples=256
+PASS register note=12 off=0 period=1024 samples=256
+PASS register note=13 off=0 period=1024 samples=256
+PASS register note=14 off=0 period=1024 samples=256
+PASS register note=15 off=0 period=1024 samples=256
+PASS register note=16 off=0 period=1024 samples=256
+PASS register note=17 off=0 period=1024 samples=256
+PASS register note=18 off=0 period=1024 samples=256
+PASS register note=19 off=0 period=1024 samples=256
+PASS register note=20 off=0 period=1024 samples=256
+PASS tb_pluck_registers: notes [0,21), isolated voice + production mixer captures
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_pluck_registers.sv:84: $finish called at 2621480000 (1ps)

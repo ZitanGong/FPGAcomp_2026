@@ -1,0 +1,2 @@
+PASS tb_quality: 1024-point A4, symmetric output, exact idle zero
+sim/tb_quality.sv:32: $finish called at 17721760000 (1ps)

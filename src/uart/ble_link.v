@@ -5,13 +5,14 @@
 // CRC8 多项式 0x07、初值 0x00，覆盖 CMD..DATA；多字节字段小端。
 //
 // 本模块只负责“链路 + 命令分发”，不直接改音频状态：它把命令变成单拍
-// 脉冲交给 top，由 top 决定和按键逻辑的优先级。状态遥测所需的数据由
+// 脉冲及带超时的手动门控交给 top，由 top 合并控制。状态遥测所需的数据由
 // top 以输入形式回灌。
 module ble_link #(
     parameter integer CLK_HZ = 52500000,
     parameter integer BAUD   = 115200,
     // 频谱遥测帧率（帧/秒）。21 字节一帧，10 Hz 在 BLE 4.2 上约占三成带宽。
-    parameter integer SPEC_HZ = 10
+    parameter integer SPEC_HZ = 10,
+    parameter integer GATE_TIMEOUT_MS = 750
 )(
     input  clk,
     input  rst,
@@ -28,6 +29,7 @@ module ble_link #(
     output reg        cmd_stop,
     output reg        set_song,
     output reg        song_val,
+    output reg [20:0] remote_gate,
 
     // 状态回灌（来自 top，用于上行遥测）
     input      [1:0]  stat_timbre,
@@ -154,7 +156,14 @@ module ble_link #(
     // ------------------------------------------------------------- 命令
     localparam C_TIMBRE = 8'h01, C_VOLUME = 8'h02, C_PLAY = 8'h03,
                C_PAUSE  = 8'h04, C_STOP   = 8'h05, C_SONG = 8'h06,
+               C_GATE   = 8'h0E,
                C_PING   = 8'h40, C_STATUS = 8'h41, C_SPEC = 8'h42;
+
+    // Only a valid full-state gate frame renews this lease. Losing Bluetooth,
+    // closing the page, or a stalled browser therefore cannot hold notes forever.
+    localparam integer GATE_TICKS = (CLK_HZ / 1000) * GATE_TIMEOUT_MS;
+    localparam integer GATE_BITS = (GATE_TICKS < 2) ? 1 : $clog2(GATE_TICKS+1);
+    reg [GATE_BITS-1:0] gate_lease;
 
     // 请求寄存器统一由“遥测节拍”那一段驱动，命令段只产生单拍脉冲，
     // 发帧引擎通过 take_* 回执把它清掉。
@@ -169,7 +178,12 @@ module ble_link #(
             set_song   <= 1'b0;
             timbre_val <= 2'd0; volume_val <= 3'd5; song_val <= 1'b0;
             ping_pulse <= 1'b0; status_pulse <= 1'b0; spec_pulse <= 1'b0;
+            remote_gate <= 21'd0; gate_lease <= 0;
         end else begin
+            if (gate_lease != 0) begin
+                gate_lease <= gate_lease - 1'b1;
+                if (gate_lease == 1) remote_gate <= 21'd0;
+            end
             set_timbre <= 1'b0; set_volume <= 1'b0;
             cmd_play   <= 1'b0; cmd_pause  <= 1'b0; cmd_stop <= 1'b0;
             set_song   <= 1'b0;
@@ -186,7 +200,15 @@ module ble_link #(
                     end
                     C_PLAY:  cmd_play  <= 1'b1;
                     C_PAUSE: cmd_pause <= 1'b1;
-                    C_STOP:  cmd_stop  <= 1'b1;
+                    C_STOP: begin
+                        cmd_stop <= 1'b1;
+                        remote_gate <= 21'd0; gate_lease <= 0;
+                    end
+                    C_GATE: if (rx_len == 8'd3 && rx_data[7:5] == 3'd0) begin
+                        // DATA = bits[7:0], bits[15:8], {3'b0,bits[20:16]}.
+                        remote_gate <= {rx_data[4:0],rx_data[15:8],rx_data[23:16]};
+                        gate_lease <= GATE_TICKS;
+                    end
                     C_SONG:  if (rx_len >= 8'd1) begin
                         song_val <= d0[0];
                         set_song <= 1'b1;
@@ -231,8 +253,10 @@ module ble_link #(
             req_key    <= req_key & ~take_key;
             req_spec   <= (req_spec & ~take_spec) | spec_ready | spec_pulse;
             if (key_gap != 21'd0) key_gap <= key_gap - 1'b1;
-            keys_prev <= stat_keys;
             if ((stat_keys != keys_prev) && key_gap == 21'd0) begin
+                // Remember the last NOTIFIED state. A short press/release
+                // inside the throttle window must send its final state later.
+                keys_prev <= stat_keys;
                 req_key  <= 1'b1;
                 key_gap  <= KEY_GAP[20:0];
             end

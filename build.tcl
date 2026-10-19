@@ -44,7 +44,7 @@ add_file constraints/audio.sdc
 add_file constraints/hdmi.sdc
 set_option -top_module top
 set_option -verilog_std v2001
-set_option -output_base_name synth21_touch_hdmi_v5_200k
+set_option -output_base_name synth21_pluck_gain_fold_v10
 # PMOD0 IO0..IO3 share CPU/SSPI functions; release them after configuration.
 # JTAG stays enabled, so SRAM/Flash programming remains available.
 set_option -use_cpu_as_gpio 1

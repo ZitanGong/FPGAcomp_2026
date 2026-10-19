@@ -1,0 +1,144 @@
+2. Timing Summaries
+2.1 STA Tool Run Summary
+<Setup Delay Model>:Slow 0.873V 0C C1/I0
+<Hold Delay Model>:Fast 0.927V 85C C1/I0
+<Numbers of Paths Analyzed>:212511
+<Numbers of Endpoints Analyzed>:130244
+<Numbers of Falling Endpoints>:3
+<Numbers of Setup Violated Endpoints>:3
+<Numbers of Hold Violated Endpoints>:0
+
+2.2 Clock Summary
+  NO.          Clock Name          Type   Period   Frequency    Rise     Fall    Source   Master          Objects         
+ ===== ========================== ====== ======== ============ ======= ======== ======== ======== ======================= 
+  1     hdmi_clk                   Base   20.000   50.000MHz    0.000   10.000                     hdmi_clk               
+  2     pixel_clk                  Base   13.333   75.002MHz    0.000   6.667                      u_scope/pixel_clk      
+  3     pixel_clk_5x               Base   2.667    374.995MHz   0.000   1.333                      u_scope/pixel_clk_5x   
+  4     u_osc/OSCOUT.default_clk   Base   19.048   52.500MHz    0.000   9.524                      u_osc/OSCOUT           
+
+2.3 Max Frequency Summary
+  NO.          Clock Name          Constraint    Actual Fmax   Level   Entity  
+ ===== ========================== ============= ============= ======= ======== 
+  1     pixel_clk                  75.002(MHz)   84.814(MHz)   8       TOP     
+  2     u_osc/OSCOUT.default_clk   52.500(MHz)   56.108(MHz)   6       TOP     
+No timing paths to get frequency of hdmi_clk!
+No timing paths to get frequency of pixel_clk_5x!
+
+2.4 Total Negative Slack Summary
+         Clock Name          Analysis Type   EndPoints TNS   Number of EndPoints  
+ ========================== =============== =============== ===================== 
+  hdmi_clk                   setup           0.000           0                    
+  hdmi_clk                   hold            0.000           0                    
+  pixel_clk                  setup           0.000           0                    
+  pixel_clk                  hold            0.000           0                    
+  pixel_clk_5x               setup           0.000           0                    
+  pixel_clk_5x               hold            0.000           0                    
+  u_osc/OSCOUT.default_clk   setup           0.000           0                    
+  u_osc/OSCOUT.default_clk   hold            0.000           0                    
+
+
+3. Timing Details
+3.1 Path Slacks Table
+3.1.1 Setup Paths Table
+<Report Command>:report_timing -setup -max_paths 25 -max_common_paths 1
+  Path Number   Path Slack     From Node                               To Node                                     From Clock                      To Clock             Relation   Clock Skew   Data Delay  
+ ============= ============ ================ =========================================================== ============================== ============================== ========== ============ ============ 
+  1             1.225        timbre_1_s19/Q   u_core/u_synth/V[20].u_voice/u_env/span_2_s0/D              u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.035        17.730      
+  2             1.237        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_left_10_s0/D     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.010        17.744      
+  3             1.241        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].noise_env_16_s0/CE       u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.032        17.495      
+  4             1.279        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].noise_env_4_s0/CE        u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.001        17.487      
+  5             1.279        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].noise_env_18_s0/CE       u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.001        17.487      
+  6             1.295        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_level_11_s0/D    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.012        17.684      
+  7             1.301        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_left_5_s0/D      u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.038        17.651      
+  8             1.301        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_left_6_s0/D      u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.038        17.651      
+  9             1.321        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_left_7_s0/D      u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.041        17.629      
+  10            1.329        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[1].frame_noise_5_s0/D       u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.032        17.629      
+  11            1.330        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_left_8_s0/D      u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.041        17.620      
+  12            1.333        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_level_5_s0/D     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.037        17.620      
+  13            1.338        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_level_7_s0/D     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.032        17.620      
+  14            1.341        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_level_8_s0/D     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.003        17.646      
+  15            1.350        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_level_13_s0/D    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     -0.005       17.646      
+  16            1.375        timbre_1_s1/Q    u_core/u_synth/V[20].u_voice/n2521_s/B[15]                  u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.083        16.863      
+  17            1.400        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[5].noise_previous_6_s0/D    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     -0.007       17.597      
+  18            1.400        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[5].noise_previous_7_s0/D    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     -0.007       17.597      
+  19            1.400        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[5].noise_previous_11_s0/D   u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     -0.007       17.597      
+  20            1.409        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_left_1_s0/D      u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.019        17.562      
+  21            1.409        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_left_2_s0/D      u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.019        17.562      
+  22            1.417        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_left_3_s0/D      u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.010        17.562      
+  23            1.421        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_level_14_s0/D    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.042        17.528      
+  24            1.421        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_level_15_s0/D    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.042        17.528      
+  25            1.422        timbre_1_s1/Q    u_core/u_synth/u_piano_bank/ENG[2].release_level_4_s0/D     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   19.048     0.041        17.528      
+
+3.1.2 Hold Paths Table
+<Report Command>:report_timing -hold -max_paths 25 -max_common_paths 1
+  Path Number   Path Slack                         From Node                                                               To Node                                                 From Clock                      To Clock             Relation   Clock Skew   Data Delay  
+ ============= ============ ======================================================== =================================================================================== ============================== ============================== ========== ============ ============ 
+  1             0.181        u_core/u_synth/u_piano_bank/ENG[6].ctx_wd_28_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[6].ctxm_ENG[6].ctxm_0_0_s/DI[10]   u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.001        0.213       
+  2             0.183        u_core/u_synth/u_piano_bank/ENG[5].sine_address_3_s0/Q   u_core/u_synth/u_piano_bank/ENG[5].sine_ENG[5].sine_0_0_s/AD[7]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.001        0.213       
+  3             0.183        u_core/u_synth/u_piano_bank/ENG[1].sine_address_6_s0/Q   u_core/u_synth/u_piano_bank/ENG[1].sine_ENG[1].sine_0_0_s/AD[10]                    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.001        0.213       
+  4             0.183        u_core/u_synth/u_piano_bank/ENG[1].sine_address_2_s0/Q   u_core/u_synth/u_piano_bank/ENG[1].sine_ENG[1].sine_0_0_s/AD[6]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.001        0.213       
+  5             0.184        u_core/u_synth/u_piano_bank/ENG[4].ctx_wd_57_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[4].ctxm_ENG[4].ctxm_0_1_s/DI[3]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.213       
+  6             0.184        u_core/u_synth/u_piano_bank/ENG[1].ctx_wd_92_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[1].ctxm_ENG[1].ctxm_0_2_s/DI[2]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.213       
+  7             0.184        u_core/u_synth/u_piano_bank/ENG[4].ctx_wd_37_s0/Q        u_core/u_synth/u_piano_bank/ENG[4].ctxm_ENG[4].ctxm_0_1_s/DI[1]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.213       
+  8             0.184        u_core/u_synth/u_piano_bank/ENG[3].ctx_wd_6_s0/Q         u_core/u_synth/u_piano_bank/ENG[3].ctxm_ENG[3].ctxm_0_0_s/DI[6]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.213       
+  9             0.184        u_core/u_synth/u_piano_bank/ENG[3].ctx_wd_2_s0/Q         u_core/u_synth/u_piano_bank/ENG[3].ctxm_ENG[3].ctxm_0_0_s/DI[2]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.213       
+  10            0.184        u_core/u_synth/u_piano_bank/ENG[0].ctx_wd_9_s0/Q         u_core/u_synth/u_piano_bank/ENG[0].ctxm_ENG[0].ctxm_0_0_s/DI[9]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.213       
+  11            0.184        u_core/u_synth/u_piano_bank/ENG[0].ctx_wd_7_s0/Q         u_core/u_synth/u_piano_bank/ENG[0].ctxm_ENG[0].ctxm_0_0_s/DI[7]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.213       
+  12            0.185        u_core/u_synth/u_piano_bank/ENG[6].ctx_wd_98_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[6].ctxm_ENG[6].ctxm_0_2_s/DI[8]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.005        0.213       
+  13            0.185        u_core/u_synth/u_piano_bank/ENG[6].ctx_wd_96_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[6].ctxm_ENG[6].ctxm_0_2_s/DI[6]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.005        0.213       
+  14            0.185        u_core/u_synth/u_piano_bank/ENG[4].ctx_wd_93_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[4].ctxm_ENG[4].ctxm_0_2_s/DI[3]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.005        0.213       
+  15            0.185        u_core/u_synth/u_piano_bank/ENG[4].ctx_wd_9_s0/Q         u_core/u_synth/u_piano_bank/ENG[4].ctxm_ENG[4].ctxm_0_0_s/DI[9]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.005        0.213       
+  16            0.185        u_core/u_synth/u_piano_bank/ENG[4].ctx_wd_6_s0/Q         u_core/u_synth/u_piano_bank/ENG[4].ctxm_ENG[4].ctxm_0_0_s/DI[6]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.005        0.213       
+  17            0.184        u_core/u_synth/u_piano_bank/ENG[6].ctx_wd_22_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[6].ctxm_ENG[6].ctxm_0_0_s/DI[4]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.005        0.213       
+  18            0.185        u_core/u_synth/u_piano_bank/ENG[3].ctx_wd_99_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[3].ctxm_ENG[3].ctxm_0_2_s/DI[9]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.005        0.213       
+  19            0.186        u_core/u_synth/u_piano_bank/ENG[4].sine_address_1_s0/Q   u_core/u_synth/u_piano_bank/ENG[4].sine_ENG[4].sine_0_0_s/AD[5]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.213       
+  20            0.188        u_core/u_synth/u_piano_bank/ENG[2].ctx_wd_50_s0/Q        u_core/u_synth/u_piano_bank/ENG[2].ctxm_ENG[2].ctxm_0_1_s/DI[14]                    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.008        0.213       
+  21            0.188        u_core/u_synth/u_piano_bank/ENG[2].ctx_wd_47_s0/Q        u_core/u_synth/u_piano_bank/ENG[2].ctxm_ENG[2].ctxm_0_1_s/DI[11]                    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.008        0.213       
+  22            0.190        u_core/u_synth/u_piano_bank/ENG[2].ctx_wd_57_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[2].ctxm_ENG[2].ctxm_0_1_s/DI[3]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.219       
+  23            0.190        u_core/u_synth/u_piano_bank/ENG[4].ctx_wd_39_s0/Q        u_core/u_synth/u_piano_bank/ENG[4].ctxm_ENG[4].ctxm_0_1_s/DI[3]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.004        0.219       
+  24            0.190        u_core/u_synth/u_piano_bank/ENG[2].sine_address_2_s0/Q   u_core/u_synth/u_piano_bank/ENG[2].sine_ENG[2].sine_0_0_s/AD[6]                     u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.008        0.213       
+  25            0.190        u_core/u_synth/u_piano_bank/ENG[2].ctx_wd_91_s0/Q        u_core/u_synth/u_piano_bank/gowin_add_SDPX9B_ENG[2].ctxm_ENG[2].ctxm_0_2_s/DI[1]    u_osc/OSCOUT.default_clk:[R]   u_osc/OSCOUT.default_clk:[R]   0.000      0.005        0.219       
+
+3.1.3 Recovery Paths Table
+<Report Command>:report_timing -recovery -max_paths 25 -max_common_paths 1
+  Path Number   Path Slack                                 From Node                                                                      To Node                                        From Clock         To Clock       Relation   Clock Skew   Data Delay  
+ ============= ============ ======================================================================== ================================================================================= =============== ================== ========== ============ ============ 
+  1             -2.977       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[F]   1.333      1.666        2.473       
+  2             -2.901       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[F]   1.333      1.666        2.397       
+  3             -2.375       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[F]   1.333      1.666        1.871       
+  4             -1.392       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[R]   2.667      1.413        2.473       
+  5             -1.317       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[R]   2.667      1.413        2.397       
+  6             -0.790       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[R]   2.667      1.413        1.871       
+  7             10.705       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk:[R]      13.333     0.018        2.473       
+  8             10.776       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk:[R]      13.333     0.022        2.397       
+  9             11.339       u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk:[R]      13.333     -0.015       1.871       
+
+3.1.4 Removal Paths Table
+<Report Command>:report_timing -removal -max_paths 25 -max_common_paths 1
+  Path Number   Path Slack                                 From Node                                                                      To Node                                        From Clock         To Clock       Relation   Clock Skew   Data Delay  
+ ============= ============ ======================================================================== ================================================================================= =============== ================== ========== ============ ============ 
+  1             0.510        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk:[R]      0.000      -0.004       0.652       
+  2             0.683        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk:[R]      0.000      0.022        0.798       
+  3             0.840        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk:[R]      0.000      0.026        0.952       
+  4             1.008        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[R]   0.000      0.529        0.652       
+  5             1.155        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[R]   0.000      0.529        0.798       
+  6             1.309        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[R]   0.000      0.529        0.952       
+  7             2.225        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[F]   -1.333     0.411        0.652       
+  8             2.371        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[F]   -1.333     0.411        0.798       
+  9             2.525        u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/reset_reg_s0/Q   u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET   pixel_clk:[R]   pixel_clk_5x:[F]   -1.333     0.411        0.952       
+
+3.2 Minimum Pulse Width Table
+Report Command:report_min_pulse_width -nworst 10 -detail
+  Number   Slack   Actual Width   Required Width         Type           Clock                        Objects                     
+ ======== ======= ============== ================ ================== =========== =============================================== 
+  1        3.833   4.733          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_3_1_s  
+  2        3.833   4.733          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_3_3_s  
+  3        3.837   4.737          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_3_4_s  
+  4        3.879   4.779          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_0_4_s  
+  5        3.879   4.779          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_1_2_s  
+  6        3.879   4.779          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_1_5_s  
+  7        3.879   4.779          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_2_0_s  
+  8        3.879   4.779          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_2_1_s  
+  9        3.879   4.779          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_2_3_s  
+  10       3.884   4.784          0.900            High Pulse Width   pixel_clk   u_scope/u_touch_heatmap/map_rom_map_rom_0_1_s  
+

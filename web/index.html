@@ -124,11 +124,14 @@
 
   .kbd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
   .key{
-    height:34px;border-radius:6px;border:1px solid var(--line);background:#1b2027;color:var(--faint);
-    display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font-size:10.5px;
+    height:44px;border-radius:6px;border:1px solid var(--line);background:#1b2027;color:var(--text);
+    display:flex;align-items:center;justify-content:center;padding:0;font-size:12px;
     transition:background .05s,border-color .05s,color .05s;
+    cursor:pointer;touch-action:none;user-select:none;font-family:inherit;
   }
   .key.on{background:#2a6d76;border-color:#59c6d0;color:#e8feff;box-shadow:0 0 10px rgba(90,200,210,.35)}
+  .key.held{background:#356b48;border-color:#91d89c;color:#f0fff2}
+  .key:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   .bars{display:flex;align-items:flex-end;gap:3px;height:92px;padding-top:4px}
   .bars div{flex:1 1 0;background:linear-gradient(180deg,#63d3dd,#26707a);border-radius:2px 2px 0 0;height:2px;
@@ -339,9 +342,11 @@
     </section>
 
     <section class="card">
-      <h2><svg class="ico"><use href="#i-music"/></svg>琴键</h2>
+      <h2><svg class="ico"><use href="#i-music"/></svg>演奏琴键
+        <button class="btn" id="btnReleaseKeys" style="margin-left:auto;padding:4px 9px;font-size:11.5px">释放琴键 · Esc</button>
+      </h2>
       <div class="kbd" id="kbd"></div>
-      <div class="hint" style="margin-top:9px">音高序 C3 到 B5（0~20）。由上行 0x82 位图驱动，扫描链顺序已换算。</div>
+      <div class="hint" style="margin-top:9px">按住发音、松开进入余音，支持鼠标及多点触摸和弦。低音 Z X C V B N M；中音 A S D F G H J；高音 Q W E R T Y U。绿色为本地按住，青色为板上门控回报。请先停止自动演奏，连接 FPGA 后选择“拨弦”测试；模拟模式只演示界面，不发声。需搭配 v6 位流。</div>
     </section>
 
     <section class="card">
@@ -363,9 +368,10 @@
       <div class="proto">
         <div><code>A5 | CMD | LEN | DATA | CRC8</code></div>
         <div><code>0x01</code> 音色 0~3</div>
-        <div><code>0x02</code> 音量 0~8</div>
+        <div><code>0x02</code> 音量 0~7</div>
         <div><code>0x03/04/05</code> 播放/暂停/停止</div>
         <div><code>0x06</code> 选曲 0/1</div>
+        <div><code>0x0E</code> 手动21键，3字节小端位图，按住每100 ms续传</div>
         <div><code>0x40/41/42</code> PING / 取状态 / 取频谱</div>
         <div><code>0x07~0x0D</code> 进度/速度/移调/弯音/曲线/余音/循环<span class="tag" style="margin-left:6px">未实现</span></div>
         <div><code>0x10/11/12</code> 曲谱开始/分块/结束<span class="tag" style="margin-left:6px">未实现</span></div>
@@ -408,6 +414,7 @@
 </main>
 
 <script src="board-layout.js"></script>
+<script src="manual-keyboard.js"></script>
 <script>
 "use strict";
 
@@ -416,6 +423,7 @@ const CMD = {
   TIMBRE:0x01, VOLUME:0x02, PLAY:0x03, PAUSE:0x04, STOP:0x05,
   SONG:0x06, SEEK:0x07, SPEED:0x08, TRANSPOSE:0x09,
   BEND:0x0A, CURVE:0x0B, RELEASE:0x0C, LOOP:0x0D,
+  GATE:0x0E,
   SCORE_BEGIN:0x10, SCORE_CHUNK:0x11, SCORE_END:0x12,
   PING:0x40, GET_STATUS:0x41
 };
@@ -463,7 +471,7 @@ const PITCH_NAMES = (() => {
     for (let i = 0; i < 7; i++) out.push(names[i] + (3 + oct));
   return out;
 })();
-const PITCH_TO_BIT = [4,5,6, 0,1,2,3, 11,12,13, 7,8,9,10, 18,19,20, 14,15,16,17];
+const PITCH_TO_BIT = PianoControl.PITCH_TO_BIT;
 const AXIS_FREQ = ["131","147","165","175","196","220","247","262","294","330","349","392","440","494","523","587","659","698","784","880","988"];
 
 const $ = id => document.getElementById(id);
@@ -483,6 +491,7 @@ function log(cls, dir, text){
 
 /* ---------------- 传输层 ---------------- */
 let transport = null;
+let txWriter = null;
 let rxBuf = [];
 let verbose = false;
 const rxDiag = { bytes:0, touchLines:0, badLines:0, frames:0, last:0, painted:0, previewLogged:false };
@@ -547,13 +556,58 @@ function feed(bytes){
   }
 }
 
-function send(cmd, data){
+function send(cmd, data, options={}){
   const f = frame(cmd, data);
   if (!transport || !S.connected){ log("nt", "--", "未连接，仅记录：" + hex(f)); return f; }
-  transport.write(f);
-  log("tx", "TX", hex(f));
+  if(txWriter) txWriter.enqueue(f,options);
+  if(!options.heartbeat) log("tx", "TX", hex(f));
   return f;
 }
+
+/* ---------------- 手动演奏 ---------------- */
+const manualKeys = new PianoControl.Keyboard(() => {
+  send(CMD.GATE,manualKeys.bytes()); paintKeys();
+});
+function releaseManualKeys(transmit=true){
+  manualKeys.clear(false);
+  if(transmit && S.connected) send(CMD.GATE,[0,0,0]);
+  paintKeys();
+}
+function bindPlayableKey(button,pitch){
+  button.addEventListener("pointerdown",e=>{
+    if(e.button!==0 || !S.connected) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    manualKeys.press("pointer:"+e.pointerId,pitch);
+  });
+  for(const name of ["pointerup","pointercancel","lostpointercapture"])
+    button.addEventListener(name,e=>manualKeys.release("pointer:"+e.pointerId));
+  button.addEventListener("keydown",e=>{
+    if(e.code!=="Space" && e.code!=="Enter") return;
+    e.preventDefault();
+    if(!e.repeat && S.connected) manualKeys.press("button:"+e.code,pitch);
+  });
+  button.addEventListener("keyup",e=>manualKeys.release("button:"+e.code));
+  button.addEventListener("blur",()=>{
+    manualKeys.release("button:Space"); manualKeys.release("button:Enter");
+  });
+  button.addEventListener("contextmenu",e=>e.preventDefault());
+}
+window.addEventListener("keydown",e=>{
+  if(e.code==="Escape"){ releaseManualKeys(); return; }
+  if(e.ctrlKey || e.altKey || e.metaKey || e.target.closest("input,textarea,select,[contenteditable=true]")) return;
+  const pitch=PianoControl.KEY_CODES.indexOf(e.code);
+  if(pitch<0) return;
+  e.preventDefault();
+  if(!e.repeat && S.connected) manualKeys.press("key:"+e.code,pitch);
+});
+window.addEventListener("keyup",e=>manualKeys.release("key:"+e.code));
+window.addEventListener("blur",()=>releaseManualKeys());
+window.addEventListener("pagehide",()=>releaseManualKeys());
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) releaseManualKeys(); });
+setInterval(()=>{
+  if(manualKeys.mask && S.connected) send(CMD.GATE,manualKeys.bytes(),{heartbeat:true});
+},100);
 
 /* 模拟设备：产生与真机约定一致的上行事件，用来把界面先跑通 */
 const mockDevice = {
@@ -566,11 +620,16 @@ const mockDevice = {
       feed(frame(EVT.STATUS, [S.timbre, S.volume, S.voices, 7, S.song, S.playing ? 1 : 0, ...u16(Math.round(S.progress * 1000) & 0xffff)]));
     }, 500));
     this.timers.push(setInterval(() => {
-      if (!S.playing){ S.keys = 0; S.voices = 0; return; }
+      if (!S.playing){
+        S.keys=manualKeys.mask; S.voices=S.keys.toString(2).replace(/0/g,"").length;
+        feed(frame(EVT.KEYGATE,[S.keys&255,(S.keys>>>8)&255,(S.keys>>>16)&31]));
+        return;
+      }
       let n = 0;
       for (let i = 0; i < 21; i++) if (Math.random() < 0.12) n++;
       S.keys = (1 << (Math.random() * 21 | 0)) | (n > 1 ? (1 << (Math.random() * 21 | 0)) : 0);
-      S.voices = n;
+      S.keys |= manualKeys.mask;
+      S.voices = S.keys.toString(2).replace(/0/g,"").length;
       feed(frame(EVT.KEYGATE, [S.keys & 0xff, (S.keys >> 8) & 0xff, (S.keys >> 16) & 0xff, 0]));
     }, 180));
     this.timers.push(setInterval(() => { if (S.playing) tick(1000 / 60); }, 1000 / 60));
@@ -596,7 +655,12 @@ const mockDevice = {
     }, 200));
   },
   stop(){ this.timers.forEach(clearInterval); this.timers = []; S.connected = false; setStatus(false); },
-  write(){ /* 模拟回路里命令直接改变本地状态，不再回环 */ }
+  write(f){
+    if(f[1]===CMD.GATE){
+      S.keys=f[3]|(f[4]<<8)|(f[5]<<16);
+      feed(frame(EVT.KEYGATE,[f[3],f[4],f[5]]));
+    }
+  }
 };
 
 const bleDevice = {
@@ -682,6 +746,10 @@ const serialDevice = {
 };
 
 function setStatus(on, label){
+  if(!on){
+    releaseManualKeys(false); S.keys=0; paintKeys();
+    if(txWriter) txWriter.close();
+  }
   $("statusDot").className = "dot" + (on ? " on" : "");
   $("statusText").textContent = on ? (label || "已连接") : "未连接";
   $("btnConnect").disabled = on;
@@ -693,15 +761,35 @@ async function connect(){
     resetRxDiagnostics();
     transport = S.transport === "mock" ? mockDevice : S.transport === "ble" ? bleDevice : serialDevice;
     await transport.start();
+    const activeTransport=transport;
+    txWriter=new PianoControl.FrameWriter(f=>activeTransport.write(f),{
+      onStale:()=>{
+        releaseManualKeys(false);
+        log("er","!!","发送积压，已释放手动琴键；请检查蓝牙链路。");
+        return frame(CMD.GATE,[0,0,0]);
+      },
+      onError:e=>{
+        S.connected=false; setStatus(false);
+        log("er","!!","发送失败，已释放手动琴键："+e.message);
+        Promise.resolve(activeTransport.stop()).catch(()=>{});
+      }
+    });
     S.connectedAt = Date.now();
     log("nt","--","已连接：" + ($("statusText").textContent));
     send(CMD.PING, []);
+    send(CMD.GATE,[0,0,0]);
   } catch(e){
+    S.connected=false;
     log("er","!!", e.message);
     setStatus(false);
   }
 }
 async function disconnect(){
+  releaseManualKeys(false);
+  if(txWriter && S.connected){
+    await Promise.race([txWriter.enqueue(frame(CMD.GATE,[0,0,0])),new Promise(r=>setTimeout(r,1000))]);
+    txWriter.close();
+  }
   if (transport) await transport.stop();
   rxBuf = []; setStatus(false); log("nt","--","已断开");
 }
@@ -757,7 +845,11 @@ function setSpecTag(live){
 function paintKeys(){
   const el = $("kbd");
   for (let p=0;p<21;p++)
-    el.children[p].className = "key" + ((S.keys >> PITCH_TO_BIT[p]) & 1 ? " on" : "");
+    {
+      const held=Boolean((manualKeys.mask>>PITCH_TO_BIT[p])&1);
+      el.children[p].className = "key" + ((S.keys >> PITCH_TO_BIT[p]) & 1 ? " on" : "") + (held ? " held" : "");
+      el.children[p].setAttribute("aria-pressed",String(held));
+    }
 }
 function paintSpectrum(vals){
   const bars = $("bars");
@@ -956,6 +1048,7 @@ $("transport").addEventListener("click", async e => {
 });
 $("btnConnect").onclick = connect;
 $("btnDisconnect").onclick = disconnect;
+$("btnReleaseKeys").onclick = ()=>releaseManualKeys();
 
 $("timbrePick").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -982,7 +1075,7 @@ $("btnPause").onclick = () => {
   send(S.paused ? CMD.PAUSE : CMD.PLAY, []);
   $("btnPause").title = S.paused ? "继续" : "暂停";
 };
-$("btnStop").onclick = () => { send(CMD.STOP, []); S.progress = 0; setPlaying(false); paintProgress(); };
+$("btnStop").onclick = () => { releaseManualKeys(); send(CMD.STOP, []); S.progress = 0; setPlaying(false); paintProgress(); };
 $("btnLoop").onclick = e => {
   S.loop = !S.loop;
   e.currentTarget.setAttribute("aria-pressed", String(S.loop));
@@ -1071,7 +1164,7 @@ $("btnRawSend").onclick = () => {
   if (!txt) return;
   const b = txt.split(/[\s,]+/).map(s => parseInt(s, 16));
   if (b.some(v => !Number.isFinite(v) || v < 0 || v > 255)){ log("er","!!","十六进制格式不对"); return; }
-  if (transport && S.connected) transport.write(Uint8Array.from(b));
+  if (txWriter && S.connected) txWriter.enqueue(Uint8Array.from(b));
   log("tx","TX", hex(b));
 };
 $("btnPing").onclick = () => send(CMD.PING, []);
@@ -1086,7 +1179,14 @@ $("btnPing").onclick = () => send(CMD.PING, []);
   }
 
   const kbd = $("kbd");
-  for (let i = 0; i < 21; i++){ const d = document.createElement("div"); d.className = "key"; d.textContent = PITCH_NAMES[i]; kbd.appendChild(d); }
+  for (let i = 0; i < 21; i++){
+    const d=document.createElement("button"); d.type="button"; d.className="key";
+    const letter=PianoControl.KEY_CODES[i].slice(3);
+    d.textContent=PITCH_NAMES[i]+" · "+letter;
+    d.title=PITCH_NAMES[i]+"（"+letter+"，按住发音）";
+    d.setAttribute("aria-label",PITCH_NAMES[i]+"，快捷键 "+letter);
+    bindPlayableKey(d,i); kbd.appendChild(d);
+  }
   const bars = $("bars"), axis = $("axis");
   for (let i = 0; i < 21; i++){
     bars.appendChild(document.createElement("div"));

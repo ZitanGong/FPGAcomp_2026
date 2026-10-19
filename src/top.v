@@ -26,6 +26,8 @@ module top #(
     wire [2:0]  volume_val_w;
     wire [7:0]  ble_cmd;
     wire [15:0] ble_bad;
+    wire [20:0] remote_gate;
+    reg [20:0] engine_gate=21'd0;
     // 频谱遥测握手（跨到 HDMI 像素域）
     wire [4:0]  spec_idx_w;
     wire        spec_req_w, spec_ack_w;
@@ -62,8 +64,9 @@ module top #(
     always @(posedge clk) begin
         song_gate_r <= paused ? 21'd0 : song_gate_raw;
         song_ce_r   <= paused ? 1'b0 : ce;
+        engine_gate <= rst ? 21'd0 : (song_gate | remote_gate);
     end
-    wire [20:0] all_keys = keys | song_gate;
+    wire [20:0] all_keys = keys | engine_gate;
     wire [15:0] pcm_abs = pcm[15] ? (~pcm + 1'b1) : pcm;
 
     // 16-bit sample magnitude -> 8-bit display level, saturating at 255.
@@ -150,7 +153,7 @@ module top #(
         .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
         .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
-        .ext_gate(song_gate),
+        .ext_gate(engine_gate),
         .pitch_bend(16'sd0),
         .cfg_we(1'b0),.cfg_idx(5'd0),.cfg_fcw(32'd0),
         .shld(),.key_clk(),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
@@ -223,6 +226,7 @@ module top #(
         .set_volume(set_volume_w), .volume_val(volume_val_w),
         .cmd_play(cmd_play_w), .cmd_pause(cmd_pause_w), .cmd_stop(cmd_stop_w),
         .set_song(set_song_w), .song_val(song_val_w),
+        .remote_gate(remote_gate),
         .stat_timbre(timbre), .stat_volume(volume),
         .stat_auto(auto_mode), .stat_paused(paused), .stat_song(song_sel),
         .stat_keys(all_keys), .stat_elapsed(song_elapsed),

@@ -1,0 +1,100 @@
+{
+  "version": "pluck-balance-v9",
+  "task_date": "2026-10-18",
+  "built_at_report": "Mon Oct 19 00:06:38 2026",
+  "bitstream": "impl/pnr/synth21_pluck_balance_v9.fs",
+  "bytes": 42085898,
+  "sha256": "ab8d76b0514b3c892d9e4b6b9c42fdd1b499c60d263845de1a9bb15b0e3ba8e4",
+  "device": "GW5AST-LV138PG484AC1/I0",
+  "tool": "Gowin V1.9.12.03",
+  "hardware_status": "Awaiting user programming/listening; not programmed by this task",
+  "production_change": "Only synth21.ks_note_gain curve, attenuation -6..0 dB",
+  "voice_source_unchanged": true,
+  "mixer_source_unchanged": true,
+  "feedback_decay_and_release_unchanged": true,
+  "extra_audio_latency_samples": 0,
+  "preserved_v8_sha256": "17a3ab72f35ab8f37f6e2dc0bdb1b3af30da04a639647c803d3239d4780087bc",
+  "voice_source_sha256": "87c4bb8a2c7181ea19fc2b46fb87a4e3ad430add73d3ffbf4e58322cc0cf7e65",
+  "synth_source_sha256": "ba34c0305e30119435bbf6b7b4d7c3c887032d4f8aaf45b4804d9c6cb3d9136b",
+  "sample_rate_hz": 51269.53125,
+  "touch_bus_hz": 200000,
+  "initial_spread_v8_db": 12.407,
+  "initial_spread_v9_db": 6.406,
+  "reference_guitar_recording_used": false,
+  "curve_is_universal_guitar_response": false,
+  "voice_samples_checked": 11197284,
+  "mixer_samples_checked": 11197284,
+  "data_setup_min_ns": 0.165,
+  "data_hold_min_ns": 0.181,
+  "reset_recovery_min_ns": -3.459,
+  "reset_recovery_violated_endpoints": 3,
+  "min_pulse_width_slack_ns": 3.879,
+  "fmax_mhz": {
+    "pixel_clk": 84.555,
+    "u_osc/OSCOUT.default_clk": 52.96
+  },
+  "resources": {
+    "Logic": {
+      "used": 67676,
+      "available": 138240
+    },
+    "Register": {
+      "used": 39710,
+      "available": 139095
+    },
+    "BSRAM": {
+      "used": 289,
+      "available": 340
+    },
+    "DSP": {
+      "used": 119,
+      "available": 298
+    },
+    "CLS": {
+      "used": 49164,
+      "available": 69120
+    }
+  },
+  "ordinary_data_timing_pass": true,
+  "all_timing_closed": false,
+  "pr1014_remains": true,
+  "touch_to_audio_mapping_implemented": false,
+  "ide_setting": "Existing user output name v3 unchanged; use build_pluck_balance_v9.tcl",
+  "chord_results": [
+    {
+      "scenario": 0,
+      "volume": 7,
+      "v9_clipped": 0,
+      "v8_clipped": 0,
+      "v9_preclip_peak": 9668
+    },
+    {
+      "scenario": 1,
+      "volume": 7,
+      "v9_clipped": 1,
+      "v8_clipped": 3,
+      "v9_preclip_peak": 43018
+    },
+    {
+      "scenario": 2,
+      "volume": 7,
+      "v9_clipped": 0,
+      "v8_clipped": 0,
+      "v9_preclip_peak": 5741
+    },
+    {
+      "scenario": 3,
+      "volume": 7,
+      "v9_clipped": 20,
+      "v8_clipped": 60,
+      "v9_preclip_peak": 43018
+    },
+    {
+      "scenario": 4,
+      "volume": 5,
+      "v9_clipped": 0,
+      "v8_clipped": 1,
+      "v9_preclip_peak": 25094
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+PASS tb_amp_fold_exhaustive: 6815744 exact 33-bit comparisons, all envelopes/four timbres/26 gain pairs
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_amp_fold_exhaustive.sv:47: $finish called at 262144000 (1ps)

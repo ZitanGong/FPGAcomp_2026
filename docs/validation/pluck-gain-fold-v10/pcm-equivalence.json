@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "reference": "v9 preserved RTL captures",
+  "capture_files": 105,
+  "frames_with_voice_and_mix": 11213412,
+  "signed_16bit_pcm_words": 22426824,
+  "primary_samples_per_channel": 11197284,
+  "all_measurement_rows_identical": true,
+  "register_spread_db": 6.406,
+  "v9_capture_manifest_sha256": "2766c1ceef6b05348ba188d95d66e41da31393294f42a300d80bfd30341213e9",
+  "v10_capture_manifest_sha256": "4c690bf9bb51e8a2e1c9cdd46caff1452e28f859bad83d36df5f1ef34bffe70b"
+}

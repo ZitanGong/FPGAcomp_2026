@@ -1,0 +1,8 @@
+PASS pluck D=51 S=10 release=1 stop_samples=62628 stop_ms=1221.544229 residual_peak=7
+PASS pluck D=348 S=7 release=1 stop_samples=63684 stop_ms=1242.141257 residual_peak=6
+PASS pluck D=195 S=8 release=1 stop_samples=69225 stop_ms=1350.217143 residual_peak=7
+PASS pluck D=348 S=7 release=0 stop_samples=195228 stop_ms=3807.875657 residual_peak=7
+PASS pluck D=51 S=10 release=0 stop_samples=208386 stop_ms=4064.519314 residual_peak=7
+PASS pluck D=195 S=8 release=0 stop_samples=211965 stop_ms=4134.326857 residual_peak=7
+PASS tb_pluck_tail: held/released cleanup and retrigger
+sim/tb_pluck_tail.sv:54: $finish called at 16967720000 (1ps)

@@ -1,0 +1,2 @@
+PASS: synth21.v differs from frozen v8 only in ks_note_gain function and its comments.
+PASS: all other production source hashes recorded in the v8/v9 measurement manifests are identical.

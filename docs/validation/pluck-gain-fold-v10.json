@@ -1,0 +1,87 @@
+{
+  "version": "pluck-gain-fold-v10",
+  "task_date": "2026-10-19",
+  "built_at_report": "Mon Oct 19 13:50:03 2026",
+  "bitstream": "impl/pnr/synth21_pluck_gain_fold_v10.fs",
+  "bytes": 42213386,
+  "sha256": "c4e0707440ed66322fd5b17804ae2b1bab207e56d9f820ceb72787bbce3bbfcd",
+  "tool": "Gowin V1.9.12.03",
+  "device": "GW5AST-LV138PG484AC1/I0",
+  "hardware_status": "Awaiting user hardware test; not programmed by this task",
+  "production_change": "voice.v amplitude constants for fixed-envelope timbres; runtime envelope coefficient fixed",
+  "preserved_v9_sha256": "ab8d76b0514b3c892d9e4b6b9c42fdd1b499c60d263845de1a9bb15b0e3ba8e4",
+  "synth_gain_table_unchanged": true,
+  "voice_source_sha256": "a1b3fede162c7aaf6d365bad0dd719795256d98c9b1eaa9a711fa71405fa9ff0",
+  "synth_source_sha256": "ba34c0305e30119435bbf6b7b4d7c3c887032d4f8aaf45b4804d9c6cb3d9136b",
+  "frozen_v9_voice_sha256": "76fea7cde6670639552581268c5d33c90ed20dc4a8d5755f1c66121ad7476f1b",
+  "production_sources_sha256": {
+    "src/synth/voice.v": "a1b3fede162c7aaf6d365bad0dd719795256d98c9b1eaa9a711fa71405fa9ff0",
+    "src/synth/mix21.v": "85329783190cd6d3d50e1bd5ed7c50d7248589373e0b4415d611abd556f81a69",
+    "src/synth/synth21.v": "ba34c0305e30119435bbf6b7b4d7c3c887032d4f8aaf45b4804d9c6cb3d9136b",
+    "src/top.v": "f0ed5513c208a937acb731e5663ff02973f0f03300458af7b8961089cecccfab",
+    "src/synth/adsr.v": "a9f5617c0c89229227979c80607d7d24d1d13ba6bcaa6083f012016142687d4b",
+    "src/synth/div16.v": "b81ef11336d5e70649692c04eb69b82a4773d4405f4e643c08a587be32d69c0a",
+    "src/synth/sine_rom.v": "97df064ed33c5e4558db51a185c439632a7d3edb754193ca9cf35d487d27a89e",
+    "rom/timbres4.hex": "2cb2558ea6fd872e7b62eb2860ed4c5f8f1b0a468e6f67093d932243f6e3690f"
+  },
+  "pcm_sample_values_unchanged": true,
+  "pcm_valid_timing_unchanged": true,
+  "extra_audio_latency_samples": 0,
+  "amplitude_expression_exact_comparisons": 6815744,
+  "dynamic_voice_pcm_comparisons": 113153,
+  "final_synth_mixed_frames": 512,
+  "pcm_capture_equality": {
+    "passed": true,
+    "reference": "v9 preserved RTL captures",
+    "capture_files": 105,
+    "frames_with_voice_and_mix": 11213412,
+    "signed_16bit_pcm_words": 22426824,
+    "primary_samples_per_channel": 11197284,
+    "all_measurement_rows_identical": true,
+    "register_spread_db": 6.406,
+    "v9_capture_manifest_sha256": "2766c1ceef6b05348ba188d95d66e41da31393294f42a300d80bfd30341213e9",
+    "v10_capture_manifest_sha256": "4c690bf9bb51e8a2e1c9cdd46caff1452e28f859bad83d36df5f1ef34bffe70b"
+  },
+  "data_setup_min_ns": 0.269,
+  "data_hold_min_ns": 0.181,
+  "reset_recovery_min_ns": -3.623,
+  "reset_recovery_violated_endpoints": 3,
+  "min_pulse_width_slack_ns": 3.879,
+  "fmax_mhz": {
+    "pixel_clk": 76.997,
+    "u_osc/OSCOUT.default_clk": 53.252
+  },
+  "resources": {
+    "Logic": {
+      "used": 67512,
+      "available": 138240
+    },
+    "Register": {
+      "used": 39710,
+      "available": 139095
+    },
+    "BSRAM": {
+      "used": 289,
+      "available": 340
+    },
+    "DSP": {
+      "used": 112,
+      "available": 298
+    },
+    "CLS": {
+      "used": 49293,
+      "available": 69120
+    }
+  },
+  "ordinary_data_timing_pass": true,
+  "all_timing_closed": false,
+  "pr1014_remains": true,
+  "sample_rate_hz": 51269.53125,
+  "touch_bus_hz": 200000,
+  "touch_to_audio_mapping_implemented": false,
+  "known_limitations": [
+    "equivalence tests are not a formal proof of all input sequences",
+    "v9 maximum-volume 21-note saturation behavior is preserved",
+    "HDMI reset recovery requires separate attention"
+  ]
+}

@@ -1,0 +1,2 @@
+PASS tb_bend_pipeline: signed pitch, paired FCW, timbre bypass, touch anchor/filter/release
+sim/tb_bend_pipeline.sv:71: $finish called at 31120000 (1ps)

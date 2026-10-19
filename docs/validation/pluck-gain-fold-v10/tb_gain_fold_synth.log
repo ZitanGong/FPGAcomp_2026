@@ -1,0 +1,2 @@
+PASS tb_gain_fold_synth: 512 final mixed PCM frames exact vs v9; four timbres, 21-note chords, release, retrigger, volume/clip, real CE=1024
+sim/tb_gain_fold_synth.sv:49: $finish called at 5243040000 (1ps)

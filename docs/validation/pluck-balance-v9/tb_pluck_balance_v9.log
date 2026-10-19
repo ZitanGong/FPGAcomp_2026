@@ -1,0 +1,7 @@
+CHORD scenario=0 volume=7 v9_clipped=0 v8_clipped=0 v9_preclip_peak=9668
+CHORD scenario=1 volume=7 v9_clipped=1 v8_clipped=3 v9_preclip_peak=43018
+CHORD scenario=2 volume=7 v9_clipped=0 v8_clipped=0 v9_preclip_peak=5741
+CHORD scenario=3 volume=7 v9_clipped=20 v8_clipped=60 v9_preclip_peak=43018
+CHORD scenario=4 volume=5 v9_clipped=0 v8_clipped=1 v9_preclip_peak=25094
+PASS tb_pluck_balance: other-timbre exact frames=384; pluck chord frames=51200 peak=32768; no extra PCM latency
+sim/tb_pluck_balance.sv:85: $finish called at 12557920000 (1ps)

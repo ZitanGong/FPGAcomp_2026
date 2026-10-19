@@ -1,0 +1,5 @@
+PASS register note=18 off=7690 period=16 samples=266602
+PASS register note=19 off=7690 period=16 samples=266602
+PASS register note=20 off=7690 period=16 samples=266602
+PASS tb_pluck_registers: notes [18,21), isolated voice + production mixer captures
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_pluck_registers.sv:84: $finish called at 42666440000 (1ps)

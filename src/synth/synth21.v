@@ -70,15 +70,38 @@ module synth21 #(
             endcase
         end
     endfunction
-    // Karplus-Strong uses its own loudness curve.  The modal/organ curve above
-    // intentionally attenuates the upper register, but that makes plucked
-    // notes sound much quieter as the delay line gets shorter.  Keep the
-    // physical-model timbre nearly flat and let the per-note loop loss below
-    // control the decay time instead.
+    // Pluck-only register voicing: a smooth -6 dB at C3 to 0 dB at B5
+    // attenuation curve, linear in semitone/dB. This halves the measured
+    // register imbalance without forcing equal RMS or boosting transients.
+    // It is a musical voicing choice, not a measured universal guitar curve.
+    // Keep <=32768: the existing unsigned envelope path has no boost headroom.
     function [15:0] ks_note_gain;
         input integer index;
         begin
-            ks_note_gain=16'd32768;
+            case(index)
+                 4: ks_note_gain=16'd16423; // C3: -6.000 dB
+                 5: ks_note_gain=16'd17084; // D3: -5.657 dB
+                 6: ks_note_gain=16'd17772; // E3: -5.314 dB
+                 0: ks_note_gain=16'd18126; // F3: -5.143 dB
+                 1: ks_note_gain=16'd18856; // G3: -4.800 dB
+                 2: ks_note_gain=16'd19615; // A3: -4.457 dB
+                 3: ks_note_gain=16'd20405; // B3: -4.114 dB
+                11: ks_note_gain=16'd20812; // C4: -3.943 dB
+                12: ks_note_gain=16'd21650; // D4: -3.600 dB
+                13: ks_note_gain=16'd22521; // E4: -3.257 dB
+                 7: ks_note_gain=16'd22970; // F4: -3.086 dB
+                 8: ks_note_gain=16'd23895; // G4: -2.743 dB
+                 9: ks_note_gain=16'd24857; // A4: -2.400 dB
+                10: ks_note_gain=16'd25858; // B4: -2.057 dB
+                18: ks_note_gain=16'd26373; // C5: -1.886 dB
+                19: ks_note_gain=16'd27435; // D5: -1.543 dB
+                20: ks_note_gain=16'd28540; // E5: -1.200 dB
+                14: ks_note_gain=16'd29109; // F5: -1.029 dB
+                15: ks_note_gain=16'd30281; // G5: -0.686 dB
+                16: ks_note_gain=16'd31500; // A5: -0.343 dB
+                17: ks_note_gain=16'd32768; // B5: 0.000 dB
+                default: ks_note_gain=16'd32768;
+            endcase
         end
     endfunction
     // Integer delay including the 0.5-sample loop-average delay, for 51.2 kHz.

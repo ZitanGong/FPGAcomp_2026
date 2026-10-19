@@ -1,0 +1,19 @@
+--- voice_v9
++++ voice_v10
+@@ -92,8 +92,14 @@
+ 
+     wire note_trigger = gate && (!old_gate || timbre != old_timbre);
+     wire [15:0] selected_env = (timbre==2'd2 || timbre==2'd3) ? 16'hffff : adsr_env;
+-    wire [15:0] active_note_gain = (timbre==2'd2) ? KS_NOTE_GAIN : NOTE_GAIN;
+-    wire [32:0] tracked_amp={1'b0,selected_env}*active_note_gain+33'd16384;
++    // Fold the full-envelope timbres before runtime selection. Preserve the
++    // original 33-bit multiply/add and [30:15] slice (including rounding).
++    // Only the wavetable/organ envelope needs a runtime multiplication.
++    localparam [32:0] KS_TRACKED_AMP = 33'd65535 * KS_NOTE_GAIN + 33'd16384;
++    localparam [32:0] PIANO_TRACKED_AMP = 33'd65535 * NOTE_GAIN + 33'd16384;
++    wire [32:0] envelope_amp = {1'b0,adsr_env} * NOTE_GAIN + 33'd16384;
++    wire [32:0] tracked_amp = (timbre==2'd2) ? KS_TRACKED_AMP :
++                             (timbre==2'd3) ? PIANO_TRACKED_AMP : envelope_amp;
+     wire signed [16:0] attack_weight={1'b0,16'hffff-colour};
+     wire signed [16:0] body_weight={1'b0,colour};
+     wire signed [33:0] blend_sum={{1{attack_product[32]}},attack_product}

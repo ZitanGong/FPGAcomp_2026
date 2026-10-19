@@ -1,0 +1,87 @@
+{
+  "version": "pluck-pipeline-v8",
+  "date": "2026-10-18",
+  "built_at_report": "Sun Oct 18 22:53:41 2026",
+  "hardware_status": "User reported no issues in this round of v8 hardware testing; accepted as the current comparison baseline. Not an exhaustive hardware stress test.",
+  "hardware_feedback_date": "2026-10-18",
+  "hardware_feedback_quote": "好 没有问题",
+  "bitstream": "impl/pnr/synth21_pluck_pipeline_v8.fs",
+  "bytes": 42085898,
+  "sha256": "17a3ab72f35ab8f37f6e2dc0bdb1b3af30da04a639647c803d3239d4780087bc",
+  "tool": "Gowin V1.9.12.03",
+  "device": "GW5AST-LV138PG484AC1/I0",
+  "clock_hz": 52500000,
+  "sample_rate_hz": 51269.53125,
+  "touch_bus_hz": 200000,
+  "data_setup_min_ns": 1.225,
+  "data_hold_min_ns": 0.181,
+  "min_pulse_width_slack_ns": 3.833,
+  "reset_recovery_min_ns": -2.977,
+  "reported_negative_recovery_paths": 6,
+  "reset_recovery_violated_endpoints": 3,
+  "fmax_mhz": {
+    "pixel_clk": 84.814,
+    "u_osc/OSCOUT.default_clk": 56.108
+  },
+  "resources": {
+    "Logic": {
+      "used": 67563,
+      "available": 138240
+    },
+    "Register": {
+      "used": 39710,
+      "available": 139095
+    },
+    "BSRAM": {
+      "used": 289,
+      "available": 340
+    },
+    "DSP": {
+      "used": 112,
+      "available": 298
+    },
+    "CLS": {
+      "used": 49243,
+      "available": 69120
+    }
+  },
+  "ordinary_data_timing_pass": true,
+  "all_timing_closed": false,
+  "ks_release_drop": 1,
+  "reference_v6_release_drop": 2,
+  "remote_gate_command": "0x0E",
+  "remote_gate_bytes": 3,
+  "lease_ms": 750,
+  "web_heartbeat_ms": 100,
+  "ks_state_format": "24-bit signed Q16.8; 16-bit PCM output",
+  "cleanup": "whole delay-line peak <8 LSB for 4 consecutive complete passes",
+  "rtl_tests": [
+    "tb_pluck_pipeline",
+    "tb_pluck_tail",
+    "tb_web_audio_top"
+  ],
+  "additional_tests": [
+    "113153 valid PCM comparisons with frozen v7 reference, four timbres, mid-cycle gates and reset"
+  ],
+  "pcm_sample_values_unchanged": true,
+  "pcm_valid_timing_unchanged": true,
+  "feedback_write_extra_clocks": 3,
+  "feedback_write_extra_ns": 57.142857142857146,
+  "preserved_v5_sha256": "5191d355482fd0c6269557f3a92641f299659d719b5f36bc860c97bf50867384",
+  "preserved_v6_sha256": "adcf6a0665191afbc8dee6c3d27e338e6b60914388afc0576407411df6929eb1",
+  "preserved_v7_sha256": "e62942c2c8d072e8c1f3028765d9cda2fe2f705c267ebb82b23d21121f6abfa0",
+  "touch_to_audio_mapping_implemented": false,
+  "ide_output_setting": "Pre-existing user OUTPUT_BASE_NAME=v3 preserved. Use CLI build_pluck_pipeline_v8.tcl for v8.",
+  "known_limitations": [
+    "User reported no issues in this hardware test round; individual test coverage and long-duration stability were not exhaustively documented",
+    "BLE/browser is a temporary debugging input, not a <10ms latency claim"
+  ],
+  "pr1014_remains": true,
+  "baseline_version": "v7",
+  "equivalence_cases": 23,
+  "valid_pcm_comparisons": 113153,
+  "original_ram_to_ram_feedback_in_top25": false,
+  "frozen_v7_source_sha256": "5e87898bfaca143de813739b71f41c199c2ff66168194cd3c5f675e3d8575df2",
+  "voice_source_sha256": "87c4bb8a2c7181ea19fc2b46fb87a4e3ad430add73d3ffbf4e58322cc0cf7e65",
+  "v7_to_v8_diff": "docs/validation/pluck-pipeline-v8/voice-v7-to-v8.patch"
+}

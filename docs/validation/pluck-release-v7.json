@@ -1,0 +1,75 @@
+{
+  "version": "pluck-release-v7",
+  "date": "2026-10-18",
+  "built_at_report": "Sun Oct 18 22:20:10 2026",
+  "hardware_status": "User confirms the release tail became longer and accepts its length. Full HDMI/touch/BLE stability has not been revalidated.",
+  "hardware_audio_feedback_date": "2026-10-18",
+  "hardware_audio_feedback_user_quote": "我觉得挺合适了，先优化流水线吗？",
+  "bitstream": "impl/pnr/synth21_pluck_release_v7.fs",
+  "bytes": 42340874,
+  "sha256": "e62942c2c8d072e8c1f3028765d9cda2fe2f705c267ebb82b23d21121f6abfa0",
+  "tool": "Gowin V1.9.12.03",
+  "device": "GW5AST-LV138PG484AC1/I0",
+  "clock_hz": 52500000,
+  "sample_rate_hz": 51269.53125,
+  "touch_bus_hz": 200000,
+  "data_setup_min_ns": 0.001,
+  "data_hold_min_ns": 0.181,
+  "min_pulse_width_slack_ns": 3.833,
+  "reset_recovery_min_ns": -2.937,
+  "reported_negative_recovery_paths": 6,
+  "reset_recovery_violated_endpoints": 3,
+  "fmax_mhz": {
+    "pixel_clk": 85.622,
+    "u_osc/OSCOUT.default_clk": 52.504
+  },
+  "resources": {
+    "Logic": {
+      "used": 65409,
+      "available": 138240
+    },
+    "Register": {
+      "used": 37903,
+      "available": 139095
+    },
+    "BSRAM": {
+      "used": 289,
+      "available": 340
+    },
+    "DSP": {
+      "used": 112,
+      "available": 298
+    },
+    "CLS": {
+      "used": 47669,
+      "available": 69120
+    }
+  },
+  "ordinary_data_timing_pass": true,
+  "all_timing_closed": false,
+  "ks_release_drop": 1,
+  "reference_v6_release_drop": 2,
+  "remote_gate_command": "0x0E",
+  "remote_gate_bytes": 3,
+  "lease_ms": 750,
+  "web_heartbeat_ms": 100,
+  "ks_state_format": "24-bit signed Q16.8; 16-bit PCM output",
+  "cleanup": "whole delay-line peak <8 LSB for 4 consecutive complete passes",
+  "rtl_tests": [
+    "tb_pluck_tail",
+    "tb_web_audio_top"
+  ],
+  "additional_tests": [
+    "21-note v6/v7 bit-exact release comparison; every pre-release sample equal"
+  ],
+  "preserved_v5_sha256": "5191d355482fd0c6269557f3a92641f299659d719b5f36bc860c97bf50867384",
+  "preserved_v6_sha256": "adcf6a0665191afbc8dee6c3d27e338e6b60914388afc0576407411df6929eb1",
+  "touch_to_audio_mapping_implemented": false,
+  "ide_output_setting": "Pre-existing user OUTPUT_BASE_NAME=v3 preserved. Use CLI build_pluck_release_v7.tcl for v7.",
+  "known_limitations": [
+    "KS feedback data setup slack is only +0.001 ns; ordinary data timing passes with extremely narrow margin.",
+    "User accepted v7 release length; full HDMI/touch/BLE stability remains unverified.",
+    "BLE/browser is a temporary debugging input, not a <10ms latency claim"
+  ],
+  "pr1014_remains": true
+}

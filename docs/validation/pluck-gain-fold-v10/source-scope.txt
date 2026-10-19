@@ -1,0 +1,2 @@
+PASS production voice.v differs from frozen v9 only in amplitude-expression block; no register/CE/output changes.
+PASS frozen reference content matches the recorded v9 source hash (line-ending normalized).

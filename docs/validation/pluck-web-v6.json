@@ -1,0 +1,78 @@
+{
+  "version": "pluck-web-v6",
+  "date": "2026-10-18",
+  "built_at_report": "Sun Oct 18 21:14:45 2026",
+  "hardware_status": "User confirms pluck no longer cuts off abruptly and held decay is audible; short-press release is still too short. Full HDMI/touch/BLE stability has not been revalidated.",
+  "hardware_audio_feedback_date": "2026-10-18",
+  "hardware_audio_feedback_user_quote": "确实感觉没有截断了，长按也能听出衰减感",
+  "bitstream": "impl/pnr/synth21_pluck_web_v6.fs",
+  "bytes": 42340874,
+  "sha256": "adcf6a0665191afbc8dee6c3d27e338e6b60914388afc0576407411df6929eb1",
+  "tool": "Gowin V1.9.12.03",
+  "device": "GW5AST-LV138PG484AC1/I0",
+  "clock_hz": 52500000,
+  "sample_rate_hz": 51269.53125,
+  "touch_bus_hz": 200000,
+  "data_setup_min_ns": 0.028,
+  "data_hold_min_ns": 0.181,
+  "min_pulse_width_slack_ns": 3.833,
+  "reset_recovery_min_ns": -2.688,
+  "reported_negative_recovery_paths": 6,
+  "reset_recovery_violated_endpoints": 3,
+  "fmax_mhz": {
+    "pixel_clk": 75.162,
+    "u_osc/OSCOUT.default_clk": 52.875
+  },
+  "resources": {
+    "Logic": {
+      "used": 65183,
+      "available": 138240
+    },
+    "Register": {
+      "used": 37903,
+      "available": 139095
+    },
+    "BSRAM": {
+      "used": 289,
+      "available": 340
+    },
+    "DSP": {
+      "used": 112,
+      "available": 298
+    },
+    "CLS": {
+      "used": 47388,
+      "available": 69120
+    }
+  },
+  "ordinary_data_timing_pass": true,
+  "all_timing_closed": false,
+  "remote_gate_command": "0x0E",
+  "remote_gate_bytes": 3,
+  "lease_ms": 750,
+  "web_heartbeat_ms": 100,
+  "ks_state_format": "24-bit signed Q16.8; 16-bit PCM output",
+  "cleanup": "whole delay-line peak <8 LSB for 4 consecutive complete passes",
+  "rtl_tests": [
+    "tb_ble_link",
+    "tb_pluck_tail",
+    "tb_web_audio_top",
+    "tb_tmds_reset",
+    "tb_bend_pipeline",
+    "tb_quality",
+    "tb_i2s"
+  ],
+  "additional_tests": [
+    "Node manual-keyboard regression",
+    "21-note bit-exact decay model",
+    "Browser pointer/key events and input-focus exclusion"
+  ],
+  "preserved_v5_sha256": "5191d355482fd0c6269557f3a92641f299659d719b5f36bc860c97bf50867384",
+  "touch_to_audio_mapping_implemented": false,
+  "ide_output_setting": "Pre-existing user OUTPUT_BASE_NAME=v3 preserved. Use CLI build_pluck_web.tcl for v6.",
+  "known_limitations": [
+    "Hardware sound/HDMI/BLE behavior unverified for v6",
+    "BLE/browser is a temporary debugging input, not a <10ms latency claim"
+  ],
+  "pr1014_remains": true
+}
