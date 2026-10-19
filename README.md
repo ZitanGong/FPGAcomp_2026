@@ -1,14 +1,16 @@
 # Tang Mega NEO 138K 实时多音色合成电子乐器
 
-更新日期：2026-10-19。当前本地分支 **`integrate-touch-mapping-v10-20261019`**，将队友 `10.19映射` 的 `c5531ec` 与本地v6–v10音频优化保存点 `983f62b` 整合，保留历史测试、文档及位流。尚未推送、未上板验证。
+更新日期：2026-10-19。当前本地分支 **`integrate-touch-mapping-v12-20261019`**，在v11（`6a01229`）上整合队友 `10.19映射` 的最新提交 **`5c7609d`**。保留v6–v10音频优化、网页21键与历史位流；未推送，未上板验证。
 
-**当前为v11整合候选：保留v10拨弦引擎、音区平衡与网页21键，增加触摸钢琴（最多4点）及HDMI右上坐标显示。位置算法原样保留；已复现弱触摸锁定造成单点偏位、宽响应分组依赖落手历史，整合本身不修复这些缺陷。** 详见[整合与位置问题分析](docs/touch-integration-v11.md)。触摸映射仅接钢琴，其他音色继续用网页21键；尚未证明整机控制到音频输出总延迟≤10 ms。
+**当前v12整合候选：合入全连通区域加权及一对一轨迹匹配，单指多电极改善；邻音双指的合并/分裂和四候选容量竞争仍存在。** 生产RTL的468组区域/质心检查及动态用例已复现：中间电极4→5可将C4/D4两点合并；第五候选可能挤掉已有弱手指。四个十字是四个轨迹/声部，不能仅靠增加显示数量解决。[邻指问题分析与图表](docs/touch-neighbours-v12.md)。本次原样合入上游算法，尚未加入分峰或分合迟滞。
+
+触摸发声目前只接钢琴，最多四点；其他音色仍用网页21键，所有音色保持触点可视化。尚未证明整机控制到音频输出总延迟≤10 ms。v11历史分析见[整合报告](docs/touch-integration-v11.md)。
 
 当前实现与验证见[v10常量化说明](docs/pluck-gain-fold-v10.md)；音区平衡与试听方法见[v9说明](docs/pluck-balance-v9.md)；流水线见[v8说明](docs/pluck-pipeline-v8.md)，余音参数见[v7说明](docs/pluck-release-v7.md)，网页操作与提前截尾修复见[v6说明](docs/pluck-web-v6.md)。
 
 原始21音电平与衰减基线见[v8测量报告](docs/pluck-registers-v8.md)；[v9对比表](docs/validation/pluck-balance-v9/comparison.csv)记录调音后的变化。v10保留v9的平衡曲线和全部测量指标；八度交界的衰减跳变仍保留，v9/v8位流不覆盖。
 
-v11复现与整合回归：`python tools/check_touch_integration.py`；报告图表：`python tools/report_touch_diagnosis.py`。
+v12回归：`python tools/check_touch_neighbours.py`；图表：`python tools/report_touch_neighbours.py`。v11历史检查器在源码版本不匹配时停止，以保留原验证记录。
 
 ## 当前功能与验证状态
 
@@ -31,6 +33,7 @@ v11复现与整合回归：`python tools/check_touch_integration.py`；报告图
 | v7 调整 | 松键损耗从长按值的4倍降为2倍；用户已试听并接受余音长度；数据setup余量仅0.001 ns |
 | v8 优化 | 113,153次有效PCM逐采样对照及三项RTL回归通过；普通数据setup余量提高到1.225 ns；用户本轮上板反馈“没有问题”，仍有既有HDMI复位违规 |
 | v9 平衡 | 构建完成，数据setup +0.165 ns；21音42段采样通过、其他音色384帧逐位一致；六音最高音量和21音默认音量测试无削波；仍有HDMI复位违规，待上板试听 |
+| v12 整合 | 468组区域/质心及动态邻指检查、健康释放、触摸/网页音频交接和UART回归通过；Gowin构建中，未上板 |
 | v11 整合 | 11项回归和Gowin构建完成；setup +0.321 ns、hold +0.135 ns；仍有HDMI复位违规，定位原算法未改，待上板 |
 | v10 常量化 | 构建完成，setup +0.269 ns，DSP 119→112；105份完整PCM文件、四音色/时刻对照通过；增益路径退出最差25条，其他控制路径仍紧，待上板 |
 
@@ -40,6 +43,7 @@ v11复现与整合回归：`python tools/check_touch_integration.py`；报告图
 
 | 位流 | 用途 |
 | --- | --- |
+| [synth21_touch_audio_integrated_v12.fs](impl/pnr/synth21_touch_audio_integrated_v12.fs) | 最新上游连通分组/匹配＋本地音频整合候选，构建中，未修复邻指干扰 |
 | [synth21_touch_audio_integrated_v11.fs](impl/pnr/synth21_touch_audio_integrated_v11.fs) | 触摸钢琴＋v10拨弦整合候选；数据时序通过，尚有HDMI复位违规，未上板 |
 | [synth21_pluck_gain_fold_v10.fs](impl/pnr/synth21_pluck_gain_fold_v10.fs) | 保留的幅度常量化对照版；声音与v9的数字测试输出一致，待上板 |
 | [synth21_pluck_balance_v9.fs](impl/pnr/synth21_pluck_balance_v9.fs) | 保留的音区平衡对照版，setup余量+0.165 ns |
@@ -56,9 +60,9 @@ v11复现与整合回归：`python tools/check_touch_integration.py`；报告图
 
 1. 断电，拔掉原外接键盘，断开 STM32 到触摸板的六根 I²C 信号线，按下表连接触摸板。
 2. 保留 PCM5102 和蓝牙接线，连接下载器与 HDMI，上电时先不要碰面板。
-3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载 v11整合候选，先不覆盖 Flash。逻辑优化对照使用保留的v9，音区平衡对照使用v8；触摸显示对照可用v5_200k。
+3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载 v12整合候选，先不覆盖 Flash。逻辑优化对照使用保留的v9，音区平衡对照使用v8；触摸显示对照可用v5_200k。
 4. 下载后保持供电。SRAM 程序断电丢失，重新上电后须再次下载。等九灯全绿，再轻触、滑动和手掌覆盖测试。
-5. v11默认钢琴，停止自动演奏后触摸可发声；定位原算法尚有已知偏差。测试拨弦时用 Edge/Chrome 打开 `http://localhost:8123/`，连接蓝牙并选择“拨弦”，在网页21键按住/松开；快捷键低音 `ZXCVBNM`、中音 `ASDFGHJ`、高音 `QWERTYU`。网页按键优先于触摸；其他音色下HDMI仍显示触点。
+5. v12默认钢琴，停止自动演奏后触摸可发声；定位原算法尚有已知偏差。测试拨弦时用 Edge/Chrome 打开 `http://localhost:8123/`，连接蓝牙并选择“拨弦”，在网页21键按住/松开；快捷键低音 `ZXCVBNM`、中音 `ASDFGHJ`、高音 `QWERTYU`。网页按键优先于触摸；其他音色下HDMI仍显示触点。
 6. 长按板载 **KEY0 约1秒**仍可启动原自动演奏。KEY0 短按切音色，KEY1/KEY2 短按调音量，自动演奏时长按 KEY1/KEY2 切曲。
 
 v11大小 **42,340,874字节**，SHA-256：
@@ -173,10 +177,10 @@ J13-11 为5 V，J13-12 为 GND；蓝牙模块使用3.3 V。PCM5102 模块供电�
 在工程根目录运行。工具：**Gowin V1.9.12.03**；器件：**GW5AST-LV138PG484AC1/I0**。
 
 ```powershell
-& 'C:\Gowin\Gowin_V1.9.12.03_x64\IDE\bin\gw_sh.exe' build_touch_audio_integrated_v11.tcl
+& 'C:\Gowin\Gowin_V1.9.12.03_x64\IDE\bin\gw_sh.exe' build_touch_audio_integrated_v12.tcl
 ```
 
-输出 `impl/pnr/synth21_touch_audio_integrated_v11.fs`。`build.tcl`、`build_touch_hdmi.tcl`、旧`build_pluck_*`入口都构建当前源码并输出v11，保留v9/v8/v7/v6/v5/v4/v3对照文件。本轮未覆盖工作区原有的IDE输出设置，建议使用上述脚本；IDE若仍指定v3名称，重建会覆盖同名回退文件。修改电极几何后先运行 `python tools/gen_touch_hdmi_map.py`；它依赖 Pillow，从 `web/board-layout.js` 生成地图 ROM，当前 ROM 已提交。
+输出 `impl/pnr/synth21_touch_audio_integrated_v12.fs`。`build.tcl`、`build_touch_hdmi.tcl`、旧`build_pluck_*`入口都构建当前源码并输出v12，保留v9/v8/v7/v6/v5/v4/v3对照文件。本轮未覆盖工作区原有的IDE输出设置，建议使用上述脚本；IDE若仍指定v3名称，重建会覆盖同名回退文件。修改电极几何后先运行 `python tools/gen_touch_hdmi_map.py`；它依赖 Pillow，从 `web/board-layout.js` 生成地图 ROM，当前 ROM 已提交。
 
 v9音区平衡验证见[复现步骤](docs/pluck-balance-v9.md)，包含其他音色逐位对照、和弦压力测试与21音完整测量。
 

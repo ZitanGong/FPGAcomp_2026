@@ -29,6 +29,10 @@ if __name__=='__main__':
     parser.add_argument('--icarus',type=Path,default=ICARUS)
     parser.add_argument('--gowin',type=Path,default=GOWIN)
     args=parser.parse_args();ICARUS=args.icarus;GOWIN=args.gowin
+    baseline=subprocess.check_output(['git','-c',f'safe.directory={ROOT.as_posix()}',
+        'show','644ed95:src/touch/touch_piano.v'],cwd=ROOT).decode('utf-8').replace('\r\n','\n')
+    if (ROOT/'src/touch/touch_piano.v').read_text(encoding='utf-8')!=baseline:
+        raise SystemExit('Historical v11 mapping differs from current RTL. Use tools/check_touch_neighbours.py for v12; v11 logs have not been changed.')
     from gen_touch_diagnosis import generate
     generate()
     run('tb_gain_fold_synth',[ROOT/'sim/reference/voice_v9.v',ROOT/'sim/reference/synth21_v9.v'])

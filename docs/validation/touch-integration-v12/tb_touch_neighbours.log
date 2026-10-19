@@ -1,0 +1,2 @@
+PASS touch neighbours: 468 actual-geometry component/centroid checks; 4/5 bridge flicker, merge/split IDs, peak exchange, four-slot truncation recorded; max compute=11827 clocks
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_neighbours.sv:75: $finish called at 13625440000 (1ps)

@@ -1,0 +1,73 @@
+{
+  "static_case_count": 468,
+  "bridge": {
+    "left_channel": 12,
+    "right_channel": 15,
+    "bridge_channel": 23,
+    "left_right_peak": 60,
+    "bridge_off_max": 4,
+    "bridge_on_min": 5,
+    "off_count": 2,
+    "on_count": 1,
+    "raw_merged_centroid": [
+      140,
+      315
+    ],
+    "right_track_was": [
+      227,
+      288
+    ],
+    "repeated_finger_gate_dropouts": 7
+  },
+  "cap": {
+    "limit": 4,
+    "profiles": {
+      "bridge_clear": {
+        "12": 60,
+        "15": 60
+      },
+      "bridge_join": {
+        "12": 60,
+        "23": 5,
+        "15": 60
+      },
+      "bridge_split": {
+        "12": 60,
+        "23": 4,
+        "15": 60
+      },
+      "peak_left": {
+        "12": 60,
+        "15": 30
+      },
+      "peak_right": {
+        "12": 30,
+        "15": 60
+      },
+      "weak_real": {
+        "12": 50,
+        "15": 16
+      },
+      "five_candidates": {
+        "12": 50,
+        "15": 16,
+        "36": 20,
+        "49": 19,
+        "54": 18
+      },
+      "four_selected_real": {
+        "12": 50,
+        "15": 16,
+        "36": 20,
+        "49": 19,
+        "54": 15
+      }
+    },
+    "weaker_contact_delta": 16,
+    "fifth_candidate_suppresses_existing_contact": true
+  },
+  "separated_peak_exchange_preserves_ids": true,
+  "max_compute_cycles_in_test": 11827,
+  "max_compute_us_in_test_at_52_5_mhz": 225.27619047619046,
+  "input_kind": "Synthetic vectors on actual electrode ROM; not measured physical finger data"
+}
