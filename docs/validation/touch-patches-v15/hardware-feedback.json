@@ -1,0 +1,14 @@
+{
+  "date": "2026-10-20",
+  "version": "touch-patches-v15",
+  "bitstream": "impl/pnr/synth21_touch_patches_v15.fs",
+  "bitstream_sha256": "0f291dfee66622efc61dc9ece4f95a8c12654a5aba28a5df41994784db412b0d",
+  "reported_by": "user",
+  "user_feedback": "我测试了这个位置识别效果我感觉相当不错，暂时可以做为最终版本了",
+  "hardware_tested": true,
+  "position_baseline_accepted": true,
+  "acceptance_scope": "Qualitative user acceptance of current position recognition; individual test cases and numerical accuracy were not reported.",
+  "full_six_finger_acceptance_complete": false,
+  "touch_audio_enabled": false,
+  "algorithm_or_bitstream_changed_after_feedback": false
+}

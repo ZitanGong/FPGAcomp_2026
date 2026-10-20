@@ -1,0 +1,14 @@
+MATCH detector frame=239 cycles=2596
+MATCH detector frame=479 cycles=2596
+MATCH detector frame=719 cycles=2596
+MATCH detector frame=959 cycles=3600
+MATCH detector frame=1199 cycles=3158
+MATCH detector frame=1439 cycles=5070
+MATCH detector frame=1679 cycles=6149
+MATCH detector frame=1919 cycles=4762
+MATCH detector frame=2159 cycles=5708
+MATCH detector frame=2399 cycles=3354
+MATCH detector frame=2639 cycles=6079
+MATCH detector frame=2879 cycles=15544
+PASS 2880 full-board frames: count/global support masks exact, input snapshots isolated, maximum cycles=15832; palm/track overflow, health release and recovery
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_patch_detector.sv:66: $finish called at 265168500000 (1ps)

@@ -1,0 +1,2 @@
+PASS 90 full-board frames: count/global support masks exact, input snapshots isolated, maximum cycles=15832; palm/track overflow, health release and recovery
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_patch_detector.sv:66: $finish called at 8933800000 (1ps)

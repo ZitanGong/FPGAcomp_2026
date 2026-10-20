@@ -1,0 +1,21 @@
+REPLAY case=0 gate_count=1 rtl_count=1 gate_points=00000000000000011c920 rtl_points=00000000000000011c920 cycles=497
+GTRACE state= 3 idx=107 sx=       0 sy=       0 sw=    0 px=  17 py= 288 peak= 35
+RTRACE state= 3 idx=107 sx=       0 sy=       0 sw=    0 hx=   0 hy=   0 px=  17 py= 288 peak= 35
+GTRACE state=18 idx=107 sx=    2736 sy=    6912 sw=  121 px=  17 py= 288 peak= 35
+RTRACE state=18 idx=107 sx=    6832 sy=   35080 sw=  121 hx=  17 hy= 288 px=  17 py= 288 peak= 35
+GTRACE state=18 idx=107 sx=    2736 sy=    6912 sw=  121 px=  17 py= 288 peak= 35
+RTRACE state=18 idx=107 sx=    6832 sy=   35080 sw=  121 hx=  56 hy= 346 px=  17 py= 288 peak= 35
+GTRACE state=18 idx=107 sx=    2736 sy=    6912 sw=  121 px=  17 py= 288 peak= 35
+RTRACE state=18 idx=107 sx=    6832 sy=   35080 sw=  121 hx=  57 hy= 230 px=  17 py= 288 peak= 35
+GTRACE state=18 idx=107 sx=    2736 sy=    6912 sw=  121 px=  17 py= 288 peak= 35
+RTRACE state=18 idx=107 sx=    6832 sy=   35080 sw=  121 hx= 114 hy= 288 px=  17 py= 288 peak= 35
+GTRACE state= 5 idx=107 sx=    2736 sy=    6912 sw=  121 px=  17 py= 288 peak= 35
+RTRACE state= 5 idx=107 sx=    6832 sy=   35080 sw=  121 hx= 114 hy= 288 px=  17 py= 288 peak= 35
+GTRACE state= 3 idx=107 sx=    2736 sy=    6912 sw=  121 px=  17 py= 288 peak=  0
+RTRACE state= 3 idx=107 sx=    6832 sy=   35080 sw=  121 hx= 114 hy= 288 px=  17 py= 288 peak=  0
+REPLAY case=1 gate_count=1 rtl_count=1 gate_points=000000000000000105839 rtl_points=00000000000000010e121 cycles=827
+REPLAY case=2 gate_count=1 rtl_count=1 gate_points=000000000000000110818 rtl_points=0000000000000001d8d28 cycles=827
+REPLAY case=3 gate_count=1 rtl_count=1 gate_points=000000000000000101013 rtl_points=00000000000000012f119 cycles=1157
+REPLAY case=4 gate_count=4 rtl_count=4 gate_points=8061371c4821787345884 rtl_points=8acf871c48276253f85f5 cycles=1593
+PASS synthesized mapper replay completed (differences are diagnostic evidence)
+sim_out/touch_dataset_20261019/tb_geometry_trace.sv:44: $finish called at 99220000 (1ps)

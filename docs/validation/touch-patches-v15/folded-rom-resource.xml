@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="sine_rom" Register="1" Lut="66" Bsram="4" T_Register="1(1)" T_Lut="66(66)" T_Bsram="4(4)"/>

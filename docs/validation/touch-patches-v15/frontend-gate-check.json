@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "cases": 90,
+  "real_idle_calibration_commits": 64,
+  "source_sha256": {
+    "src/touch/touch_patch_cover.v": "bb0fae6da51e753364a3e9e8a765d0b00623a546058b31517764ee87a9dbb672",
+    "src/touch/touch_patch_detector.v": "302975979f18516fdb6479e44e649afbf5df5486abcf65e7848d1a88dfc4c2ac",
+    "src/touch/touch_patch_tracks.v": "b4d32fd0800032c346ec5418d5bb3d0caa1cd4fe531747b6231e83b77f2f0e12",
+    "src/touch/touch_patch_input.v": "e84669eee4de1c8cf2e72fdddc11afd8d4c39206df83284261a96d6ef19e5778",
+    "src/touch/touch_patch_frontend.v": "8928ae605bc788561717156b6ac782f492eaf53a35c9b8713cd6402ad1215b7c"
+  },
+  "netlist_sha256": "5ce198dfb5200accb6994092a52f9bb470cac26acbfb8e46fef28c3a61de9dc6",
+  "exact_comparisons": [
+    "points",
+    "relative strength",
+    "key owners",
+    "notes"
+  ],
+  "calibration_ram_write_modes": [
+    "01",
+    "01"
+  ],
+  "stale_release_checked_here": false
+}

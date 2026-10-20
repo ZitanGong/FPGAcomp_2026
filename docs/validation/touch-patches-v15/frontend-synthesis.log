@@ -1,0 +1,69 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "src/touch/touch_patch_cover.v"
+add new file: "src/touch/touch_patch_detector.v"
+add new file: "src/touch/touch_patch_tracks.v"
+add new file: "src/touch/touch_patch_input.v"
+add new file: "src/touch/touch_patch_frontend.v"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_cover.v'
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_detector.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_detector.v":11)
+Back to file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_detector.v'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_detector.v":11)
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":14)
+Back to file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":14)
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":13)
+Back to file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":13)
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_frontend.v'
+Compiling module 'touch_patch_frontend'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_frontend.v":2)
+Compiling module 'touch_patch_input(COHERENT_RAW=1)'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":4)
+Extracting RAM for identifier 'age'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":20)
+Extracting RAM for identifier 'warm'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":21)
+Extracting RAM for identifier 'samples'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":21)
+Extracting RAM for identifier 'sums'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":22)
+Extracting RAM for identifier 'offset'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":23)
+WARN  (EX3791) : Expression size 17 truncated to fit in target size 16("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":48)
+WARN  (EX3791) : Expression size 17 truncated to fit in target size 16("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_input.v":48)
+Compiling module 'touch_patch_detector(SNAPSHOT=0,OUTPUT_SNAPSHOT=0,PRENORMALIZED=1)'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_detector.v":4)
+Extracting RAM for identifier 'global_index'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_detector.v":25)
+Extracting RAM for identifier 'local_index'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_detector.v":26)
+Compiling module 'touch_patch_cover(SNAPSHOT=0)'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_cover.v":6)
+Extracting RAM for identifier 'dp'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_cover.v":46)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 7("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_cover.v":64)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 7("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_cover.v":71)
+Compiling module 'touch_patch_tracks(SNAPSHOT=0)'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":4)
+Extracting RAM for identifier 'sx'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":41)
+Extracting RAM for identifier 'sy'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":41)
+Extracting RAM for identifier 'sw'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":42)
+Extracting RAM for identifier 'cx'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":43)
+Extracting RAM for identifier 'cy'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":43)
+Extracting RAM for identifier 'col'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":44)
+Extracting RAM for identifier 'row'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":44)
+WARN  (EX3791) : Expression size 14 truncated to fit in target size 13("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":85)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 5("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":90)
+WARN  (EX3791) : Expression size 5 truncated to fit in target size 4("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":123)
+WARN  (EX3791) : Expression size 21 truncated to fit in target size 20("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":147)
+WARN  (EX3791) : Expression size 21 truncated to fit in target size 20("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\src\touch\touch_patch_tracks.v":148)
+NOTE  (EX0101) : Current top module is "touch_patch_frontend"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\impl\gwsynthesis\touch_patch_frontend_v15probe.vg" completed
+[100%] Generate report file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\frontend-probe\impl\gwsynthesis\touch_patch_frontend_v15probe_syn.rpt.html" completed
+GowinSynthesis finish

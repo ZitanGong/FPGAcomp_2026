@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="top_touch_patches" T_Register="52966(0)" T_Alu="9336(0)" T_Lut="78601(0)" T_MULTALU27X18="101(0)" T_MULT12X12="14(0)" T_MULT27X36="14(0)" T_Bsram="176(0)">
+ <SubModule name="u_top" Register="149" Alu="24" Lut="215" MULTALU27X18="2" T_Register="52966(149)" T_Alu="9336(24)" T_Lut="78601(215)" T_MULTALU27X18="101(2)" T_MULT12X12="14(0)" T_MULT27X36="14(0)" T_Bsram="176(0)">
+  <SubModule name="u_key0" Register="57" Alu="23" Lut="77" T_Register="57(57)" T_Alu="23(23)" T_Lut="77(77)"/>
+  <SubModule name="u_key1" Register="57" Alu="23" Lut="77" T_Register="57(57)" T_Alu="23(23)" T_Lut="77(77)"/>
+  <SubModule name="u_key2" Register="57" Alu="23" Lut="77" T_Register="57(57)" T_Alu="23(23)" T_Lut="77(77)"/>
+  <SubModule name="u_song0" Register="421" Alu="61" Lut="975" T_Register="421(421)" T_Alu="61(61)" T_Lut="975(975)"/>
+  <SubModule name="u_song1" Register="435" Alu="59" Lut="970" Bsram="2" T_Register="435(435)" T_Alu="59(59)" T_Lut="970(970)" T_Bsram="2(2)"/>
+  <SubModule name="u_core" Register="1" Lut="25" T_Register="29619(1)" T_Alu="6720(0)" T_Lut="49195(25)" T_MULTALU27X18="99(0)" T_MULT12X12="7(0)" T_MULT27X36="14(0)" T_Bsram="133(0)">
+   <SubModule name="u_scan" Register="67" Alu="15" Lut="40" T_Register="67(67)" T_Alu="15(15)" T_Lut="40(40)"/>
+   <SubModule name="u_filter" Register="63" Lut="85" T_Register="63(63)" T_Lut="85(85)"/>
+   <SubModule name="u_synth" Register="567" Lut="150" T_Register="29440(567)" T_Alu="6696(0)" T_Lut="49011(150)" T_MULTALU27X18="99(0)" T_MULT12X12="7(0)" T_MULT27X36="14(0)" T_Bsram="133(0)">
+    <SubModule name="u_piano_bank" Register="16951" Alu="2013" Lut="26286" MULT12X12="7" MULT27X36="14" Bsram="28" T_Register="16951(16951)" T_Alu="2013(2013)" T_Lut="26286(26286)" T_MULT12X12="7(7)" T_MULT27X36="14(14)" T_Bsram="28(28)"/>
+    <SubModule name="V[0].u_voice" Register="402" Alu="130" Lut="669" MULTALU27X18="3" Bsram="1" T_Register="555(402)" T_Alu="205(130)" T_Lut="1009(669)" T_MULTALU27X18="3(3)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="230" T_Register="152(77)" T_Alu="75(53)" T_Lut="278(230)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[1].u_voice" Register="394" Alu="130" Lut="665" MULTALU27X18="3" Bsram="1" T_Register="547(394)" T_Alu="205(130)" T_Lut="1000(665)" T_MULTALU27X18="3(3)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[2].u_voice" Register="390" Alu="130" Lut="669" MULTALU27X18="3" Bsram="1" T_Register="543(390)" T_Alu="205(130)" T_Lut="1004(669)" T_MULTALU27X18="3(3)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[3].u_voice" Register="393" Alu="130" Lut="664" MULTALU27X18="3" Bsram="1" T_Register="546(393)" T_Alu="205(130)" T_Lut="999(664)" T_MULTALU27X18="3(3)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[4].u_voice" Register="394" Alu="130" Lut="666" MULTALU27X18="3" Bsram="1" T_Register="547(394)" T_Alu="205(130)" T_Lut="1001(666)" T_MULTALU27X18="3(3)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[5].u_voice" Register="392" Alu="130" Lut="656" MULTALU27X18="3" Bsram="1" T_Register="545(392)" T_Alu="205(130)" T_Lut="991(656)" T_MULTALU27X18="3(3)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[6].u_voice" Register="395" Alu="130" Lut="676" MULTALU27X18="3" Bsram="1" T_Register="548(395)" T_Alu="205(130)" T_Lut="1010(676)" T_MULTALU27X18="3(3)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="224" T_Register="152(77)" T_Alu="75(53)" T_Lut="272(224)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[7].u_voice" Register="393" Alu="130" Lut="682" MULTALU27X18="4" Bsram="1" T_Register="546(393)" T_Alu="205(130)" T_Lut="1017(682)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[8].u_voice" Register="392" Alu="130" Lut="681" MULTALU27X18="4" Bsram="1" T_Register="545(392)" T_Alu="205(130)" T_Lut="1016(681)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[9].u_voice" Register="392" Alu="130" Lut="681" MULTALU27X18="4" Bsram="1" T_Register="545(392)" T_Alu="205(130)" T_Lut="1016(681)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[10].u_voice" Register="392" Alu="130" Lut="681" MULTALU27X18="4" Bsram="1" T_Register="545(392)" T_Alu="205(130)" T_Lut="1015(681)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="224" T_Register="152(77)" T_Alu="75(53)" T_Lut="272(224)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[11].u_voice" Register="391" Alu="130" Lut="680" MULTALU27X18="4" Bsram="1" T_Register="544(391)" T_Alu="205(130)" T_Lut="1015(680)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[12].u_voice" Register="393" Alu="130" Lut="683" MULTALU27X18="4" Bsram="1" T_Register="546(393)" T_Alu="205(130)" T_Lut="1018(683)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[13].u_voice" Register="394" Alu="130" Lut="679" MULTALU27X18="4" Bsram="1" T_Register="547(394)" T_Alu="205(130)" T_Lut="1014(679)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="225" T_Register="152(77)" T_Alu="75(53)" T_Lut="273(225)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[14].u_voice" Register="392" Alu="130" Lut="690" MULTALU27X18="4" Bsram="1" T_Register="545(392)" T_Alu="205(130)" T_Lut="1024(690)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="224" T_Register="152(77)" T_Alu="75(53)" T_Lut="272(224)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[15].u_voice" Register="391" Alu="130" Lut="674" MULTALU27X18="4" Bsram="1" T_Register="544(391)" T_Alu="205(130)" T_Lut="1010(674)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="226" T_Register="152(77)" T_Alu="75(53)" T_Lut="274(226)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[16].u_voice" Register="394" Alu="130" Lut="689" MULTALU27X18="4" Bsram="1" T_Register="547(394)" T_Alu="205(130)" T_Lut="1025(689)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="226" T_Register="152(77)" T_Alu="75(53)" T_Lut="274(226)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[17].u_voice" Register="394" Alu="130" Lut="723" MULTALU27X18="4" Bsram="1" T_Register="547(394)" T_Alu="205(130)" T_Lut="1059(723)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="226" T_Register="152(77)" T_Alu="75(53)" T_Lut="274(226)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[18].u_voice" Register="390" Alu="130" Lut="678" MULTALU27X18="4" Bsram="1" T_Register="543(390)" T_Alu="205(130)" T_Lut="1014(678)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="226" T_Register="152(77)" T_Alu="75(53)" T_Lut="274(226)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[19].u_voice" Register="394" Alu="130" Lut="676" MULTALU27X18="4" Bsram="1" T_Register="547(394)" T_Alu="205(130)" T_Lut="1012(676)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="226" T_Register="152(77)" T_Alu="75(53)" T_Lut="274(226)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="V[20].u_voice" Register="393" Alu="130" Lut="679" MULTALU27X18="4" Bsram="1" T_Register="546(393)" T_Alu="205(130)" T_Lut="1015(679)" T_MULTALU27X18="4(4)" T_Bsram="5(1)">
+     <SubModule name="u_env" Register="77" Alu="53" Lut="226" T_Register="152(77)" T_Alu="75(53)" T_Lut="274(226)">
+      <SubModule name="u_div" Register="75" Alu="22" Lut="48" T_Register="75(75)" T_Alu="22(22)" T_Lut="48(48)"/>
+     </SubModule>
+     <SubModule name="u_rom" Register="1" Lut="62" Bsram="4" T_Register="1(1)" T_Lut="62(62)" T_Bsram="4(4)"/>
+    </SubModule>
+    <SubModule name="VELOCITY.u_gain" Register="22" Lut="541" MULTALU27X18="21" T_Register="22(22)" T_Lut="541(541)" T_MULTALU27X18="21(21)"/>
+    <SubModule name="u_mix" Register="432" Alu="378" Lut="750" MULTALU27X18="1" T_Register="432(432)" T_Alu="378(378)" T_Lut="750(750)" T_MULTALU27X18="1(1)"/>
+   </SubModule>
+   <SubModule name="PT.u_tx" Register="48" Alu="9" Lut="34" T_Register="48(48)" T_Alu="9(9)" T_Lut="34(34)"/>
+  </SubModule>
+  <SubModule name="touch_bus[0].scanner" Register="2302" Alu="9" Lut="2040" MULT12X12="1" T_Register="2454(2302)" T_Alu="71(9)" T_Lut="2252(2040)" T_MULT12X12="1(1)">
+   <SubModule name="master" Register="152" Alu="62" Lut="212" T_Register="152(152)" T_Alu="62(62)" T_Lut="212(212)"/>
+  </SubModule>
+  <SubModule name="touch_bus[1].scanner" Register="2302" Alu="9" Lut="2040" MULT12X12="1" T_Register="2454(2302)" T_Alu="71(9)" T_Lut="2252(2040)" T_MULT12X12="1(1)">
+   <SubModule name="master" Register="152" Alu="62" Lut="212" T_Register="152(152)" T_Alu="62(62)" T_Lut="212(212)"/>
+  </SubModule>
+  <SubModule name="touch_bus[2].scanner" Register="2302" Alu="9" Lut="2039" MULT12X12="1" T_Register="2454(2302)" T_Alu="71(9)" T_Lut="2251(2039)" T_MULT12X12="1(1)">
+   <SubModule name="master" Register="152" Alu="62" Lut="212" T_Register="152(152)" T_Alu="62(62)" T_Lut="212(212)"/>
+  </SubModule>
+  <SubModule name="patch_visual.frontend" Register="7" Lut="14" T_Register="9259(7)" T_Alu="902(0)" T_Lut="15722(14)" T_MULT12X12="3(0)" T_Bsram="9(0)">
+   <SubModule name="input_stage" Register="3250" Alu="206" Lut="2687" Bsram="2" T_Register="3250(3250)" T_Alu="206(206)" T_Lut="2687(2687)" T_Bsram="2(2)"/>
+   <SubModule name="detector" Register="3494" Alu="20" Lut="5026" MULT12X12="2" Bsram="2" T_Register="3703(3494)" T_Alu="92(20)" T_Lut="6322(5026)" T_MULT12X12="3(2)" T_Bsram="7(2)">
+    <SubModule name="core" Register="209" Alu="72" Lut="1296" MULT12X12="1" Bsram="5" T_Register="209(209)" T_Alu="72(72)" T_Lut="1296(1296)" T_MULT12X12="1(1)" T_Bsram="5(5)"/>
+   </SubModule>
+   <SubModule name="tracks" Register="2299" Alu="604" Lut="6699" T_Register="2299(2299)" T_Alu="604(604)" T_Lut="6699(6699)"/>
+  </SubModule>
+  <SubModule name="u_scope" Register="538" Alu="796" Lut="1400" MULT12X12="1" T_Register="4961(538)" T_Alu="1178(796)" T_Lut="3703(1400)" T_MULT12X12="1(1)" T_Bsram="32(0)">
+   <SubModule name="pll_inst"/>
+   <SubModule name="reset_inst" Register="3" Lut="1" T_Register="3(3)" T_Lut="1(1)"/>
+   <SubModule name="video_timing_inst" Register="28" Lut="117" T_Register="28(28)" T_Lut="117(117)"/>
+   <SubModule name="u_spec_snapshot" Register="22" Lut="97" T_Register="22(22)" T_Lut="97(97)"/>
+   <SubModule name="u_touch_snapshot" Register="3640" Lut="20" T_Register="3640(3640)" T_Lut="20(20)"/>
+   <SubModule name="u_touch_heatmap" Register="212" Alu="31" Lut="1134" Bsram="28" T_Register="212(212)" T_Alu="31(31)" T_Lut="1134(1134)" T_Bsram="28(28)"/>
+   <SubModule name="u_touch_xy_view" Register="436" Alu="234" Lut="644" Bsram="4" T_Register="436(436)" T_Alu="234(234)" T_Lut="644(644)" T_Bsram="4(4)"/>
+   <SubModule name="dvi_tx_top_inst" T_Register="82(0)" T_Alu="117(0)" T_Lut="290(0)">
+    <SubModule name="gen_enc[0].dvi_tx_tmds_enc_inst" Register="29" Alu="39" Lut="100" T_Register="29(29)" T_Alu="39(39)" T_Lut="100(100)"/>
+    <SubModule name="gen_enc[0].dvi_tx_tmds_phy_inst" Register="1" T_Register="1(1)"/>
+    <SubModule name="gen_enc[1].dvi_tx_tmds_enc_inst" Register="26" Alu="39" Lut="95" T_Register="26(26)" T_Alu="39(39)" T_Lut="95(95)"/>
+    <SubModule name="gen_enc[1].dvi_tx_tmds_phy_inst"/>
+    <SubModule name="gen_enc[2].dvi_tx_tmds_enc_inst" Register="26" Alu="39" Lut="95" T_Register="26(26)" T_Alu="39(39)" T_Lut="95(95)"/>
+    <SubModule name="gen_enc[2].dvi_tx_tmds_phy_inst"/>
+    <SubModule name="clock_phy"/>
+   </SubModule>
+  </SubModule>
+  <SubModule name="u_ext_i2s" Register="30" Alu="9" Lut="35" T_Register="30(30)" T_Alu="9(9)" T_Lut="35(35)"/>
+  <SubModule name="performance_link.u_ble" Register="504" Alu="101" Lut="739" T_Register="559(504)" T_Alu="101(101)" T_Lut="800(739)">
+   <SubModule name="u_rx" Register="36" Lut="23" T_Register="36(36)" T_Lut="23(23)"/>
+   <SubModule name="u_tx" Register="19" Lut="38" T_Register="19(19)" T_Lut="38(38)"/>
+  </SubModule>
+ </SubModule>
+</Module>

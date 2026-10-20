@@ -1,0 +1,25 @@
+PASS pipeline D=293 S=7 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=261 S=7 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=232 S=7 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=207 S=7 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=391 S=7 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=348 S=7 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=310 S=7 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=146 S=8 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=130 S=8 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=116 S=8 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=103 S=8 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=195 S=8 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=174 S=8 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=155 S=8 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=73 S=9 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=65 S=9 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=58 S=9 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=51 S=10 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=97 S=9 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=87 S=9 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=77 S=9 period=8 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=195 S=8 period=11 samples=5120: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS pipeline D=195 S=8 period=1024 samples=513: bit-exact PCM/valid/amp, RAM, mid-cycle timbre/gate, retrigger/reset
+PASS tb_pluck_gain_fold: 21 pitches, four timbres, production gain parameters, original PCM timing, v9 sample equivalence
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_pluck_gain_fold.sv:84: $finish called at 5258280000 (1ps)

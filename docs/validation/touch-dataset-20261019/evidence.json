@@ -1,0 +1,38 @@
+{
+  "original_bitstream": "impl/pnr/synth21_touch_capture_v13.fs",
+  "original_bitstream_sha256": "84d5139d310d7cb148e7bcc1e6ef89331e2fa9cb511b7b39301d6e2e3bdb5ca9",
+  "original_synthesized_module_sha256": "506d61d9d70c174935bdf0bb8c86de9a8b09b9c646c2a3ee016f3cc6b9ebf4c3",
+  "vendor_primitives_sha256": "7db6e9953af24f1233dbc8f58352a1673e91d01bb69656a16ae893a68089f85d",
+  "original_five_sessions": [
+    10,
+    11,
+    13,
+    24,
+    48
+  ],
+  "original_frame_index": 40,
+  "rom_only_intervention_is_diagnostic_not_source_fix": true,
+  "weighted_sum_example": {
+    "session": 11,
+    "frame": 40,
+    "rtl": {
+      "sx": 6832,
+      "sy": 35080,
+      "sw": 121
+    },
+    "old_synthesized": {
+      "sx": 2736,
+      "sy": 6912,
+      "sw": 121
+    }
+  },
+  "model_sources": {
+    "tools/touch_contact_model.py": "6e7ca34004d978081bbff960a820eb4b908ba2296cbc86ecfc80ab826750643b",
+    "tools/analyze_touch_dataset.py": "f25b08a13863a5cf6f09df879172a18ae0b18363687fdb57229ea27a7f4c69cf",
+    "web/board-layout.js": "6770f3c8e0274a85820c263f9fbfe8d52969266a1da6ec34490cc38eda4ca0fd"
+  },
+  "full_bitstream_built_for_fix": false,
+  "hardware_fix_tested": false,
+  "prototype_is_PC_only": true,
+  "independent_position_or_force_ground_truth": false
+}

@@ -1,0 +1,2 @@
+PASS 4371 local component cases: exact cost/count/support masks; maximum cycles=81915; invalid size rejected
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_patch_cover.sv:32: $finish called at 27608740000 (1ps)

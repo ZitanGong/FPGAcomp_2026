@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "all_addresses": 4096,
+  "original_rom_sha256": "2cb2558ea6fd872e7b62eb2860ed4c5f8f1b0a468e6f67093d932243f6e3690f",
+  "source_sha256": "b3af50723d2693d95ed70593f8710656c92e3ee6366cf1ba23c0818944f6f183",
+  "folded_rom_sha256": "dabf054b1e9f2c06cf5462078a20cb085a5c4bdb3dd29ab4dfdc5a7634c660cf",
+  "netlist_sha256": "acc17d995689b1d1deabb55c737419260ee89ca4234560a61dcb7914f6ace9ac",
+  "latency_cycles": 1,
+  "enable_hold_preserved": true
+}

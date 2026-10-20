@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "cases": 720,
+  "stimulus": "three eight-frame windows per trial, reset between windows",
+  "source_sha256": "b4d32fd0800032c346ec5418d5bb3d0caa1cd4fe531747b6231e83b77f2f0e12",
+  "netlist_sha256": "ae744c0ee2f7cb205b93fd7bf975d401145b535ccd1bb4363611d0b6b739dd72"
+}

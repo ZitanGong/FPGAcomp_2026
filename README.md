@@ -1,14 +1,20 @@
 # Tang Mega NEO 138K 实时多音色合成电子乐器
 
+**v15已由用户实板试用认可，固定为当前触摸位置识别基线。** [下载位流](impl/pnr/synth21_touch_patches_v15.fs) · [算法与使用说明](docs/touch-patches-v15.md) · [构建验证清单](docs/validation/touch-patches-v15.json) · [实板反馈记录](docs/validation/touch-patches-v15/hardware-feedback.json)。保留原三排C3—B5，最多十条可视化轨迹；左上热力图、右上触点、下半音频活动柱。**触摸暂不驱动声音**，网页21键和原音频引擎保留。
+
+原始30份记录、邻音双指、同键双指及两次六指的RTL回放和网表检查通过；2026-10-20用户反馈位置识别效果“相当不错，暂时可以做为最终版本”。这是本轮使用体验认可，未声称完成逐项六指极限、绝对坐标或力度精度验收。密集触摸仍受单区域12个活跃电极上限约束。普通setup为0.000ns、hold为+0.125ns，既有HDMI复位recovery违规仍在，完整时序未闭合。存储压缩试验未通过数据时序，未合入此下载文件。
+
+**2026-10-19前期实测分析**：[30份触摸记录、综合偏差和初始分指回放](docs/touch-dataset-20261019.md)。已定位并在源码修正几何查表初始化及加权累加两处综合偏差；旧默认顶层仍为四轨迹、原三排音区。该报告中的初始PC圆形模板未通过六指验收，后续改进见上面的v15说明。下面v12/v13的下载文件仍是原构建，不能视为包含本次源码修正。
+
 **v13数据记录工具（独立诊断构建）**：新增[原始触摸采集与回放](docs/touch-capture-v13.md)，按5/10/20ms记录96帧完整电极数据，再经串口/蓝牙逐帧取回。用于验证下一版邻指分离算法，**当前四点映射算法未修复、未扩展六指**；演奏基线仍为下述v12。新构建的资源、时序和验证状态见v13说明及验证清单。
 
-v13已完成构建与七组自动检查，普通数据setup +1.989 ns、hold +0.124 ns，BSRAM 338/340；既有HDMI复位recovery违规及PR1014仍在，全工程时序未闭合，未实板验证。网页服务启动后访问 `http://localhost:8123/touch-capture.html`，需先切换至诊断位流并断开旧控制台。[构建清单](docs/validation/touch-capture-v13.json)。
+v13已完成构建与七组自动检查，普通数据setup +1.989 ns、hold +0.124 ns，BSRAM 338/340；既有HDMI复位recovery违规及PR1014仍在，全工程时序未闭合。用户现已提供30份实板采集，映射输出缺陷已复现；原构建清单保留构建时的验证状态。网页服务启动后访问 `http://localhost:8123/touch-capture.html`，需先切换至诊断位流并断开旧控制台。[构建清单](docs/validation/touch-capture-v13.json)。
 
-更新日期：2026-10-19。当前本地分支 **`integrate-touch-mapping-v12-20261019`**，在v11（`6a01229`）上整合队友 `10.19映射` 的最新提交 **`5c7609d`**。保留v6–v10音频优化、网页21键与历史位流；未推送，未上板验证。
+更新日期：2026-10-20。当前交付分支 **`10.19映射`**，保留队友提交`5c7609d`及本地v6–v10音频优化、v11/v12整合、v13采集工具，新增v15位置识别基线。[工程入口、依赖和后续接音频说明](docs/project-handoff-v15.md)。旧版本以下历史验证结论不代表v15当前状态。
 
-**当前v12整合候选：合入全连通区域加权及一对一轨迹匹配，单指多电极改善；邻音双指的合并/分裂和四候选容量竞争仍存在。** 生产RTL的468组区域/质心检查及动态用例已复现：中间电极4→5可将C4/D4两点合并；第五候选可能挤掉已有弱手指。四个十字是四个轨迹/声部，不能仅靠增加显示数量解决。[邻指问题分析与图表](docs/touch-neighbours-v12.md)。本次原样合入上游算法，尚未加入分峰或分合迟滞。
+**v12整合基线：合入全连通区域加权及一对一轨迹匹配，单指多电极改善；邻音双指的合并/分裂和四候选容量竞争仍存在。** 生产RTL的468组区域/质心检查及动态用例已复现：中间电极4→5可将C4/D4两点合并；第五候选可能挤掉已有弱手指。四个十字是四个轨迹/声部，不能仅靠增加显示数量解决。[邻指问题分析与图表](docs/touch-neighbours-v12.md)。本次原样合入上游算法，尚未加入分峰或分合迟滞。
 
-触摸发声目前只接钢琴，最多四点；其他音色仍用网页21键，所有音色保持触点可视化。尚未证明整机控制到音频输出总延迟≤10 ms。v11历史分析见[整合报告](docs/touch-integration-v11.md)。
+v12基线的触摸发声只接钢琴，最多四点；其他音色仍用网页21键，所有音色保持触点可视化。尚未证明整机控制到音频输出总延迟≤10 ms。v11历史分析见[整合报告](docs/touch-integration-v11.md)。
 
 当前实现与验证见[v10常量化说明](docs/pluck-gain-fold-v10.md)；音区平衡与试听方法见[v9说明](docs/pluck-balance-v9.md)；流水线见[v8说明](docs/pluck-pipeline-v8.md)，余音参数见[v7说明](docs/pluck-release-v7.md)，网页操作与提前截尾修复见[v6说明](docs/pluck-web-v6.md)。
 
@@ -28,7 +34,8 @@ v12回归：`python tools/check_touch_neighbours.py`；图表：`python tools/re
 | 原外接键盘 | 顶层已移除 74HC165 外接键盘端口，PMOD0 改接触摸板 |
 | 网页21键 | v6支持鼠标、电脑键盘、多点触摸和弦；按住门控、松开余音、750 ms失联释放 |
 | 拨弦尾音 | v6以完整弦周期判静音，采用24位Q16.8内部状态；不再因两个近零采样误关声部 |
-| 触摸演奏映射 | 钢琴最多4触点、3×7自然音区、FCW平滑过渡；位置算法缺陷已复现，尚未校准 |
+| 旧v12触摸演奏 | 钢琴最多4触点、3×7自然音区、FCW平滑过渡；旧定位存在邻指干扰，仅作历史对照 |
+| 当前v15位置识别 | 用户实板试用认可；原三排、最多十条轨迹、初始空载校准；触摸暂不发声，密集区域仍有12电极容量限制 |
 | v2 实机反馈 | HDMI 已能显示热力图；大面积覆盖有时出现芯片红灯，偶尔需重新插接才恢复 |
 | v3 验证 | 功能仿真和 Gowin 全流程构建通过；用户反馈本次手掌覆盖全绿、无错误 |
 | v4 验证 | 100 kHz，28字节快速读取+周期性完整读取；仿真与构建通过，用户反馈正常、灯全绿、回落正常 |
@@ -47,7 +54,8 @@ v12回归：`python tools/check_touch_neighbours.py`；图表：`python tools/re
 
 | 位流 | 用途 |
 | --- | --- |
-| [synth21_touch_capture_v13.fs](impl/pnr/synth21_touch_capture_v13.fs) | 原始触摸短时记录与回放诊断；替代UART旧控制协议，映射仍四点，尚未上板验证 |
+| [synth21_touch_patches_v15.fs](impl/pnr/synth21_touch_patches_v15.fs) | 当前用户认可的位置识别基线；十轨迹、原三排、空载校准；触摸暂不发声，网页21键保留。setup 0.000ns余量紧，既有HDMI复位违规仍在 |
+| [synth21_touch_capture_v13.fs](impl/pnr/synth21_touch_capture_v13.fs) | 已用于30份实板记录；映射仍四点且有已确认的综合偏差，不含本次源码修正 |
 | [synth21_touch_audio_integrated_v12.fs](impl/pnr/synth21_touch_audio_integrated_v12.fs) | 最新上游连通分组/匹配＋本地音频；数据时序通过，仍有HDMI复位违规，邻指干扰未修复 |
 | [synth21_touch_audio_integrated_v11.fs](impl/pnr/synth21_touch_audio_integrated_v11.fs) | 触摸钢琴＋v10拨弦整合候选；数据时序通过，尚有HDMI复位违规，未上板 |
 | [synth21_pluck_gain_fold_v10.fs](impl/pnr/synth21_pluck_gain_fold_v10.fs) | 保留的幅度常量化对照版；声音与v9的数字测试输出一致，待上板 |
@@ -65,9 +73,9 @@ v12回归：`python tools/check_touch_neighbours.py`；图表：`python tools/re
 
 1. 断电，拔掉原外接键盘，断开 STM32 到触摸板的六根 I²C 信号线，按下表连接触摸板。
 2. 保留 PCM5102 和蓝牙接线，连接下载器与 HDMI，上电时先不要碰面板。
-3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载 v12整合候选，先不覆盖 Flash。逻辑优化对照使用保留的v9，音区平衡对照使用v8；触摸显示对照可用v5_200k。
-4. 下载后保持供电。SRAM 程序断电丢失，重新上电后须再次下载。等九灯全绿，再轻触、滑动和手掌覆盖测试。
-5. v12默认钢琴，停止自动演奏后触摸可发声；定位原算法尚有已知偏差。测试拨弦时用 Edge/Chrome 打开 `http://localhost:8123/`，连接蓝牙并选择“拨弦”，在网页21键按住/松开；快捷键低音 `ZXCVBNM`、中音 `ASDFGHJ`、高音 `QWERTYU`。网页按键优先于触摸；其他音色下HDMI仍显示触点。
+3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载v15位置识别基线。v12保留为旧触摸演奏对照，触摸采集问题可回退到v5_200k。
+4. 下载后保持供电。SRAM程序断电丢失，重新上电后须再次下载。v15先保持面板空载，等左上九灯及右上校准小灯变绿，再按[v15测试顺序](docs/touch-patches-v15.md)检查单指、邻音双指、同键两指及六指。
+5. v15的触摸仅显示位置。测试声音时用Edge/Chrome打开 `http://localhost:8123/`，连接蓝牙选择音色，在网页21键按住/松开；快捷键低音 `ZXCVBNM`、中音 `ASDFGHJ`、高音 `QWERTYU`。v12旧基线停止自动演奏后可触摸弹钢琴，但定位仍有已知问题。
 6. 长按板载 **KEY0 约1秒**仍可启动原自动演奏。KEY0 短按切音色，KEY1/KEY2 短按调音量，自动演奏时长按 KEY1/KEY2 切曲。
 
 v12大小 **42,340,874字节**，SHA-256：
@@ -76,7 +84,7 @@ v12大小 **42,340,874字节**，SHA-256：
 6f2d8513e3dae62ff2f8e926e1046c6c9b75728e1d5b78b4c9abd5b57841376b
 ```
 
-v12普通setup +0.128 ns、hold +0.124 ns；既有HDMI RESET recovery最差−2.216 ns，完整时序未收敛。BSRAM **322/340**，剩余18块。未上板，未推送；保留最新上游算法，尚未修复邻指干扰。见[邻指分析](docs/touch-neighbours-v12.md)及[构建记录](docs/validation/touch-integration-v12.json)。
+v12历史构建：普通setup +0.128 ns、hold +0.124 ns；既有HDMI RESET recovery最差−2.216 ns，完整时序未收敛。BSRAM **322/340**，剩余18块。该版保留当时的上游算法，邻指干扰未修复；当前定位请使用v15。见[邻指分析](docs/touch-neighbours-v12.md)及[构建记录](docs/validation/touch-integration-v12.json)。
 
 v11大小 **42,340,874字节**，SHA-256：
 

@@ -1,0 +1,7 @@
+REPLAY case=0 gate_count=1 rtl_count=1 gate_points=00000000000000011c920 rtl_points=00000000000000011c920 cycles=497
+REPLAY case=1 gate_count=1 rtl_count=1 gate_points=00000000000000010e121 rtl_points=00000000000000010e121 cycles=827
+REPLAY case=2 gate_count=1 rtl_count=1 gate_points=0000000000000001d8d28 rtl_points=0000000000000001d8d28 cycles=827
+REPLAY case=3 gate_count=1 rtl_count=1 gate_points=00000000000000012f119 rtl_points=00000000000000012f119 cycles=1157
+REPLAY case=4 gate_count=4 rtl_count=4 gate_points=8acf871c48276253f85f5 rtl_points=8acf871c48276253f85f5 cycles=1593
+PASS synthesized mapper replay completed (differences are diagnostic evidence)
+sim_out/touch_dataset_20261019/tb_geometry_gate.sv:38: $finish called at 99220000 (1ps)

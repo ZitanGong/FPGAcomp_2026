@@ -1,0 +1,2 @@
+PASS web audio top: actual UART, chord, PCM output, release tail, autoplay, STOP, PCM5102 clocks
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_web_audio_top.sv:65: $finish called at 5539586980 (1ps)

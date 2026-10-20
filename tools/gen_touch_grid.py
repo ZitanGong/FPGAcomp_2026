@@ -26,4 +26,14 @@ for r in range(3):
 for x,y,ch in [(690,337,'0'),(1228,330,'X'),(688,21,'Y'),(666,48,'5'),(678,48,'7'),(690,48,'5')]: text(x,y,ch)
 for i in range(4): text(738+i*110,23,str(i+1))
 (ROOT/'rom/touch_grid.hex').write_text(''.join(f'{v:x}\n' for v in pixels))
+# Separate ten-track legend; preserve the legacy ROM byte-for-byte.
+for ch,rows in {
+    '6':['01110','10000','10000','11110','10001','10001','01110'],
+    '8':['01110','10001','10001','01110','10001','10001','01110'],
+    '9':['01110','10001','10001','01111','00001','00001','01110']
+}.items():FONT[ch]=int(''.join(rows),2)
+for y in range(21,38):
+    for x in range(736,1190):put(x,y,0)
+for i in range(10):text(738+i*46,23,str(i))
+(ROOT/'rom/touch_grid10.hex').write_text(''.join(f'{v:x}\n' for v in pixels))
 print('PASS static coordinate grid ROM: 640 x 360 x 2 bits')

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="tilegrid_probe" T_Register="436(0)" T_Alu="234(0)" T_Lut="645(0)" T_Bsram="4(0)">
+ <SubModule name="render" Register="436" Alu="234" Lut="645" Bsram="4" T_Register="436(436)" T_Alu="234(234)" T_Lut="645(645)" T_Bsram="4(4)"/>
+</Module>

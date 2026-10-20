@@ -1,0 +1,350 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "full_bitstream_built": false,
+  "frames": 2880,
+  "maximum_real_component_cells": 7,
+  "sessions": [
+    {
+      "session": 8,
+      "annotation": {
+        "scenario": "空载",
+        "expectedFingers": 0,
+        "note": "空载1 10ms"
+      },
+      "integer_count_histogram": {
+        "0": 96
+      }
+    },
+    {
+      "session": 9,
+      "annotation": {
+        "scenario": "空载",
+        "expectedFingers": 0,
+        "note": "空载2 10ms"
+      },
+      "integer_count_histogram": {
+        "0": 96
+      }
+    },
+    {
+      "session": 10,
+      "annotation": {
+        "scenario": "单指固定位置",
+        "expectedFingers": 1,
+        "note": "左手 C4 只触发一个电极E16"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 11,
+      "annotation": {
+        "scenario": "单指固定位置",
+        "expectedFingers": 1,
+        "note": "左手 C4 触发多个电极"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 12,
+      "annotation": {
+        "scenario": "单指固定位置",
+        "expectedFingers": 1,
+        "note": "右手 B4 触发一个电极E96"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 13,
+      "annotation": {
+        "scenario": "单指固定位置",
+        "expectedFingers": 1,
+        "note": "右手 B4 触发多个电极"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 15,
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 轻 单个电极E16"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 16,
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 中 单个电极E16"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 17,
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 重 单个电极E16"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 18,
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 轻 多个电极"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 19,
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 中 多个电极"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 20,
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 重 多个电极"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 21,
+      "annotation": {
+        "scenario": "单指移动",
+        "expectedFingers": 1,
+        "note": "食指从F4到B4"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 22,
+      "annotation": {
+        "scenario": "单指移动",
+        "expectedFingers": 1,
+        "note": "食指从C4到F4"
+      },
+      "integer_count_histogram": {
+        "1": 96
+      }
+    },
+    {
+      "session": 23,
+      "annotation": {
+        "scenario": "邻音双指同时落下",
+        "expectedFingers": 2,
+        "note": "左手C4 C3"
+      },
+      "integer_count_histogram": {
+        "2": 96
+      }
+    },
+    {
+      "session": 24,
+      "annotation": {
+        "scenario": "邻音双指同时落下",
+        "expectedFingers": 2,
+        "note": "左手C4 D4"
+      },
+      "integer_count_histogram": {
+        "2": 96
+      }
+    },
+    {
+      "session": 26,
+      "annotation": {
+        "scenario": "邻音双指同时落下",
+        "expectedFingers": 2,
+        "note": "右手B4 B3"
+      },
+      "integer_count_histogram": {
+        "2": 96
+      }
+    },
+    {
+      "session": 30,
+      "annotation": {
+        "scenario": "邻音双指同时落下",
+        "expectedFingers": 2,
+        "note": "右手B4 A4"
+      },
+      "integer_count_histogram": {
+        "2": 96
+      }
+    },
+    {
+      "session": 35,
+      "annotation": {
+        "scenario": "邻音双指先后落下",
+        "expectedFingers": 2,
+        "note": "右手B4 A4"
+      },
+      "integer_count_histogram": {
+        "1": 61,
+        "2": 35
+      }
+    },
+    {
+      "session": 37,
+      "annotation": {
+        "scenario": "邻音双指先后落下",
+        "expectedFingers": 2,
+        "note": "右手先B4后B3"
+      },
+      "integer_count_histogram": {
+        "1": 63,
+        "2": 33
+      }
+    },
+    {
+      "session": 38,
+      "annotation": {
+        "scenario": "邻音双指先后落下",
+        "expectedFingers": 2,
+        "note": "左手先C4后C3"
+      },
+      "integer_count_histogram": {
+        "1": 58,
+        "2": 38
+      }
+    },
+    {
+      "session": 39,
+      "annotation": {
+        "scenario": "邻音双指先后落下",
+        "expectedFingers": 2,
+        "note": "左手先C4后D4"
+      },
+      "integer_count_histogram": {
+        "1": 46,
+        "2": 50
+      }
+    },
+    {
+      "session": 40,
+      "annotation": {
+        "scenario": "一指固定、一指移动",
+        "expectedFingers": 2,
+        "note": "左手固定C4右手F4到B4"
+      },
+      "integer_count_histogram": {
+        "2": 96
+      }
+    },
+    {
+      "session": 43,
+      "annotation": {
+        "scenario": "一指固定、一指移动",
+        "expectedFingers": 2,
+        "note": "右手固定B3左手F3到C3"
+      },
+      "integer_count_histogram": {
+        "2": 96
+      }
+    },
+    {
+      "session": 44,
+      "annotation": {
+        "scenario": "双指抬一留一",
+        "expectedFingers": 2,
+        "note": "留C4抬D4"
+      },
+      "integer_count_histogram": {
+        "2": 70,
+        "1": 26
+      }
+    },
+    {
+      "session": 45,
+      "annotation": {
+        "scenario": "双指抬一留一",
+        "expectedFingers": 2,
+        "note": "留B4抬B3"
+      },
+      "integer_count_histogram": {
+        "2": 51,
+        "1": 45
+      }
+    },
+    {
+      "session": 46,
+      "annotation": {
+        "scenario": "同键双指",
+        "expectedFingers": 2,
+        "note": "D4"
+      },
+      "integer_count_histogram": {
+        "2": 96
+      }
+    },
+    {
+      "session": 47,
+      "annotation": {
+        "scenario": "同键双指",
+        "expectedFingers": 2,
+        "note": "B3"
+      },
+      "integer_count_histogram": {
+        "2": 96
+      }
+    },
+    {
+      "session": 48,
+      "annotation": {
+        "scenario": "六指和弦",
+        "expectedFingers": 6,
+        "note": "C5B5D4A4E3G3"
+      },
+      "integer_count_histogram": {
+        "6": 96
+      }
+    },
+    {
+      "session": 49,
+      "annotation": {
+        "scenario": "六指和弦",
+        "expectedFingers": 6,
+        "note": "C5B5D4A4E3G3第二次"
+      },
+      "integer_count_histogram": {
+        "6": 96
+      }
+    }
+  ],
+  "source_sha256": {
+    "src/touch/touch_patch_cover.v": "bb0fae6da51e753364a3e9e8a765d0b00623a546058b31517764ee87a9dbb672",
+    "src/touch/touch_patch_detector.v": "302975979f18516fdb6479e44e649afbf5df5486abcf65e7848d1a88dfc4c2ac",
+    "src/touch/touch_patch_tables.vh": "a88b2056ba1348c77c1fd31a2de9bd204d862f4280726d4626d811eeafc9ad1c"
+  }
+}

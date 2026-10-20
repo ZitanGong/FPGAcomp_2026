@@ -1,0 +1,39 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "src/touch/touch_patch_cover.v"
+add new file: "src/touch/touch_patch_detector.v"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_cover.v'
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v":11)
+Back to file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v":11)
+Compiling module 'touch_patch_detector'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v":4)
+Extracting RAM for identifier 'level'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v":19)
+Extracting RAM for identifier 'global_index'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v":20)
+Extracting RAM for identifier 'local_index'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v":21)
+Compiling module 'touch_patch_cover'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_cover.v":6)
+Extracting RAM for identifier 'dp'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_cover.v":34)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 7("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_cover.v":52)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 7("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_cover.v":59)
+NOTE  (EX0101) : Current top module is "touch_patch_detector"
+[5%] Running netlist conversion ...
+WARN  (CV0020) : Input healthy[66:63] is unused("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_patch_detector.v":6)
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\impl\gwsynthesis\touch_patch_detector_v15probe.vg" completed
+[100%] Generate report file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\impl\gwsynthesis\touch_patch_detector_v15probe_syn.rpt.html" completed
+GowinSynthesis finish

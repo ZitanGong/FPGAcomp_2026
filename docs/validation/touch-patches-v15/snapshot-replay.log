@@ -1,0 +1,2 @@
+PASS snapshot: active level bank immutable; commits during work coalesce to latest pending frame, both complete outputs exact
+sim/tb_touch_patch_snapshot.sv:62: $finish called at 547840000 (1ps)

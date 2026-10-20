@@ -1,0 +1,57 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "src/touch/touch_piano.v"
+add new file: "sim_out/touch_dataset_20261019/touch_probe_top.v"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v'
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch_dataset_20261019\touch_probe_top.v'
+WARN  (EX3073) : Port 'gate' remains unconnected for this instance("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch_dataset_20261019\touch_probe_top.v":5)
+Compiling module 'touch_probe_top'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch_dataset_20261019\touch_probe_top.v":1)
+Compiling module 'touch_piano'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":1)
+Extracting RAM for identifier 'age'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":141)
+Extracting RAM for identifier 'level'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":146)
+Extracting RAM for identifier 'scale'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":148)
+Extracting RAM for identifier 'ux'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":156)
+Extracting RAM for identifier 'uy'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":156)
+Extracting RAM for identifier 'strength'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":157)
+Extracting RAM for identifier 'weight'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":158)
+Extracting RAM for identifier 'link'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":159)
+Extracting RAM for identifier 'fx'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":161)
+Extracting RAM for identifier 'fy'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":161)
+Extracting RAM for identifier 'lx'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":164)
+Extracting RAM for identifier 'ly'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":164)
+Extracting RAM for identifier 'mx'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":164)
+Extracting RAM for identifier 'my'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":164)
+Extracting RAM for identifier 'lim'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":165)
+Extracting RAM for identifier 'run'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":166)
+Extracting RAM for identifier 'still'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":166)
+Extracting RAM for identifier 'col'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":170)
+Extracting RAM for identifier 'row'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":171)
+WARN  (EX3791) : Expression size 14 truncated to fit in target size 13("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":208)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 5("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":213)
+WARN  (EX3791) : Expression size 18 truncated to fit in target size 17("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":329)
+WARN  (EX3791) : Expression size 18 truncated to fit in target size 17("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":330)
+WARN  (EX3791) : Expression size 15 truncated to fit in target size 14("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":409)
+WARN  (EX3791) : Expression size 15 truncated to fit in target size 14("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":410)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 8("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\touch\touch_piano.v":231)
+NOTE  (EX0101) : Current top module is "touch_probe_top"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\impl\gwsynthesis\touch_mapper_verified_v14probe.vg" completed
+[100%] Generate report file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\impl\gwsynthesis\touch_mapper_verified_v14probe_syn.rpt.html" completed
+GowinSynthesis finish

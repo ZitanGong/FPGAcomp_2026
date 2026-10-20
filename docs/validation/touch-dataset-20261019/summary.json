@@ -1,0 +1,2008 @@
+{
+  "source": "user hardware captures; PC prototype output is not FPGA validation",
+  "quick": false,
+  "original_octaves": "C3-B5, three rows",
+  "sessions": 30,
+  "frames": 2880,
+  "calibration_sessions": [
+    10,
+    11,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "idle_calibration_session": 8,
+  "extra_contact_penalty": 250.2134002315341,
+  "same_note_trials_kept_separate": true,
+  "detector_uses_note_labels": false,
+  "coordinate_accuracy_ground_truth": false,
+  "development_data_not_unseen_validation": true,
+  "sessions_detail": [
+    {
+      "session": 8,
+      "file": "touch-hardware-8-2026-10-19T11-13-17-379Z.json",
+      "sha256": "e087d96115335ed94c79f8eedb3abf8eb5d884e298b5e1aaa211f0ba09b6800c",
+      "annotation": {
+        "scenario": "空载",
+        "expectedFingers": 0,
+        "note": "空载1 10ms"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "空载",
+          "expectedFingers": 0,
+          "note": "空载1 10ms"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "0": 96
+      },
+      "prototype_count_histogram": {
+        "0": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 0,
+      "signal_sum_median": 1.0,
+      "signal_peak_median": 1.0
+    },
+    {
+      "session": 9,
+      "file": "touch-hardware-9-2026-10-19T11-14-55-120Z.json",
+      "sha256": "0694c55b9f5f276dbfcbba1c49b90fc57afc30d78e1ef316347478d792b9b5dd",
+      "annotation": {
+        "scenario": "空载",
+        "expectedFingers": 0,
+        "note": "空载2 10ms"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "空载",
+          "expectedFingers": 0,
+          "note": "空载2 10ms"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "0": 96
+      },
+      "prototype_count_histogram": {
+        "0": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 0,
+      "signal_sum_median": 1.0,
+      "signal_peak_median": 1.0
+    },
+    {
+      "session": 10,
+      "file": "touch-hardware-10-2026-10-19T11-16-47-943Z.json",
+      "sha256": "25f5952bc2db497f9af5c134fee7e6c7b44bc33f157462fea6c82823912044f8",
+      "annotation": {
+        "scenario": "单指固定位置",
+        "expectedFingers": 1,
+        "note": "左手 C4 只触发一个电极E16"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指固定位置",
+          "expectedFingers": 1,
+          "note": "左手 C4 只触发一个电极E16"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": true,
+      "old_count_histogram": {
+        "1": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 70,
+      "signal_sum_median": 68.0,
+      "signal_peak_median": 63.0
+    },
+    {
+      "session": 11,
+      "file": "touch-hardware-11-2026-10-19T11-18-02-148Z.json",
+      "sha256": "b3246464a238fba4176925259639b6ab00d2ba641bde90e4245e31f9c8f13863",
+      "annotation": {
+        "scenario": "单指固定位置",
+        "expectedFingers": 1,
+        "note": "左手 C4 触发多个电极"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指固定位置",
+          "expectedFingers": 1,
+          "note": "左手 C4 触发多个电极"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": true,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 39,
+      "signal_sum_median": 133.0,
+      "signal_peak_median": 38.0
+    },
+    {
+      "session": 12,
+      "file": "touch-hardware-12-2026-10-19T11-20-46-309Z.json",
+      "sha256": "c1b4b7985cf77542fb50643ad4bdcd52ad0665d51b35a304c7c9ffd62a1ffc88",
+      "annotation": {
+        "scenario": "单指固定位置",
+        "expectedFingers": 1,
+        "note": "右手 B4 触发一个电极E96"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指固定位置",
+          "expectedFingers": 1,
+          "note": "右手 B4 触发一个电极E96"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "1": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 82,
+      "signal_sum_median": 63.5,
+      "signal_peak_median": 60.0
+    },
+    {
+      "session": 13,
+      "file": "touch-hardware-13-2026-10-19T11-21-47-134Z.json",
+      "sha256": "d392f90786050d1698dd5e82c49a15a6e88a4b976b0eac36c92e479e267b8148",
+      "annotation": {
+        "scenario": "单指固定位置",
+        "expectedFingers": 1,
+        "note": "右手 B4 触发多个电极"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指固定位置",
+          "expectedFingers": 1,
+          "note": "右手 B4 触发多个电极"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 52,
+      "signal_sum_median": 118.0,
+      "signal_peak_median": 44.0
+    },
+    {
+      "session": 15,
+      "file": "touch-hardware-15-2026-10-19T11-27-54-270Z.json",
+      "sha256": "d4ee0784a6bf55cf659efcbc776d798e13b2143e18b1cecd9b01442118837a50",
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 轻 单个电极E16"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指轻中重",
+          "expectedFingers": 1,
+          "note": "C4 食指 轻 单个电极E16"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": true,
+      "old_count_histogram": {
+        "1": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 39,
+      "signal_sum_median": 33.0,
+      "signal_peak_median": 29.0
+    },
+    {
+      "session": 16,
+      "file": "touch-hardware-16-2026-10-19T11-35-58-916Z.json",
+      "sha256": "bdd010ed5df3e1484130c65c055d15ef50561430e41eb01229b8b87913647b60",
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 中 单个电极E16"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指轻中重",
+          "expectedFingers": 1,
+          "note": "C4 食指 中 单个电极E16"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": true,
+      "old_count_histogram": {
+        "1": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 72,
+      "signal_sum_median": 66.5,
+      "signal_peak_median": 63.5
+    },
+    {
+      "session": 17,
+      "file": "touch-hardware-17-2026-10-19T12-08-44-004Z.json",
+      "sha256": "b40387f3c9bf542efa6933d763f29726b872f3cbe14358c75e823dcdd01b6733",
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 重 单个电极E16"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指轻中重",
+          "expectedFingers": 1,
+          "note": "C4 食指 重 单个电极E16"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": true,
+      "old_count_histogram": {
+        "1": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 81,
+      "signal_sum_median": 78.0,
+      "signal_peak_median": 71.0
+    },
+    {
+      "session": 18,
+      "file": "touch-hardware-18-2026-10-19T12-09-51-954Z.json",
+      "sha256": "f4f3bc1fa4d8c0711c433c1e5f441747cbd56f8fec49826a8d6581dd59863138",
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 轻 多个电极"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指轻中重",
+          "expectedFingers": 1,
+          "note": "C4 食指 轻 多个电极"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": true,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 35,
+      "signal_sum_median": 108.5,
+      "signal_peak_median": 32.0
+    },
+    {
+      "session": 19,
+      "file": "touch-hardware-19-2026-10-19T12-10-40-314Z.json",
+      "sha256": "f9d329c785f141f18158d96170806e33819c229fbb26a6e3265426852aa1f830",
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 中 多个电极"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指轻中重",
+          "expectedFingers": 1,
+          "note": "C4 食指 中 多个电极"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": true,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "1": 91,
+        "2": 5
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 0.9479166666666666,
+      "peak_delta": 57,
+      "signal_sum_median": 185.0,
+      "signal_peak_median": 54.0
+    },
+    {
+      "session": 20,
+      "file": "touch-hardware-20-2026-10-19T12-11-29-117Z.json",
+      "sha256": "b4a84b2ab403142073edcaccf1dd01473318bf1a4a521e190a3c781590f1a7c6",
+      "annotation": {
+        "scenario": "单指轻中重",
+        "expectedFingers": 1,
+        "note": "C4 食指 重 多个电极"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指轻中重",
+          "expectedFingers": 1,
+          "note": "C4 食指 重 多个电极"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": true,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 83,
+      "signal_sum_median": 245.0,
+      "signal_peak_median": 81.0
+    },
+    {
+      "session": 21,
+      "file": "touch-hardware-21-2026-10-19T12-13-15-445Z.json",
+      "sha256": "509564fa0f0aeaefd7d2b0f66115af3d5d992ca5e0ad2c732c3a8c2e45b7e745",
+      "annotation": {
+        "scenario": "单指移动",
+        "expectedFingers": 1,
+        "note": "食指从F4到B4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指移动",
+          "expectedFingers": 1,
+          "note": "食指从F4到B4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "3": 48,
+        "1": 11,
+        "2": 35,
+        "4": 2
+      },
+      "prototype_count_histogram": {
+        "1": 94,
+        "2": 2
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 0.9791666666666666,
+      "peak_delta": 64,
+      "signal_sum_median": 94.0,
+      "signal_peak_median": 52.5
+    },
+    {
+      "session": 22,
+      "file": "touch-hardware-22-2026-10-19T12-14-07-188Z.json",
+      "sha256": "72ab75ed68ea019393ade885fd9098c525d71ffc9babf00221afee951afb3a18",
+      "annotation": {
+        "scenario": "单指移动",
+        "expectedFingers": 1,
+        "note": "食指从C4到F4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "单指移动",
+          "expectedFingers": 1,
+          "note": "食指从C4到F4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 28,
+        "3": 16,
+        "2": 37,
+        "1": 15
+      },
+      "prototype_count_histogram": {
+        "1": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 69,
+      "signal_sum_median": 104.0,
+      "signal_peak_median": 54.0
+    },
+    {
+      "session": 23,
+      "file": "touch-hardware-23-2026-10-19T12-15-25-810Z.json",
+      "sha256": "71fcd446611ba9b3758a422f20dcb19c65c7ba1da38f819e604e84803acfb74a",
+      "annotation": {
+        "scenario": "邻音双指同时落下",
+        "expectedFingers": 2,
+        "note": "左手C4 C3"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "邻音双指同时落下",
+          "expectedFingers": 2,
+          "note": "左手C4 C3"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 95,
+        "3": 1
+      },
+      "prototype_count_histogram": {
+        "3": 42,
+        "4": 54
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 0.0,
+      "peak_delta": 93,
+      "signal_sum_median": 396.0,
+      "signal_peak_median": 90.0
+    },
+    {
+      "session": 24,
+      "file": "touch-hardware-24-2026-10-19T12-16-27-426Z.json",
+      "sha256": "a1c0250542e076db93e18f23a052252233c2071a104786a7d1ddafcaa1a179b2",
+      "annotation": {
+        "scenario": "邻音双指同时落下",
+        "expectedFingers": 2,
+        "note": "左手C4 D4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "邻音双指同时落下",
+          "expectedFingers": 2,
+          "note": "左手C4 D4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "2": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 74,
+      "signal_sum_median": 301.0,
+      "signal_peak_median": 70.0
+    },
+    {
+      "session": 26,
+      "file": "touch-hardware-26-2026-10-19T12-17-56-194Z.json",
+      "sha256": "b45e0e89bbfde9ffa2271ef5590aa7e40503de64b1efd8678531bc4b36ba1f6b",
+      "annotation": {
+        "scenario": "邻音双指同时落下",
+        "expectedFingers": 2,
+        "note": "右手B4 B3"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "邻音双指同时落下",
+          "expectedFingers": 2,
+          "note": "右手B4 B3"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "2": 17,
+        "3": 79
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 0.17708333333333334,
+      "peak_delta": 72,
+      "signal_sum_median": 325.5,
+      "signal_peak_median": 68.0
+    },
+    {
+      "session": 30,
+      "file": "touch-hardware-30-2026-10-19T12-21-19-023Z.json",
+      "sha256": "5069d42293a36f51420066b1b56d34170d6ae8e0cd29275860b568dfd81cd0bb",
+      "annotation": {
+        "scenario": "邻音双指同时落下",
+        "expectedFingers": 2,
+        "note": "右手B4 A4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "邻音双指同时落下",
+          "expectedFingers": 2,
+          "note": "右手B4 A4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "2": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 101,
+      "signal_sum_median": 311.5,
+      "signal_peak_median": 97.0
+    },
+    {
+      "session": 35,
+      "file": "touch-hardware-35-2026-10-19T12-25-10-976Z.json",
+      "sha256": "1c5db33906a885e1982c4d5ef3e58ce3bb60655d317097ab4a0f489e2943ba92",
+      "annotation": {
+        "scenario": "邻音双指先后落下",
+        "expectedFingers": 2,
+        "note": "右手B4 A4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "邻音双指先后落下",
+          "expectedFingers": 2,
+          "note": "右手B4 A4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "3": 61,
+        "4": 35
+      },
+      "prototype_count_histogram": {
+        "1": 61,
+        "2": 35
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": null,
+      "peak_delta": 98,
+      "signal_sum_median": 150.0,
+      "signal_peak_median": 88.0
+    },
+    {
+      "session": 37,
+      "file": "touch-hardware-37-2026-10-19T12-27-04-429Z.json",
+      "sha256": "f6dc65c2f2e02d19c7477b2c3056396ef098c89f9ce295ca56e3d0db93da150f",
+      "annotation": {
+        "scenario": "邻音双指先后落下",
+        "expectedFingers": 2,
+        "note": "右手先B4后B3"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "邻音双指先后落下",
+          "expectedFingers": 2,
+          "note": "右手先B4后B3"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "3": 64,
+        "4": 32
+      },
+      "prototype_count_histogram": {
+        "1": 63,
+        "2": 33
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": null,
+      "peak_delta": 106,
+      "signal_sum_median": 153.0,
+      "signal_peak_median": 94.5
+    },
+    {
+      "session": 38,
+      "file": "touch-hardware-38-2026-10-19T12-27-59-614Z.json",
+      "sha256": "eeaa5a4999843cfa04ef78a8cdaa8aab662ab37f2217dcc69c345fbbadf8a98b",
+      "annotation": {
+        "scenario": "邻音双指先后落下",
+        "expectedFingers": 2,
+        "note": "左手先C4后C3"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "邻音双指先后落下",
+          "expectedFingers": 2,
+          "note": "左手先C4后C3"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "1": 48,
+        "2": 12,
+        "3": 20,
+        "4": 16
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": null,
+      "peak_delta": 99,
+      "signal_sum_median": 206.0,
+      "signal_peak_median": 97.0
+    },
+    {
+      "session": 39,
+      "file": "touch-hardware-39-2026-10-19T12-29-17-839Z.json",
+      "sha256": "39fab42b3cf0ba52b4389c3a2dce882431397a795b9db7f27108c442334169a0",
+      "annotation": {
+        "scenario": "邻音双指先后落下",
+        "expectedFingers": 2,
+        "note": "左手先C4后D4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "邻音双指先后落下",
+          "expectedFingers": 2,
+          "note": "左手先C4后D4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 95,
+        "3": 1
+      },
+      "prototype_count_histogram": {
+        "1": 46,
+        "2": 50
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": null,
+      "peak_delta": 71,
+      "signal_sum_median": 243.0,
+      "signal_peak_median": 61.0
+    },
+    {
+      "session": 40,
+      "file": "touch-hardware-40-2026-10-19T12-30-26-960Z.json",
+      "sha256": "1cb466474aceb55ab18aeff4522bb708911466ce3f8fdea0185446534dce699e",
+      "annotation": {
+        "scenario": "一指固定、一指移动",
+        "expectedFingers": 2,
+        "note": "左手固定C4右手F4到B4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "一指固定、一指移动",
+          "expectedFingers": 2,
+          "note": "左手固定C4右手F4到B4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 94,
+        "3": 2
+      },
+      "prototype_count_histogram": {
+        "2": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 98,
+      "signal_sum_median": 283.0,
+      "signal_peak_median": 52.0
+    },
+    {
+      "session": 43,
+      "file": "touch-hardware-43-2026-10-19T12-32-31-159Z.json",
+      "sha256": "b0d97a362dcc03422e3479f0d92a683e82e2bb40e3118aeb7897698ce791bdb0",
+      "annotation": {
+        "scenario": "一指固定、一指移动",
+        "expectedFingers": 2,
+        "note": "右手固定B3左手F3到C3"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "一指固定、一指移动",
+          "expectedFingers": 2,
+          "note": "右手固定B3左手F3到C3"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 95,
+        "3": 1
+      },
+      "prototype_count_histogram": {
+        "2": 40,
+        "3": 55,
+        "4": 1
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 0.4166666666666667,
+      "peak_delta": 80,
+      "signal_sum_median": 308.5,
+      "signal_peak_median": 74.0
+    },
+    {
+      "session": 44,
+      "file": "touch-hardware-44-2026-10-19T12-33-50-172Z.json",
+      "sha256": "83dd7978253e91b881aba3573e7cdb46291b030eefc6a4c408c4b736592e5532",
+      "annotation": {
+        "scenario": "双指抬一留一",
+        "expectedFingers": 2,
+        "note": "留C4抬D4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "双指抬一留一",
+          "expectedFingers": 2,
+          "note": "留C4抬D4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 69,
+        "3": 27
+      },
+      "prototype_count_histogram": {
+        "3": 70,
+        "2": 21,
+        "1": 5
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": null,
+      "peak_delta": 75,
+      "signal_sum_median": 227.0,
+      "signal_peak_median": 69.0
+    },
+    {
+      "session": 45,
+      "file": "touch-hardware-45-2026-10-19T12-34-36-419Z.json",
+      "sha256": "fbeb047c55e6ce91d1c88795462796777c06baa05ac963ddfff5a9d8a972d57b",
+      "annotation": {
+        "scenario": "双指抬一留一",
+        "expectedFingers": 2,
+        "note": "留B4抬B3"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "双指抬一留一",
+          "expectedFingers": 2,
+          "note": "留B4抬B3"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "2": 50,
+        "3": 1,
+        "1": 45
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": null,
+      "peak_delta": 94,
+      "signal_sum_median": 332.0,
+      "signal_peak_median": 83.0
+    },
+    {
+      "session": 46,
+      "file": "touch-hardware-46-2026-10-19T12-35-46-685Z.json",
+      "sha256": "2efe88ec7c063de729a59faa624a950d5d5d0001bdf526d9f5174a0d13e473d9",
+      "annotation": {
+        "scenario": "同键双指",
+        "expectedFingers": 2,
+        "note": "D4"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "同键双指",
+          "expectedFingers": 2,
+          "note": "D4"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "2": 96
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 1.0,
+      "peak_delta": 75,
+      "signal_sum_median": 237.0,
+      "signal_peak_median": 71.0
+    },
+    {
+      "session": 47,
+      "file": "touch-hardware-47-2026-10-19T12-36-23-270Z.json",
+      "sha256": "e8f53b41fb6dd4c204def08b170c106998ee5620a80ff04a3bfbe7eab72646f1",
+      "annotation": {
+        "scenario": "同键双指",
+        "expectedFingers": 2,
+        "note": "B3"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "同键双指",
+          "expectedFingers": 2,
+          "note": "B3"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "4": 93,
+        "3": 3
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 0.0,
+      "peak_delta": 91,
+      "signal_sum_median": 375.5,
+      "signal_peak_median": 89.0
+    },
+    {
+      "session": 48,
+      "file": "touch-hardware-48-2026-10-19T12-37-43-925Z.json",
+      "sha256": "466a0486415e104b14a98b7b3391c0cd5ddef5ab5234760341d7a86f72d90868",
+      "annotation": {
+        "scenario": "六指和弦",
+        "expectedFingers": 6,
+        "note": "C5B5D4A4E3G3"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "六指和弦",
+          "expectedFingers": 6,
+          "note": "C5B5D4A4E3G3"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 96
+      },
+      "prototype_count_histogram": {
+        "6": 82,
+        "7": 14
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 0.8541666666666666,
+      "peak_delta": 96,
+      "signal_sum_median": 782.0,
+      "signal_peak_median": 92.0
+    },
+    {
+      "session": 49,
+      "file": "touch-hardware-49-2026-10-19T12-38-22-872Z.json",
+      "sha256": "677f943dcac80c15615d36af50045f11326167b21fa4a97822b5a7c64dc0fd13",
+      "annotation": {
+        "scenario": "六指和弦",
+        "expectedFingers": 6,
+        "note": "C5B5D4A4E3G3第二次"
+      },
+      "quality": {
+        "source": "hardware",
+        "annotation": {
+          "scenario": "六指和弦",
+          "expectedFingers": 6,
+          "note": "C5B5D4A4E3G3第二次"
+        },
+        "frames": 96,
+        "span_ms": 950.0,
+        "min_interval_ms": 10.0,
+        "max_interval_ms": 10.0,
+        "missing_frames": 0,
+        "duplicate_snapshots_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "invalid_or_stale_frames_per_chip": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "idle_calibration": false,
+        "channels_with_valid_samples": 108,
+        "limitations": [
+          "No physical force/position or true finger-count accuracy without ground truth",
+          "age timestamps describe validated FPGA commit, not MPR internal conversion time",
+          "Raw centroid debug registers can be mid-update; displayed points are published results"
+        ]
+      },
+      "calibration": false,
+      "old_count_histogram": {
+        "4": 83,
+        "3": 13
+      },
+      "prototype_count_histogram": {
+        "6": 42,
+        "7": 54
+      },
+      "evaluated_frames": 96,
+      "fully_replayed": true,
+      "count_agreement_fraction": 0.4375,
+      "peak_delta": 82,
+      "signal_sum_median": 896.0,
+      "signal_peak_median": 80.0
+    }
+  ]
+}

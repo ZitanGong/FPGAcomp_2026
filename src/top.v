@@ -1,5 +1,5 @@
 module top #(
-    parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0,
+    parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0, TOUCH_PATCH=0,
     parameter DB_N=3,
     parameter A_N=51, parameter D_N=2563,
     parameter S_LV=32768, parameter R_N=5127,
@@ -74,7 +74,7 @@ module top #(
     wire [83:0] touch_points;
     wire [127:0] touch_target, touch_fcw;
     wire [20:0] touch_notes;
-    wire touch_mode=timbre==2'd3 && !auto_mode && !(|remote_gate);
+    wire touch_mode=!TOUCH_PATCH && timbre==2'd3 && !auto_mode && !(|remote_gate);
     reg touch_active_q=0;
     reg owner_changed_q=0;
     reg [20:0] touch_gate_r=0;
@@ -209,7 +209,7 @@ module top #(
     wire [17:0] touch_reason;
     genvar bus;
     generate for(bus=0;bus<3;bus=bus+1) begin: touch_bus
-        mpr121_bus_scan #(.BUS_HZ(200000),.RAW_DEBUG(TOUCH_CAPTURE)) scanner(
+        mpr121_bus_scan #(.BUS_HZ(200000),.RAW_DEBUG(TOUCH_CAPTURE || TOUCH_PATCH)) scanner(
             .clk(clk),.rst(rst),.scl(touch_scl[bus]),.sda(touch_sda[bus]),
             .delta(touch_delta[bus*288 +: 288]),.oor(touch_oor[bus*36 +: 36]),
             .ready(touch_ready[bus*3 +: 3]),.fault(touch_fault[bus*3 +: 3]),
@@ -225,10 +225,25 @@ module top #(
         .delta(touch_delta),.oor(touch_oor),.ready(touch_ready),.fault(touch_fault),
         .fresh(touch_fresh),.gate(touch_gate),.velocity(touch_vel),.selected(),.update(touch_update),
         .points(touch_points),.target(touch_target),.note_mask(touch_notes),.debug_raw_points(touch_raw_points));
-    spectrum_scope_hdmi u_scope(
+    localparam DISPLAY_TOUCHES=TOUCH_PATCH ? 10 : 4;
+    wire [DISPLAY_TOUCHES*21-1:0] display_points;
+    wire [8:0] patch_calibrated;
+    wire [2:0] patch_error;
+    generate if(TOUCH_PATCH)begin: patch_visual
+        touch_patch_frontend frontend(.clk(clk),.rst(rst),.raw(touch_raw_debug),
+            .ready(touch_ready),.fault(touch_fault),.fresh(touch_fresh),.oor(touch_oor),
+            .calibrated(patch_calibrated),.error(patch_error),.points(display_points),
+            .strength(),.owners(),.notes(),.done());
+    end else begin: legacy_visual
+        assign display_points=touch_points;
+        assign patch_calibrated=9'd0;
+        assign patch_error=3'd0;
+    end endgenerate
+    spectrum_scope_hdmi #(.MAX_TOUCH(DISPLAY_TOUCHES)) u_scope(
         .touch_clk(clk),.touch_rst(rst),
         .touch_data({touch_reason,touch_fault,touch_ready,touch_oor,touch_delta}),
-        .touch_points(touch_points),
+        .touch_points(display_points),
+        .touch_status({patch_error,patch_calibrated}),
         .hdmi_clk(hdmi_clk),
         .ext_rst(~rst),
         .keys(scope_keys),

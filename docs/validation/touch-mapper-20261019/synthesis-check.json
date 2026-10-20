@@ -1,0 +1,144 @@
+{
+  "passed": true,
+  "full_bitstream_built": false,
+  "hardware_tested": false,
+  "baseline_commit": "65fb993",
+  "real_capture_cases": 90,
+  "synthetic_cases": 32,
+  "updates": 488,
+  "compared": [
+    "published points",
+    "unfiltered points",
+    "note masks"
+  ],
+  "stimulus": [
+    "reset",
+    "perturbed data with retained tracks",
+    "repeated data",
+    "release"
+  ],
+  "source_sha256": "584d33c25144e1b06d48fcc4486f56f5ace2ac1bca0397f10c3beeba96b5e1b3",
+  "netlist_sha256": "ea020b9d49d718d94ea41de2975503880ffcb13bc6bd338c02110f55fc4a4f30",
+  "inputs": [
+    {
+      "file": "touch-hardware-8-2026-10-19T11-13-17-379Z.json",
+      "sha256": "e087d96115335ed94c79f8eedb3abf8eb5d884e298b5e1aaa211f0ba09b6800c"
+    },
+    {
+      "file": "touch-hardware-9-2026-10-19T11-14-55-120Z.json",
+      "sha256": "0694c55b9f5f276dbfcbba1c49b90fc57afc30d78e1ef316347478d792b9b5dd"
+    },
+    {
+      "file": "touch-hardware-10-2026-10-19T11-16-47-943Z.json",
+      "sha256": "25f5952bc2db497f9af5c134fee7e6c7b44bc33f157462fea6c82823912044f8"
+    },
+    {
+      "file": "touch-hardware-11-2026-10-19T11-18-02-148Z.json",
+      "sha256": "b3246464a238fba4176925259639b6ab00d2ba641bde90e4245e31f9c8f13863"
+    },
+    {
+      "file": "touch-hardware-12-2026-10-19T11-20-46-309Z.json",
+      "sha256": "c1b4b7985cf77542fb50643ad4bdcd52ad0665d51b35a304c7c9ffd62a1ffc88"
+    },
+    {
+      "file": "touch-hardware-13-2026-10-19T11-21-47-134Z.json",
+      "sha256": "d392f90786050d1698dd5e82c49a15a6e88a4b976b0eac36c92e479e267b8148"
+    },
+    {
+      "file": "touch-hardware-15-2026-10-19T11-27-54-270Z.json",
+      "sha256": "d4ee0784a6bf55cf659efcbc776d798e13b2143e18b1cecd9b01442118837a50"
+    },
+    {
+      "file": "touch-hardware-16-2026-10-19T11-35-58-916Z.json",
+      "sha256": "bdd010ed5df3e1484130c65c055d15ef50561430e41eb01229b8b87913647b60"
+    },
+    {
+      "file": "touch-hardware-17-2026-10-19T12-08-44-004Z.json",
+      "sha256": "b40387f3c9bf542efa6933d763f29726b872f3cbe14358c75e823dcdd01b6733"
+    },
+    {
+      "file": "touch-hardware-18-2026-10-19T12-09-51-954Z.json",
+      "sha256": "f4f3bc1fa4d8c0711c433c1e5f441747cbd56f8fec49826a8d6581dd59863138"
+    },
+    {
+      "file": "touch-hardware-19-2026-10-19T12-10-40-314Z.json",
+      "sha256": "f9d329c785f141f18158d96170806e33819c229fbb26a6e3265426852aa1f830"
+    },
+    {
+      "file": "touch-hardware-20-2026-10-19T12-11-29-117Z.json",
+      "sha256": "b4a84b2ab403142073edcaccf1dd01473318bf1a4a521e190a3c781590f1a7c6"
+    },
+    {
+      "file": "touch-hardware-21-2026-10-19T12-13-15-445Z.json",
+      "sha256": "509564fa0f0aeaefd7d2b0f66115af3d5d992ca5e0ad2c732c3a8c2e45b7e745"
+    },
+    {
+      "file": "touch-hardware-22-2026-10-19T12-14-07-188Z.json",
+      "sha256": "72ab75ed68ea019393ade885fd9098c525d71ffc9babf00221afee951afb3a18"
+    },
+    {
+      "file": "touch-hardware-23-2026-10-19T12-15-25-810Z.json",
+      "sha256": "71fcd446611ba9b3758a422f20dcb19c65c7ba1da38f819e604e84803acfb74a"
+    },
+    {
+      "file": "touch-hardware-24-2026-10-19T12-16-27-426Z.json",
+      "sha256": "a1c0250542e076db93e18f23a052252233c2071a104786a7d1ddafcaa1a179b2"
+    },
+    {
+      "file": "touch-hardware-26-2026-10-19T12-17-56-194Z.json",
+      "sha256": "b45e0e89bbfde9ffa2271ef5590aa7e40503de64b1efd8678531bc4b36ba1f6b"
+    },
+    {
+      "file": "touch-hardware-30-2026-10-19T12-21-19-023Z.json",
+      "sha256": "5069d42293a36f51420066b1b56d34170d6ae8e0cd29275860b568dfd81cd0bb"
+    },
+    {
+      "file": "touch-hardware-35-2026-10-19T12-25-10-976Z.json",
+      "sha256": "1c5db33906a885e1982c4d5ef3e58ce3bb60655d317097ab4a0f489e2943ba92"
+    },
+    {
+      "file": "touch-hardware-37-2026-10-19T12-27-04-429Z.json",
+      "sha256": "f6dc65c2f2e02d19c7477b2c3056396ef098c89f9ce295ca56e3d0db93da150f"
+    },
+    {
+      "file": "touch-hardware-38-2026-10-19T12-27-59-614Z.json",
+      "sha256": "eeaa5a4999843cfa04ef78a8cdaa8aab662ab37f2217dcc69c345fbbadf8a98b"
+    },
+    {
+      "file": "touch-hardware-39-2026-10-19T12-29-17-839Z.json",
+      "sha256": "39fab42b3cf0ba52b4389c3a2dce882431397a795b9db7f27108c442334169a0"
+    },
+    {
+      "file": "touch-hardware-40-2026-10-19T12-30-26-960Z.json",
+      "sha256": "1cb466474aceb55ab18aeff4522bb708911466ce3f8fdea0185446534dce699e"
+    },
+    {
+      "file": "touch-hardware-43-2026-10-19T12-32-31-159Z.json",
+      "sha256": "b0d97a362dcc03422e3479f0d92a683e82e2bb40e3118aeb7897698ce791bdb0"
+    },
+    {
+      "file": "touch-hardware-44-2026-10-19T12-33-50-172Z.json",
+      "sha256": "83dd7978253e91b881aba3573e7cdb46291b030eefc6a4c408c4b736592e5532"
+    },
+    {
+      "file": "touch-hardware-45-2026-10-19T12-34-36-419Z.json",
+      "sha256": "fbeb047c55e6ce91d1c88795462796777c06baa05ac963ddfff5a9d8a972d57b"
+    },
+    {
+      "file": "touch-hardware-46-2026-10-19T12-35-46-685Z.json",
+      "sha256": "2efe88ec7c063de729a59faa624a950d5d5d0001bdf526d9f5174a0d13e473d9"
+    },
+    {
+      "file": "touch-hardware-47-2026-10-19T12-36-23-270Z.json",
+      "sha256": "e8f53b41fb6dd4c204def08b170c106998ee5620a80ff04a3bfbe7eab72646f1"
+    },
+    {
+      "file": "touch-hardware-48-2026-10-19T12-37-43-925Z.json",
+      "sha256": "466a0486415e104b14a98b7b3391c0cd5ddef5ab5234760341d7a86f72d90868"
+    },
+    {
+      "file": "touch-hardware-49-2026-10-19T12-38-22-872Z.json",
+      "sha256": "677f943dcac80c15615d36af50045f11326167b21fa4a97822b5a7c64dc0fd13"
+    }
+  ]
+}

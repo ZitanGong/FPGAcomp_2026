@@ -17,6 +17,22 @@ def generate():
         words[c['i']]=(1<<20)|(x<<10)|y
         cells.append(dict(e=c['n'],channel=c['i'],x=x,y=y))
     (ROOT/'rom/touch_xy.hex').write_text(''.join(f'{w:06x}\n' for w in words))
+    # Keep both independently addressed geometry lookups as explicit logic.
+    # The v13 inferred second ROM had different packed INIT values after
+    # width optimization; real synthesized-netlist replay exposed the error.
+    rtl=ROOT/'src/touch/touch_piano.v'
+    code=rtl.read_text()
+    if '// BEGIN GENERATED GEOMETRY' in code:
+        block=['    // BEGIN GENERATED GEOMETRY: tools/gen_touch_piano_map.py',
+               '    // Explicit constants avoid the v13 dual-read ROM initialization mismatch.',
+               '    function [20:0] geometry;', '        input [6:0] channel;',
+               '        begin case(channel)']
+        block += [f"            7'd{i}:geometry=21'h{w:06x};" for i,w in enumerate(words)]
+        block += ['            default:geometry=0;', '        endcase end',
+                  '    endfunction', '    // END GENERATED GEOMETRY']
+        code=re.sub(r'    // BEGIN GENERATED GEOMETRY.*?    // END GENERATED GEOMETRY',
+                    '\n'.join(block),code,flags=re.S)
+        rtl.write_text(code)
     fcw=(ROOT/'rom/notes.hex').read_text().split()
     (ROOT/'rom/touch_scale.hex').write_text('\n'.join(fcw[i] for i in ORDER)+'\n')
     (ROOT/'docs/touch-piano-map.json').write_text(json.dumps(cells,indent=2)+'\n')

@@ -1,7 +1,8 @@
-module spectrum_scope_hdmi(
+module spectrum_scope_hdmi #(parameter MAX_TOUCH=4)(
     input hdmi_clk,
     input touch_clk, input touch_rst, input [1007:0] touch_data,
-    input [83:0] touch_points,
+    input [MAX_TOUCH*21-1:0] touch_points,
+    input [11:0] touch_status,
     input ext_rst,
     input [20:0] keys,
     input [7:0] amp,
@@ -380,13 +381,13 @@ module spectrum_scope_hdmi(
     end
 
     reg video_vsync_last;
-    wire [1091:0] touch_front;
+    wire [1020+MAX_TOUCH*21-1:0] touch_front;
     always @(posedge pixel_clk) begin
         if(hdmi_rst) video_vsync_last<=0;
         else video_vsync_last<=video_vsync;
     end
-    touch_snapshot_cdc #(.WIDTH(1092)) u_touch_snapshot(
-        .src_clk(touch_clk),.src_rst(touch_rst),.src_data({touch_points,touch_data}),
+    touch_snapshot_cdc #(.WIDTH(1020+MAX_TOUCH*21)) u_touch_snapshot(
+        .src_clk(touch_clk),.src_rst(touch_rst),.src_data({touch_status,touch_points,touch_data}),
         .dst_clk(pixel_clk),.dst_rst(hdmi_rst),
         .request(video_vsync && !video_vsync_last),
         .commit(video_den && pixel_x==0 && pixel_y==0),.front(touch_front));
@@ -402,8 +403,9 @@ module spectrum_scope_hdmi(
     reg [23:0] bar_delay [4:8];
     wire [23:0] xy_color;
     wire xy_region;
-    touch_xy_view u_touch_xy_view(.clk(pixel_clk),.rst(hdmi_rst),
-        .x(pixel_x),.y(pixel_y),.points(touch_front[1091:1008]),
+    touch_xy_view #(.MAX_TOUCH(MAX_TOUCH)) u_touch_xy_view(.clk(pixel_clk),.rst(hdmi_rst),
+        .x(pixel_x),.y(pixel_y),.points(touch_front[1008+MAX_TOUCH*21-1:1008]),
+        .status(touch_front[1020+MAX_TOUCH*21-1:1008+MAX_TOUCH*21]),
         .color(xy_color),.region(xy_region));
     wire [23:0] pixel_color = heat_region ? heat_color : xy_region ? xy_color : bar_delay[8];
     reg [7:0] den_pipe,hsync_pipe,vsync_pipe;

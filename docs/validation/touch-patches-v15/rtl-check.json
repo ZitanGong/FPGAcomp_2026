@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "tests": {
+    "tb_touch_mapper_math": "PASS 108 geometry entries and all 262144 unsigned products are exact",
+    "tb_touch_piano_health": "PASS touch health: OOR, fault, not-ready, stale timeout, fresh recovery, disable all release gates",
+    "tb_touch_capture": "PASS capture UART: actual serial CRC/timeout, coherent snapshots, 5ms capture, busy rejection, frozen/repeated export, cancellation",
+    "tb_touch_audio_handoff": "PASS touch/manual audio ownership: touch PCM, FCW restore, full manual velocity, sampled gate-off handoff, KS isolation, live coordinates",
+    "tb_web_audio_top": "PASS web audio top: actual UART, chord, PCM output, release tail, autoplay, STOP, PCM5102 clocks"
+  },
+  "source_sha256": "584d33c25144e1b06d48fcc4486f56f5ace2ac1bca0397f10c3beeba96b5e1b3"
+}

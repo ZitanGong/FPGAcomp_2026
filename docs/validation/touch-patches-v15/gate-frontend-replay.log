@@ -1,0 +1,2 @@
+PASS 90 synthesized raw frontend frames: real idle calibration, exact points/strength/owners/notes; expiry separately checked in RTL
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_patch_frontend.sv:80: $finish called at 8413940000 (1ps)

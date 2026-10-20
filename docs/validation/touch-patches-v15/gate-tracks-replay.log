@@ -1,0 +1,8 @@
+MATCH tracking case=119
+MATCH tracking case=239
+MATCH tracking case=359
+MATCH tracking case=479
+MATCH tracking case=599
+MATCH tracking case=719
+PASS 720 tracking/ownership cases: exact Q8 split, centroids, stable slots, strength, key owners and note transitions; maximum cycles=1371; track capacity/recovery
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_patch_tracks.sv:53: $finish called at 7035760000 (1ps)

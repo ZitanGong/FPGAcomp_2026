@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "pixels": 691200,
+  "netlist_sha256": "65b491ce4d428469ffdf7f359f427a6280d40da49c67ef8c55a83722b07639cf",
+  "source_sha256": "473a6ddc93dd91e2bf5ceb00185802290896005850091e8f4bae73c1ffce86cf",
+  "pipeline_cycles": 8
+}

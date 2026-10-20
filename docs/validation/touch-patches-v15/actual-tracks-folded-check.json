@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "cases": 185,
+  "actual_full_netlist_sha256": "98ea0b18944550e49b68ba94e6991b6667d93ca47f6784521be3af7f8f0414d8",
+  "retained_coordinate_and_valid_bits": 190,
+  "unused_coordinate_lsb_pruned": true,
+  "detector_error_releases_old_tracks": true,
+  "actual_module_sha256": "b73dedc2471c538d2091cde10f573009a1e799d71566d57f94b3f005d1c7b413"
+}

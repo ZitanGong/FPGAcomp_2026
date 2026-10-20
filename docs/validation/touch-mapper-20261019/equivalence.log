@@ -1,0 +1,2 @@
+PASS 488 synthesized/RTL updates: points, raw points and note masks bit-exact
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_mapper_equivalence.sv:48: $finish called at 8455020000 (1ps)

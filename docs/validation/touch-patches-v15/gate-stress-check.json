@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "frames": 1,
+  "netlist_sha256": "ca45fd289335f8cd43f291bb7cec3554911bf7a9227dab2faf3c84929a3f3947",
+  "exact_comparisons": [
+    "count",
+    "global electrode allocation masks"
+  ]
+}

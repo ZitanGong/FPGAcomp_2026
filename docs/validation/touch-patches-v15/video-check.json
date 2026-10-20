@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "legacy_pixels": 230400,
+  "ten_point_pixels": 691200,
+  "grid": "original three rows, C3-B5",
+  "status": [
+    "amber calibrating",
+    "green ready",
+    "red error"
+  ]
+}

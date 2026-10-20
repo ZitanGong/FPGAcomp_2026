@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "tiles": 171,
+  "original_bits": 460800,
+  "packed_bits": 61568,
+  "pixels_checked": 921600,
+  "pipeline_cycles": 8,
+  "source_sha256": "473a6ddc93dd91e2bf5ceb00185802290896005850091e8f4bae73c1ffce86cf"
+}

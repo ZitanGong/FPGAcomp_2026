@@ -14,6 +14,123 @@ module touch_piano #(
     output reg [20:0] note_mask,
     output [83:0] debug_raw_points
 );
+    // BEGIN GENERATED GEOMETRY: tools/gen_touch_piano_map.py
+    // Explicit constants avoid the v13 dual-read ROM initialization mismatch.
+    function [20:0] geometry;
+        input [6:0] channel;
+        begin case(channel)
+            7'd0:geometry=21'h12ae2e;
+            7'd1:geometry=21'h14722e;
+            7'd2:geometry=21'h139206;
+            7'd3:geometry=21'h1471cc;
+            7'd4:geometry=21'h138d93;
+            7'd5:geometry=21'h12adcc;
+            7'd6:geometry=21'h11c993;
+            7'd7:geometry=21'h10e5cc;
+            7'd8:geometry=21'h11ca06;
+            7'd9:geometry=21'h104593;
+            7'd10:geometry=21'h104a05;
+            7'd11:geometry=21'h10e62e;
+            7'd12:geometry=21'h10e15a;
+            7'd13:geometry=21'h104520;
+            7'd14:geometry=21'h12a95a;
+            7'd15:geometry=21'h138d20;
+            7'd16:geometry=21'h146d5a;
+            7'd17:geometry=21'h155520;
+            7'd18:geometry=21'h1470e6;
+            7'd19:geometry=21'h138cad;
+            7'd20:geometry=21'h12ace6;
+            7'd21:geometry=21'h11c8ad;
+            7'd22:geometry=21'h10e4e6;
+            7'd23:geometry=21'h11c920;
+            7'd24:geometry=21'h147073;
+            7'd25:geometry=21'h1554ad;
+            7'd26:geometry=21'h155439;
+            7'd27:geometry=21'h147011;
+            7'd28:geometry=21'h138c39;
+            7'd29:geometry=21'h12ac73;
+            7'd30:geometry=21'h12a811;
+            7'd31:geometry=21'h11c839;
+            7'd32:geometry=21'h10e411;
+            7'd33:geometry=21'h104439;
+            7'd34:geometry=21'h1044ad;
+            7'd35:geometry=21'h10e473;
+            7'd36:geometry=21'h17fe2e;
+            7'd37:geometry=21'h19c22e;
+            7'd38:geometry=21'h18e206;
+            7'd39:geometry=21'h19c5cc;
+            7'd40:geometry=21'h18e193;
+            7'd41:geometry=21'h1801cc;
+            7'd42:geometry=21'h171d93;
+            7'd43:geometry=21'h155593;
+            7'd44:geometry=21'h1639cc;
+            7'd45:geometry=21'h171a06;
+            7'd46:geometry=21'h155606;
+            7'd47:geometry=21'h163a2e;
+            7'd48:geometry=21'h17fd5a;
+            7'd49:geometry=21'h19c55a;
+            7'd50:geometry=21'h1aa920;
+            7'd51:geometry=21'h18e120;
+            7'd52:geometry=21'h19c4e6;
+            7'd53:geometry=21'h18e0ad;
+            7'd54:geometry=21'h180073;
+            7'd55:geometry=21'h1800e6;
+            7'd56:geometry=21'h171cad;
+            7'd57:geometry=21'h171d20;
+            7'd58:geometry=21'h1638e6;
+            7'd59:geometry=21'h16355a;
+            7'd60:geometry=21'h163811;
+            7'd61:geometry=21'h171c39;
+            7'd62:geometry=21'h163873;
+            7'd63:geometry=21'h000000;
+            7'd64:geometry=21'h000000;
+            7'd65:geometry=21'h000000;
+            7'd66:geometry=21'h000000;
+            7'd67:geometry=21'h1aa839;
+            7'd68:geometry=21'h19c473;
+            7'd69:geometry=21'h19c411;
+            7'd70:geometry=21'h18e039;
+            7'd71:geometry=21'h180011;
+            7'd72:geometry=21'h1d4e2e;
+            7'd73:geometry=21'h1f122e;
+            7'd74:geometry=21'h1fb206;
+            7'd75:geometry=21'h1e3205;
+            7'd76:geometry=21'h1f19cc;
+            7'd77:geometry=21'h1fb993;
+            7'd78:geometry=21'h1d51cc;
+            7'd79:geometry=21'h1b8dcc;
+            7'd80:geometry=21'h1c6a06;
+            7'd81:geometry=21'h1aa993;
+            7'd82:geometry=21'h1aa606;
+            7'd83:geometry=21'h1b8a2e;
+            7'd84:geometry=21'h1d515a;
+            7'd85:geometry=21'h1e3593;
+            7'd86:geometry=21'h1f195a;
+            7'd87:geometry=21'h1e3520;
+            7'd88:geometry=21'h1f18e6;
+            7'd89:geometry=21'h1fb920;
+            7'd90:geometry=21'h1fb8ad;
+            7'd91:geometry=21'h1d50e6;
+            7'd92:geometry=21'h1c7120;
+            7'd93:geometry=21'h1b8ce6;
+            7'd94:geometry=21'h1b8d5a;
+            7'd95:geometry=21'h1c7193;
+            7'd96:geometry=21'h1d5073;
+            7'd97:geometry=21'h1e34ad;
+            7'd98:geometry=21'h1f1873;
+            7'd99:geometry=21'h1fb839;
+            7'd100:geometry=21'h1f1811;
+            7'd101:geometry=21'h1e3439;
+            7'd102:geometry=21'h1d5411;
+            7'd103:geometry=21'h1c7039;
+            7'd104:geometry=21'h1b8c11;
+            7'd105:geometry=21'h1aa8ad;
+            7'd106:geometry=21'h1b8c73;
+            7'd107:geometry=21'h1c70ad;
+            default:geometry=0;
+        endcase end
+    endfunction
+    // END GENERATED GEOMETRY
     localparam IDLE=0, PREP=1, SEARCH=2, PICK=3, SUM=4,
                DIV_INIT=5, DIVIDE=6, MATCH=7, ZONE=9, STORE=10, PUBLISH=11,
                FILTER=12, POP=13, ABS=14, STEP=15, APPLY=16, LOCK=17,
@@ -27,7 +144,7 @@ module touch_piano #(
     reg [863:0] data_q;
     reg [107:0] good_q, chosen;
     reg [7:0] level [0:107];
-    reg [20:0] map [0:107];
+
     reg [31:0] scale [0:20];
     reg [6:0] idx;
     reg [7:0] peak;
@@ -63,14 +180,28 @@ module touch_piano #(
     reg [15:0] sw;
     reg [16:0] rx,ry;
     reg [4:0] bitno;
-    wire [20:0] meta=map[idx];
-    wire [20:0] qmeta=map[queue[head]];
+    wire [20:0] meta=geometry(idx);
+    wire [20:0] qmeta=geometry(queue[head]);
     wire [9:0] ex=meta[19:10],ey=meta[9:0];
     wire [9:0] dx=ex>hx ? ex-hx : hx-ex;
     wire [9:0] dy=ey>hy ? ey-hy : hy-ey;
     wire [10:0] sep={1'b0,dx}+{1'b0,dy};
     wire [7:0] w=level[idx]>NOISE ? level[idx] : 8'd0;
-    wire [17:0] wx=w*ex,wy=w*ey;
+    // Exact unsigned product. Keep this explicit shift/add tree: Gowin
+    // v1.9.12.03 fused sx + w*ex into a multiply with lost accumulation
+    // in the v13 mapper. Gate-level replay covers this workaround.
+    function [17:0] mul810;
+        input [7:0] weight; input [9:0] coord;
+        reg [17:0] p0,p1,p2,p3;
+        begin
+            p0=(weight[0]?{8'd0,coord}:18'd0)+(weight[1]?{7'd0,coord,1'b0}:18'd0);
+            p1=(weight[2]?{6'd0,coord,2'd0}:18'd0)+(weight[3]?{5'd0,coord,3'd0}:18'd0);
+            p2=(weight[4]?{4'd0,coord,4'd0}:18'd0)+(weight[5]?{3'd0,coord,5'd0}:18'd0);
+            p3=(weight[6]?{2'd0,coord,6'd0}:18'd0)+(weight[7]?{1'd0,coord,7'd0}:18'd0);
+            mul810=(p0+p1)+(p2+p3);
+        end
+    endfunction
+    wire [17:0] wx=mul810(w,ex),wy=mul810(w,ey);
     wire [17:0] nx={rx,qx[25]},ny={ry,qy[25]};
     wire [12:0] x7=cx*7;
     wire [12:0] old_lo=col[slot[1:0]]*1024/7;
@@ -81,7 +212,7 @@ module touch_piano #(
     wire keep_y=gate[slot] && cy+HYST>=old_bot && cy<old_top+HYST;
     wire [4:0] degree=new_row*7+new_col;
     integer i;
-    initial begin $readmemh("rom/touch_xy.hex",map); $readmemh("rom/touch_scale.hex",scale); end
+    initial begin $readmemh("rom/touch_scale.hex",scale); end
     function [4:0] key_index;
         input [4:0] d;
         begin

@@ -1,0 +1,14 @@
+MATCH raw frontend frame=239
+MATCH raw frontend frame=479
+MATCH raw frontend frame=719
+MATCH raw frontend frame=959
+MATCH raw frontend frame=1199
+MATCH raw frontend frame=1439
+MATCH raw frontend frame=1679
+MATCH raw frontend frame=1919
+MATCH raw frontend frame=2159
+MATCH raw frontend frame=2399
+MATCH raw frontend frame=2639
+MATCH raw frontend frame=2879
+PASS 2910 raw frontend frames: distinct-commit calibration, exact normalized signals/points/strength/owners, stale release
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_patch_frontend.sv:80: $finish called at 315904640000 (1ps)

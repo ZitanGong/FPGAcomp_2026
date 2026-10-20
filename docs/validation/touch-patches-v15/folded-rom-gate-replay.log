@@ -1,0 +1,2 @@
+PASS folded ROM: 8618 comparisons, all4096 addresses, signed values, enabled/held reads
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\sine-fold-probe\tb.sv:23: $finish called at 86190000 (1ps)

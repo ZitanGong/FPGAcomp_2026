@@ -1,0 +1,3 @@
+MATCH tracking case=119
+PASS 185 actual full-build tracker cases: all 190 retained coordinate/valid bits match; unused outputs and cycle counter omitted
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_patch_tracks.sv:53: $finish called at 1799080000 (1ps)
