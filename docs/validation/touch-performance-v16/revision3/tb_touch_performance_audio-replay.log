@@ -1,0 +1,2 @@
+PASS touch performance: 84 note/style combinations, six/21-note chords, fixed modal voice assignment, UART timbre/volume/manual/autoplay, 5268 original-engine PCM samples identical
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_performance_audio.sv:95: $finish called at 104020032740 (1ps)

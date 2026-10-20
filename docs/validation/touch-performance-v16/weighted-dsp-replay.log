@@ -1,0 +1,2 @@
+PASS 331776 weighted DSP pairs: all65536 Q8 weights, all256x1024 byte/geometry products, signed-positive bounds and enable hold
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-performance-v16\weighted-dsp-probe\tb.sv:14: $finish called at 3317800000 (1ps)

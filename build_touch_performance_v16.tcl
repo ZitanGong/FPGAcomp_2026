@@ -1,0 +1,3 @@
+set touch_patch_build 1
+set touch_performance_build 1
+source build.tcl

@@ -2,7 +2,7 @@
 // Shared electrode charge is divided exactly in Q8 BEFORE centroid accumulation.
 // Note indices are geometric C3..B3,C4..B4,C5..B5; no audio engine connection.
 module touch_patch_tracks #(
-    parameter TRACK_R=128,HYST=8,SNAPSHOT=1
+    parameter TRACK_R=128,HYST=8,SNAPSHOT=1,PIPELINED=0
 )(
     input clk,input rst,input start,input [3:0] count,
     input [863:0] delta,input [1079:0] patches,
@@ -14,7 +14,8 @@ module touch_patch_tracks #(
     `include "src/touch/touch_patch_tables.vh"
     localparam IDLE=0,INIT=1,CELL=2,SHARE=3,WALK=4,ACC=5,NEXT_CELL=6,
         CENTRE_INIT=7,CENTRE_DIV=8,CENTRE_STORE=9,MATCH_INIT=10,MATCH_RESET=11,
-        MATCH_SCAN=12,MATCH_PICK=13,ALLOC_INIT=14,ALLOC=15,NOTES_INIT=16,NOTES=17,PUBLISH=18;
+        MATCH_SCAN=12,MATCH_PICK=13,ALLOC_INIT=14,ALLOC=15,NOTES_INIT=16,NOTES=17,PUBLISH=18,
+        MULT=19,NOTE_BIN=20,NOTE_WRITE=21;
     reg [4:0] state;
     reg [3:0] count_q,slot,ci,best_ci,best_slot;
     reg [6:0] ch;
@@ -62,7 +63,11 @@ module touch_patch_tracks #(
     end
     wire [4:0] next_rem={share_r,share_q[15]};
     wire [20:0] nrx={rx,qx[31]},nry={ry,qy[31]};
-    wire [20:0] xy=patch_xy(ch);
+    // Keep a real register after combinational geometry. Otherwise Gowin
+    // infers a width-reduced pROM whose packed INIT differs in gate replay.
+    (* syn_preserve=1 *) reg [20:0] xy_q;
+    (* syn_dspstyle="dsp",syn_preserve=1 *) reg signed [27:0] wx_q,wy_q;
+    wire [20:0] xy=PIPELINED ? xy_q : patch_xy(ch);
     function [17:0] mul810;
         input [7:0] w;input [9:0] x;
         reg [17:0] p0,p1,p2,p3;
@@ -81,13 +86,33 @@ module touch_patch_tracks #(
     wire [9:0] dy=cy[ci]>old_y ? cy[ci]-old_y : old_y-cy[ci];
     wire [10:0] distance={1'b0,dx}+{1'b0,dy};
     wire [9:0] nx=new_point[slot][19:10],ny=new_point[slot][9:0];
-    wire [12:0] x7=nx*7;
-    wire [12:0] lo=col[slot]*1024/7,hi=(col[slot]+13'd1)*1024/7;
-    wire keep_x=tused[slot] && nx+HYST>=lo && nx<hi+HYST;
-    wire keep_y=tused[slot] && ny+HYST>=row[slot]*192 && ny<(row[slot]+1)*192+HYST;
-    wire [2:0] new_col=keep_x ? col[slot] : x7[12:10];
-    wire [1:0] new_row=keep_y ? row[slot] : ny>=384 ? 2 : ny>=192 ? 1 : 0;
+    reg [9:0] key_x_q,key_y_q;
+    reg [2:0] key_col_q,note_col_q;
+    reg [1:0] key_row_q,note_row_q;
+    reg key_used_q,note_valid_q;
+    wire [9:0] key_x=PIPELINED ? key_x_q : nx,key_y=PIPELINED ? key_y_q : ny;
+    wire [2:0] key_col=PIPELINED ? key_col_q : col[slot];
+    wire [1:0] key_row=PIPELINED ? key_row_q : row[slot];
+    wire key_used=PIPELINED ? key_used_q : tused[slot];
+    // Exact floor(k*1024/7) for every possible 3-bit column and k+1.
+    function [12:0] key_boundary;
+        input [3:0] k;
+        begin case(k)
+            0:key_boundary=0;1:key_boundary=146;2:key_boundary=292;
+            3:key_boundary=438;4:key_boundary=585;5:key_boundary=731;
+            6:key_boundary=877;7:key_boundary=1024;8:key_boundary=1170;
+            default:key_boundary=0;
+        endcase end
+    endfunction
+    wire [12:0] x7=key_x*7;
+    wire [12:0] lo=PIPELINED ? key_boundary({1'b0,key_col}) : col[slot]*1024/7;
+    wire [12:0] hi=PIPELINED ? key_boundary({1'b0,key_col}+4'd1) : (col[slot]+13'd1)*1024/7;
+    wire keep_x=key_used && key_x+HYST>=lo && key_x<hi+HYST;
+    wire keep_y=key_used && key_y+HYST>=key_row*192 && key_y<(key_row+1)*192+HYST;
+    wire [2:0] new_col=keep_x ? key_col : x7[12:10];
+    wire [1:0] new_row=keep_y ? key_row : key_y>=384 ? 2 : key_y>=192 ? 1 : 0;
     wire [4:0] degree=new_row*7+new_col;
+    wire [4:0] note_degree=note_row_q*7+note_col_q;
     integer i;
     always @(posedge clk)begin
         if(rst)begin
@@ -96,6 +121,8 @@ module touch_patch_tracks #(
             delta_snapshot<=0;patches_snapshot<=0;share_q<=0;allocated<=0;share_r<=0;owner_count<=0;
             bitno<=0;qx<=0;qy<=0;rx<=0;ry<=0;cused<=0;tused<=0;nearest<=0;best_ci<=0;best_slot<=10;
             next_points<=0;next_strength<=0;next_owners<=0;next_notes<=0;
+            xy_q<=0;wx_q<=0;wy_q<=0;key_x_q<=0;key_y_q<=0;
+            key_col_q<=0;key_row_q<=0;note_col_q<=0;note_row_q<=0;key_used_q<=0;note_valid_q<=0;
             for(i=0;i<10;i=i+1)begin sx[i]<=0;sy[i]<=0;sw[i]<=0;cx[i]<=0;cy[i]<=0;col[i]<=0;row[i]<=0;end
         end else begin
             done<=0;note_on<=0;note_off<=0;
@@ -112,6 +139,7 @@ module touch_patch_tracks #(
                     if(slot==9)begin slot<=0;state<=CELL;end else slot<=slot+1'b1;
                 end
                 CELL:begin
+                    if(PIPELINED)xy_q<=patch_xy(ch);
                     if(nowners==0)state<=NEXT_CELL;
                     else begin
                         owner_count<=nowners;share_q<={delta_cell[ch],8'd0};share_r<=0;
@@ -127,11 +155,17 @@ module touch_patch_tracks #(
                     if(slot<count_q && patch_mask[slot][ch])begin
                         allocated<=share_q+(share_r!=0);
                         if(share_r!=0)share_r<=share_r-1'b1;
-                        state<=ACC;
+                        state<=PIPELINED ? MULT : ACC;
                     end else if(slot==9)state<=NEXT_CELL;else slot<=slot+1'b1;
                 end
+                MULT:begin
+                    wx_q<=$signed({1'b0,allocated})*$signed({1'b0,xy[19:10]});
+                    wy_q<=$signed({1'b0,allocated})*$signed({1'b0,xy[9:0]});
+                    state<=ACC;
+                end
                 ACC:begin
-                    sx[slot]<=sx[slot]+wx;sy[slot]<=sy[slot]+wy;sw[slot]<=sw[slot]+allocated;
+                    sx[slot]<=sx[slot]+(PIPELINED ? wx_q[25:0] : wx);
+                    sy[slot]<=sy[slot]+(PIPELINED ? wy_q[25:0] : wy);sw[slot]<=sw[slot]+allocated;
                     if(slot==9)state<=NEXT_CELL;else begin slot<=slot+1'b1;state<=WALK;end
                 end
                 NEXT_CELL:begin
@@ -184,11 +218,28 @@ module touch_patch_tracks #(
                 end
                 NOTES_INIT:begin slot<=0;next_owners<=0;next_notes<=0;state<=NOTES;end
                 NOTES:begin
+                    if(PIPELINED)begin
+                        key_x_q<=nx;key_y_q<=ny;key_col_q<=col[slot];key_row_q<=row[slot];
+                        key_used_q<=tused[slot];note_valid_q<=new_point[slot][20];state<=NOTE_BIN;
+                    end else begin
                     if(new_point[slot][20])begin
                         col[slot]<=new_col;row[slot]<=new_row;
                         next_notes[degree]<=1;next_owners[degree*10+slot]<=1;
                     end
                     if(slot==9)state<=PUBLISH;else slot<=slot+1'b1;
+                    end
+                end
+                NOTE_BIN:begin
+                    note_col_q<=new_col;note_row_q<=new_row;
+                    if(note_valid_q)begin col[slot]<=new_col;row[slot]<=new_row;end
+                    state<=NOTE_WRITE;
+                end
+                NOTE_WRITE:begin
+                    if(note_valid_q)begin
+                        for(i=0;i<21;i=i+1)if(note_degree==i)next_notes[i]<=1;
+                        next_owners[note_degree*10+slot]<=1;
+                    end
+                    if(slot==9)state<=PUBLISH;else begin slot<=slot+1'b1;state<=NOTES;end
                 end
                 PUBLISH:begin
                     points<=error ? 210'd0 : next_points;strength<=error ? 160'd0 : next_strength;

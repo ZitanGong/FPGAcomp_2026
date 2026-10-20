@@ -67,13 +67,18 @@ module spectrum_scope_hdmi #(parameter MAX_TOUCH=4)(
     wire video_vsync;
     wire video_hsync;
     wire video_den;
+    wire [13:0] timing_h_pos,timing_v_pos;
+    // Fixed720p: visible origin is sync+backporch=(40+220,5+20).
+    // Decode the counters directly, without visible-range and x/y subtractors.
+    // Exactly the same first-visible-pixel commit pulse, with fewer logic levels.
+    wire touch_frame_commit=timing_h_pos==14'd260 && timing_v_pos==14'd25;
 
     video_timing_ctrl video_timing_inst(
         .pixel_clock(pixel_clk),
         .reset(hdmi_rst),
         .ext_sync(1'b0),
-        .timing_h_pos(),
-        .timing_v_pos(),
+        .timing_h_pos(timing_h_pos),
+        .timing_v_pos(timing_v_pos),
         .pixel_x(pixel_x),
         .pixel_y(pixel_y),
         .video_vsync(video_vsync),
@@ -390,7 +395,7 @@ module spectrum_scope_hdmi #(parameter MAX_TOUCH=4)(
         .src_clk(touch_clk),.src_rst(touch_rst),.src_data({touch_status,touch_points,touch_data}),
         .dst_clk(pixel_clk),.dst_rst(hdmi_rst),
         .request(video_vsync && !video_vsync_last),
-        .commit(video_den && pixel_x==0 && pixel_y==0),.front(touch_front));
+        .commit(touch_frame_commit),.front(touch_front));
     wire [23:0] heat_color;
     wire heat_region;
     touch_heatmap u_touch_heatmap(

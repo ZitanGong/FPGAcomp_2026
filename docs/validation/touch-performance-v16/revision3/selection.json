@@ -1,0 +1,8 @@
+{
+  "revision": 3,
+  "source_verified": true,
+  "full_netlist_sha256": "4029e89d1217da507ec7ee497216d1a5680807f1830b88d8355522b1371aff50",
+  "selected": false,
+  "reason": "p3/r0 data setup -0.019ns; p3/r1 stopped after optimized candidate passed",
+  "replaced_by": "1b790309da79d23b256232281026689f7be0245b7228c1612a4fc4e4e5125b3c"
+}

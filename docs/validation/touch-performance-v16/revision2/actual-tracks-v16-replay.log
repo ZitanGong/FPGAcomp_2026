@@ -1,0 +1,2 @@
+FATAL: D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-patches-v15\actual-tracks-v16-tb.sv:34: Actual audio note mask differs case=12 got=008000 expected=000080 points=0000000000000000000000000000000000000000000000013fbfe expected_points=0000000000000000000000000000000000000000000000011c920
+       Time: 70120000  Scope: tb_touch_patch_tracks

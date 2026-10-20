@@ -1,0 +1,2 @@
+PASS 108 geometry entries and all 262144 unsigned products are exact
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v16-dsp-candidate\sim\tb_touch_mapper_math.sv:15: $finish called at 0 (1ps)

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "cases": 90,
+  "calibration_commits": 64,
+  "retained_coordinate_bits": 190,
+  "audio_note_bits": 21,
+  "actual_full_netlist_sha256": "c9d1b66bc94dad862122c09f74f12deb507d95df8c5b3021d8193eb9dc57e3aa",
+  "included_modules": [
+    "touch_patch_cover",
+    "touch_patch_detector",
+    "touch_patch_frontend",
+    "touch_patch_input",
+    "touch_patch_tracks"
+  ]
+}

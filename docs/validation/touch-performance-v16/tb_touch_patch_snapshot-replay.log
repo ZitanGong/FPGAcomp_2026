@@ -1,0 +1,2 @@
+PASS snapshot: active level bank immutable; commits during work coalesce to latest pending frame, both complete outputs exact
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v16-dsp-candidate\sim_out\touch-performance-v16\tb_touch_patch_snapshot-pipelined.sv:62: $finish called at 548680000 (1ps)

@@ -1,6 +1,6 @@
 module voice #(
     parameter FILE = "rom/timbres4.hex",
-    parameter PIANO_FILE = "rom/piano_modes.hex",
+    parameter PIANO_FILE = "rom/piano_modes.hex", parameter WAVE_COMPACT=0,
     parameter [15:0] NOTE_GAIN = 16'd32768,
     parameter integer KS_DELAY = 195,
     parameter [4:0] KS_LOSS_SHIFT = 5'd8,
@@ -112,7 +112,7 @@ module voice #(
     wire [1:0] rom_bank=(timbre==2'd3 && KS_DELAY>=207) ? 2'd2 : timbre;
 
     adsr u_env(clk,rst,ce,gate,a_n,d_n,s_lv,r_n,adsr_env,state);
-    sine_rom #(.FILE(FILE),.AW(12)) u_rom(
+    sine_rom #(.FILE(FILE),.AW(12),.COMPACT(WAVE_COMPACT)) u_rom(
         clk,v[0],{rom_bank,phase[31:22]},wave_attack,wave_body);
 
     always @(posedge clk) begin

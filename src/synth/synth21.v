@@ -1,7 +1,7 @@
 module synth21 #(
     parameter FILE = "rom/timbres4.hex",
     parameter NOTES = "rom/notes.hex",
-    parameter SHIFT = 5, parameter GAIN=1, parameter VEL_EN=0
+    parameter SHIFT = 5, parameter GAIN=1, parameter VEL_EN=0, parameter WAVE_COMPACT=0
 )(
     input clk, input rst, input ce, input [20:0] keys,
     input [1:0] timbre, input [2:0] volume,
@@ -165,7 +165,7 @@ module synth21 #(
         .v_pcm(piano_pcm));
     genvar g;
     generate for(g=0;g<21;g=g+1) begin: V
-        voice #(.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),
+        voice #(.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
                 .KS_DELAY(ks_delay(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
             .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),

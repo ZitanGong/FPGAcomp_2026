@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "result": "PASS held-touch styles: four actual UART timbres while B5 held, manual/autoplay handoffs, 404 original-engine PCM samples identical",
+  "bench_sha256": "c05cc5c920365383466ffe6c4941ad7b822e37b138b0eaa9139c7264c8dced20",
+  "existing_engine_reference_commit": "7e5ff10"
+}

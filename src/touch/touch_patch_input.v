@@ -2,7 +2,7 @@
 // Per chip: discard 32 valid untouched commits, average the next 32. Touching
 // during calibration pauses it; it is not learned as the idle zero point.
 module touch_patch_input #(
-    parameter CLK_HZ=52500000,COHERENT_RAW=0
+    parameter CLK_HZ=52500000,COHERENT_RAW=0,PIPELINED_READ=0
 )(
     input clk,input rst,input accept,
     input [1943:0] raw,input [8:0] ready,fault,fresh,input [107:0] oor,
@@ -34,11 +34,17 @@ module touch_patch_input #(
         assign raw_cell[g]=job[g*18 +: 18];
     end endgenerate
     wire [17:0] sample=raw_cell[ch];
+    // Reuse the existing RAM preread cycle: isolate the 108-way raw mux
+    // from normalization/writeback without adding a cycle to the algorithm.
+    reg [17:0] sample_q;
+    always @(posedge clk)if(state==2 && !read_wait)sample_q<=sample;
+    wire [17:0] compute_sample=PIPELINED_READ ? sample_q : sample;
     wire signed [10:0] difference=$signed({1'b0,sample[7:0],2'b00})-$signed({1'b0,sample[17:8]});
-    wire signed [16:0] total=(samples[chip]==0 ? 17'sd0 : $signed(sum_read))+$signed(difference);
+    wire signed [10:0] compute_difference=$signed({1'b0,compute_sample[7:0],2'b00})-$signed({1'b0,compute_sample[17:8]});
+    wire signed [16:0] total=(samples[chip]==0 ? 17'sd0 : $signed(sum_read))+$signed(compute_difference);
     // Exactly the same ties-away-from-zero rounding, one signed addition.
     wire signed [16:0] rounded=(total+(total<0 ? 17'sd15 : 17'sd16))>>>5;
-    wire signed [11:0] normalized=$signed(difference)-$signed(offset_read);
+    wire signed [11:0] normalized=$signed(compute_difference)-$signed(offset_read);
     wire learn=!rst && state==2 && read_wait && job_fresh[chip] && !bad[chip] && !calibrated[chip] && warm[chip]==32;
     // No reset on RAM. The first sample starts each sum from zero; offsets
     // become visible only after all chips have completed calibration.

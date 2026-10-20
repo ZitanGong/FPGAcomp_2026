@@ -38,6 +38,7 @@ add_file src/uart/spec_snapshot.v
 add_file src/touch/touch_capture_uart.v
 add_file src/top_touch_capture.v
 add_file src/top_touch_patches.v
+add_file src/top_touch_performance.v
 add_file src/touch/touch_patch_cover.v
 add_file src/touch/touch_patch_detector.v
 add_file src/touch/touch_patch_tracks.v
@@ -58,7 +59,9 @@ if {([info exists touch_capture_build] && $touch_capture_build) || ([info exists
 } else {
     add_file constraints/hdmi.sdc
 }
-if {[info exists touch_patch_build] && $touch_patch_build} {
+if {[info exists touch_performance_build] && $touch_performance_build} {
+    set_option -top_module top_touch_performance
+} elseif {[info exists touch_patch_build] && $touch_patch_build} {
     set_option -top_module top_touch_patches
 } elseif {[info exists touch_capture_build] && $touch_capture_build} {
     set_option -top_module top_touch_capture
@@ -66,7 +69,9 @@ if {[info exists touch_patch_build] && $touch_patch_build} {
     set_option -top_module top
 }
 set_option -verilog_std v2001
-if {[info exists touch_patch_build] && $touch_patch_build} {
+if {[info exists touch_performance_build] && $touch_performance_build} {
+    set_option -output_base_name synth21_touch_performance_v16
+} elseif {[info exists touch_patch_build] && $touch_patch_build} {
     set_option -output_base_name synth21_touch_patches_v15
 } elseif {[info exists touch_capture_build] && $touch_capture_build} {
     set_option -output_base_name synth21_touch_capture_v13

@@ -1,0 +1,2 @@
+PASS held-touch styles: four actual UART timbres while B5 held, manual/autoplay handoffs, 404 original-engine PCM samples identical
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-performance-v16\tb_touch_style_held.sv:83: $finish called at 9146973412 (1ps)

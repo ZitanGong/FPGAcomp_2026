@@ -1,5 +1,5 @@
 module top #(
-    parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0, TOUCH_PATCH=0,
+    parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0, TOUCH_PATCH=0, TOUCH_AUDIO=0,
     parameter DB_N=3,
     parameter A_N=51, parameter D_N=2563,
     parameter S_LV=32768, parameter R_N=5127,
@@ -74,17 +74,22 @@ module top #(
     wire [83:0] touch_points;
     wire [127:0] touch_target, touch_fcw;
     wire [20:0] touch_notes;
-    wire touch_mode=!TOUCH_PATCH && timbre==2'd3 && !auto_mode && !(|remote_gate);
+    wire [20:0] patch_notes,patch_audio_gate;
+    // Fixed-key performance uses the same physical voice and modal parameters
+    // as the web keyboard. Legacy four-slot continuous FCWs remain isolated.
+    wire touch_mode=(TOUCH_AUDIO || (!TOUCH_PATCH && timbre==2'd3)) && !auto_mode && !(|remote_gate);
     reg touch_active_q=0;
     reg owner_changed_q=0;
     reg [20:0] touch_gate_r=0;
     reg [4:0] pitch_idx=21;
     reg [31:0] base_fcw [0:20];
     initial $readmemh("rom/notes.hex",base_fcw);
-    wire [31:0] live_fcw=touch_active_q && pitch_idx<4 ? touch_fcw[pitch_idx*32 +: 32] : base_fcw[pitch_idx];
+    wire [31:0] live_fcw=!TOUCH_AUDIO && touch_active_q && pitch_idx<4 ? touch_fcw[pitch_idx*32 +: 32] : base_fcw[pitch_idx];
     wire [20:0] play_gate = engine_gate;
-    wire [20:0] all_keys = keys | song_gate | remote_gate | (touch_active_q ? touch_notes : 21'd0);
-    wire [167:0] key_vel = touch_active_q ? touch_vel : {21{8'd128}};
+    wire [20:0] all_keys = keys | song_gate | remote_gate | (touch_active_q ? (TOUCH_AUDIO ? patch_audio_gate : touch_notes) : 21'd0);
+    // First integration deliberately uses the web keyboard's unity velocity.
+    // Capacitance strength is not calibrated force or strike velocity.
+    wire [167:0] key_vel = touch_active_q && !TOUCH_AUDIO ? touch_vel : {21{8'd128}};
     wire [15:0] pcm_abs = pcm[15] ? (~pcm + 1'b1) : pcm;
     always @(posedge clk) begin
         // A source handoff holds gates low across one complete audio sample.
@@ -102,14 +107,19 @@ module top #(
             end
             else if(pitch_idx<21) pitch_idx<=pitch_idx+1'b1;
             if(!touch_mode || !touch_active_q) touch_gate_r<=0;
+            else if(TOUCH_AUDIO) touch_gate_r<=patch_audio_gate;
             else if(pitch_idx==20) begin
                 for(tp=0;tp<4;tp=tp+1)
                     touch_gate_r[tp]<=touch_gate[tp] && touch_fcw[tp*32 +: 32]!=0;
             end
         end
     end
-    touch_glide u_touch_glide(.clk(clk),.rst(rst),.ce(ce),.gate(touch_gate[3:0]),
-        .target(touch_target),.fcw(touch_fcw));
+    generate if(!TOUCH_AUDIO)begin: legacy_glide
+        touch_glide u_touch_glide(.clk(clk),.rst(rst),.ce(ce),.gate(touch_gate[3:0]),
+            .target(touch_target),.fcw(touch_fcw));
+    end else begin: fixed_key_pitch
+        assign touch_fcw=0;
+    end endgenerate
 
     // 16-bit sample magnitude -> 8-bit display level, saturating at 255.
     function [7:0] peak_level;
@@ -191,13 +201,13 @@ module top #(
             end
         end
     end
-    audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/notes.hex"),.VEL_EN(1),
+    audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/notes.hex"),.VEL_EN(1),.WAVE_COMPACT(TOUCH_AUDIO),
         .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
         .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
         .ext_gate(play_gate),.key_vel(key_vel),
         .pitch_bend(16'sd0),
-        .cfg_we(pitch_idx<21),.cfg_idx(pitch_idx),.cfg_fcw(live_fcw),
+        .cfg_we(!TOUCH_AUDIO && pitch_idx<21),.cfg_idx(pitch_idx),.cfg_fcw(live_fcw),
         .shld(),.key_clk(),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
         .mclk(),.keys(keys),.pcm(pcm),.valid(valid),.ce(ce),.fault(fault));
     wire [863:0] touch_delta;
@@ -216,6 +226,7 @@ module top #(
             .reason(touch_reason[bus*6 +: 6]),.fresh(touch_fresh[bus*3 +: 3]),
             .raw_debug(touch_raw_debug[bus*648 +: 648]));
     end endgenerate
+    generate if(!TOUCH_AUDIO)begin: legacy_mapper
     touch_piano #(.ON_TH(TOUCH_ON),.OFF_TH(TOUCH_OFF),.NOISE(TOUCH_NOISE),
         .XY_SHIFT(TOUCH_XY_SHIFT),.XY_DEAD(TOUCH_XY_DEAD),.XY_FAST(TOUCH_XY_FAST),
         .XY_LOCK(TOUCH_XY_LOCK),.XY_CONFIRM(TOUCH_XY_CONFIRM),
@@ -225,19 +236,29 @@ module top #(
         .delta(touch_delta),.oor(touch_oor),.ready(touch_ready),.fault(touch_fault),
         .fresh(touch_fresh),.gate(touch_gate),.velocity(touch_vel),.selected(),.update(touch_update),
         .points(touch_points),.target(touch_target),.note_mask(touch_notes),.debug_raw_points(touch_raw_points));
+    end else begin: no_legacy_mapper
+        assign touch_gate=0;assign touch_vel=0;assign touch_points=0;
+        assign touch_target=0;assign touch_notes=0;assign touch_raw_points=0;assign touch_update=0;
+    end endgenerate
     localparam DISPLAY_TOUCHES=TOUCH_PATCH ? 10 : 4;
     wire [DISPLAY_TOUCHES*21-1:0] display_points;
     wire [8:0] patch_calibrated;
     wire [2:0] patch_error;
     generate if(TOUCH_PATCH)begin: patch_visual
-        touch_patch_frontend frontend(.clk(clk),.rst(rst),.raw(touch_raw_debug),
+        touch_patch_frontend #(.PIPELINED_READ(TOUCH_AUDIO)) frontend(.clk(clk),.rst(rst),.raw(touch_raw_debug),
             .ready(touch_ready),.fault(touch_fault),.fresh(touch_fresh),.oor(touch_oor),
             .calibrated(patch_calibrated),.error(patch_error),.points(display_points),
-            .strength(),.owners(),.notes(),.done());
+            .strength(),.owners(),.notes(patch_notes),.done());
     end else begin: legacy_visual
         assign display_points=touch_points;
         assign patch_calibrated=9'd0;
         assign patch_error=3'd0;
+        assign patch_notes=0;
+    end endgenerate
+    // Geometry order C3 D3 E3 F3 G3 A3 B3; engine order follows the old
+    // physical scan wiring. Each key keeps its own existing voice parameters.
+    generate for(bus=0;bus<3;bus=bus+1)begin: patch_key_order
+        assign patch_audio_gate[bus*7 +: 7]={patch_notes[bus*7+2:bus*7],patch_notes[bus*7+6:bus*7+3]};
     end endgenerate
     spectrum_scope_hdmi #(.MAX_TOUCH(DISPLAY_TOUCHES)) u_scope(
         .touch_clk(clk),.touch_rst(rst),

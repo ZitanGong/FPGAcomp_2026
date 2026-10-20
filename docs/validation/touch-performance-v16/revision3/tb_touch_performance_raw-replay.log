@@ -1,0 +1,2 @@
+PASS raw touch audio: 64 calibration commits, 120 real snapshots across all30 trials (adjacent/same-key/six), proper per-note voices, overflow release/recovery, PCM output
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_touch_performance_raw.sv:70: $finish called at 23522270436 (1ps)

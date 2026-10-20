@@ -42,6 +42,7 @@ __pycache__/
 !/impl/pnr/synth21_touch_audio_integrated_v12.fs
 !/impl/pnr/synth21_touch_capture_v13.fs
 !/impl/pnr/synth21_touch_patches_v15.fs
+!/impl/pnr/synth21_touch_performance_v16.fs
 
 # Local hardware captures; publish reviewed summaries rather than raw sessions.
 /test/*

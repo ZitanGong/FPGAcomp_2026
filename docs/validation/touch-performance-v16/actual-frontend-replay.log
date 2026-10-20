@@ -1,0 +1,8 @@
+MATCH actual raw frontend 14
+MATCH actual raw frontend 29
+MATCH actual raw frontend 44
+MATCH actual raw frontend 59
+MATCH actual raw frontend 74
+MATCH actual raw frontend 89
+PASS actual full-netlist frontend: 64 distinct calibration commits, all90 raw snapshots, 190 displayed coordinate bits and all21 audio notes exact
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v16-dsp-candidate\sim_out\touch-performance-v16\tb_actual_frontend.sv:28: $finish called at 8456840000 (1ps)

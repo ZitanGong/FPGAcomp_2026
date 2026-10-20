@@ -1,0 +1,2 @@
+PASS 21 actual full-netlist folded ROMs: 180978 word comparisons, all4096 addresses per voice, enable hold and one-cycle output exact
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v16-dsp-candidate\sim_out\touch-performance-v16\actual-roms-v16.v:17159: $finish called at 86190000 (1ps)

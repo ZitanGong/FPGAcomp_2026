@@ -1,7 +1,7 @@
 module audio_core #(
     parameter CLK_HZ=49152000, parameter PT_MODE=0,
     parameter NOTES="rom/notes.hex",
-    parameter SHIFT=5, parameter GAIN=1, parameter VEL_EN=0,
+    parameter SHIFT=5, parameter GAIN=1, parameter VEL_EN=0, parameter WAVE_COMPACT=0,
     parameter DB_N=3,
     parameter A_N=48, parameter D_N=2400,
     parameter S_LV=32768, parameter R_N=4800
@@ -45,7 +45,7 @@ module audio_core #(
     end
     scan165 #(.CLK_HZ(CLK_HZ)) u_scan(clk,rst,key_in,shld,key_clk,raw,done,good);
     key_filter u_filter(clk,rst,done,good,raw,DB_N[7:0],keys);
-    synth21 #(.NOTES(NOTES),.SHIFT(SHIFT),.GAIN(GAIN),.VEL_EN(VEL_EN)) u_synth(
+    synth21 #(.NOTES(NOTES),.SHIFT(SHIFT),.GAIN(GAIN),.VEL_EN(VEL_EN),.WAVE_COMPACT(WAVE_COMPACT)) u_synth(
         .clk(clk),.rst(rst),.ce(ce),.keys(gates),.timbre(timbre),.volume(volume),
         .pitch_bend(pitch_bend),
         .cfg_we(cfg_we),.cfg_idx(cfg_idx),.cfg_fcw(cfg_fcw),

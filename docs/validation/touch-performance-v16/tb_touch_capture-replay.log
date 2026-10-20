@@ -1,0 +1,2 @@
+PASS capture UART: actual serial CRC/timeout, coherent snapshots, 5ms capture, busy rejection, frozen/repeated export, cancellation
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v16-dsp-candidate\sim\tb_touch_capture.sv:108: $finish called at 571127625000 (1ps)

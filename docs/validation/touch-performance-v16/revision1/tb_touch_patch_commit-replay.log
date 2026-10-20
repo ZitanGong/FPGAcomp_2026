@@ -1,0 +1,2 @@
+PASS commit: simultaneous accept/fresh consumes newest coherent bank once; held bank is not recounted; next commit preserved
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-performance-v16\tb_touch_patch_commit-pipelined.sv:42: $finish called at 33240000 (1ps)

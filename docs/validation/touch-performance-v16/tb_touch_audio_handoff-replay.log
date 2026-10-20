@@ -1,0 +1,2 @@
+PASS touch/manual audio ownership: touch PCM, FCW restore, full manual velocity, sampled gate-off handoff, KS isolation, live coordinates
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v16-dsp-candidate\sim\tb_touch_audio_handoff.sv:49: $finish called at 3841572068 (1ps)

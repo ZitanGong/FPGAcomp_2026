@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "actual_full_netlist_sha256": "d722e37971256bdbb7a7d2a5a46ddd5a01f2e7f7a138f4f82620bd7c8f34676b",
+  "original_rom_sha256": "2cb2558ea6fd872e7b62eb2860ed4c5f8f1b0a468e6f67093d932243f6e3690f",
+  "rom_modules": 21,
+  "word_comparisons": 180978,
+  "all_addresses_per_voice": 4096,
+  "latency_cycles": 1,
+  "enable_hold_preserved": true
+}
