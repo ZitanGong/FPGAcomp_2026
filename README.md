@@ -2,18 +2,24 @@
 
 ## v17 资源优化版：当前工程入口
 
-本目录基于 `FPGAcomp_2026-1020/FPGAcomp_2026-10.19-`，不是早期音色版本。采用无损显示图块压缩和钢琴参数表混合存储；不修改音色参数、合成运算、声部数、采样率、触摸算法或蓝牙/网页协议。完整记录见 [优化与验收说明](docs/optimization-v17.md)。
+2026-10-21已拉取队友提交`805edb4`并整合本地已跑通的新接线。采用无损显示图块压缩和钢琴参数表混合存储，保留此前拨弦优化、原四音色、三排C3—B5、21路音符声部、触摸算法及蓝牙/网页协议。原资源优化见[队友v17说明](docs/optimization-v17.md)，本地新接线的独立结果见[本轮构建与验证](docs/validation/v17-localpins-20261021/result.md)。
 
 - 当前顶层：`top_touch_performance`；器件：`GW5AST-138B / GW5AST-LV138PG484AC1/I0`。
-- 当前候选：[v17 位流](impl/pnr/synth21_touch_performance_v17.fs)，**未进行实板试听/显示验证，也未自动烧录**。
-- 回退：[原版 v16 位流](impl/pnr/synth21_touch_performance_v16.fs)。原工程目录完整保留。
-- 重建：在本目录执行 `python tools/build_v17.py --gowin D:/Gowin/Gowin_V1.9.12.03_x64/IDE/bin/gw_sh.exe`；工具路径按实际安装位置修改。
-- 核验交付源码与位流是否匹配：`python tools/verify_release_v17.py`。修改过源码后旧位流不会自动包含修改，核验会明确报错。
+- 当前候选：[v17本地新接线位流](impl/pnr/synth21_touch_performance_v17_localpins_20261021.fs)，**待实板试听/显示验证，未自动烧录**。沿用下方接线表，无须换线；用SRAM Program下载，空载等待校准指示变绿。
+- 现有接线的回退文件：[v16本地新接线位流](impl/pnr/synth21_touch_performance_v16_pins_20261021.fs)。[队友原v17](impl/pnr/synth21_touch_performance_v17.fs)和[原v16](impl/pnr/synth21_touch_performance_v16.fs)对应旧接线，文件及历史报告均保留。
+- 重建：在本目录执行 `python tools/build_v17.py --gowin C:/Gowin/Gowin_V1.9.12.03_x64/IDE/bin/gw_sh.exe --place 3 --route 0`；工具路径按实际安装位置修改。脚本生成隔离候选，不自动覆盖交付文件。
+- 当前新文件的源码、位流、引脚及验证哈希见[独立清单](docs/validation/v17-localpins-20261021/integration-verified.json)。`tools/verify_release_v17.py`仅针对队友原交付清单，本地引脚已修改，不能用它宣称新文件仍匹配旧清单。
 - 图形界面的 `.gprj` 已补齐新模块；手动指定顶层 `top_touch_performance`。交付位流以脚本构建结果为准，**不要沿用旧 `.gprj.user` 中的烧录文件路径**。
 
-普通数据时序与复位恢复时序分开报告。原工程已有 HDMI reset recovery 违规，不能把“生成了位流”理解为完整时序闭合。下方为历史记录；除 v16 回退文件外，历史位流请在原工程中查找。
+本次实际Logic **84951/138240**、BSRAM **230/340**、DSP **140/298**、CLS **60089/69120**；相比本地新接线v16减少2475个Logic、14块BSRAM，DSP不变。普通数据setup **+0.023ns**、hold **+0.181ns**，四个时钟的数据TNS/违规端点为零；既有HDMI reset recovery **-2.514ns**及PR1014仍在，完整时序未闭合。
+
+本轮音频5268采样、保持触摸切音色404采样与原引擎完全一致；钢琴336条参数、两块显示实际网表及新整机触摸网表90帧回放通过。资源优化、引脚和验证结果按本轮报告记录，下方为历史版本。
+
+下一项工作已整理为[给 DeepSeek 的 HDMI 复位修复交接](docs/hdmi-reset-repair-handoff-20261021.md)：描述当前负余量、具体路径和既有验证，要求修复保持现有音色、拨弦效果、多指交互、延迟、蓝牙及引脚，不通过降频或屏蔽有效检查换取时序通过。当前提交尚未实施该修复。
 
 ## 历史版本记录（v16 及以前）
+
+**2026-10-21新接线位流已构建，待实板验证**：[下载新接线版](impl/pnr/synth21_touch_performance_v16_pins_20261021.fs) · [构建记录](docs/validation/touch-performance-v16-pin-remap/result.md)。SCL1→T18、SDA1→P16、SCL3→R19、SDA3→PMOD1的Y21（J8-11）；`dbg_err`移到P19，其余引脚不变。复用已验证的v16综合网表重新布局布线，普通数据setup **+0.015ns**、hold **+0.181ns**，各时钟数据TNS和违规端点为零；HDMI复位recovery **-3.626ns**及PR1014仍在，完整时序未闭合。下文接线表对应此新文件；原`synth21_touch_performance_v16.fs`及其历史报告仍对应旧接线，保留供回退。
 
 **v16触摸演奏整合候选已构建，待实板试听。** [下载位流](impl/pnr/synth21_touch_performance_v16.fs) · [使用与实现说明](docs/touch-performance-v16.md) · [资源及时序](docs/validation/touch-performance-v16/result.md) · [验证清单](docs/validation/touch-performance-v16.json)。沿用用户认可的v15位置识别和原三排C3—B5，接入工程现有21路音符声部及四音色；蓝牙音色/音量、网页21键和自动演奏保留。旧触摸路径借用四个低音声部动态改频的问题已改为固定键位对应原声部，高音使用其自身钢琴参数，v6—v10拨弦优化保留。
 
@@ -169,21 +175,21 @@ c4e0707440ed66322fd5b17804ae2b1bab207e56d9f820ceb72787bbce3bbfcd
 
 ## 接线
 
-### 触摸板：PMOD0 / J9
+### 触摸板：PMOD0 / J9 与 PMOD1 / J8
 
 按板上1脚标记确认方向，不要仅凭插座朝向判断编号。
 
-| 信号 | 触摸板 FPC2 | FPGA J9 | FPGA 球位 |
+| 信号 | 触摸板 FPC2 | FPGA 接口 | FPGA 球位 |
 | --- | --- | --- | --- |
-| SCL1 | 3 | 11 | P19 |
-| SDA1 | 4 | 12 | R19 |
-| SCL2 | 6 | 9 | T21 |
-| SDA2 | 7 | 10 | U21 |
-| SCL3 | 9 | 7 | P16 |
-| SDA3 | 10 | 8 | R17 |
-| GND | 11 | **3 或4** | 地 |
+| SCL1 | 3 | J9-6 | T18 |
+| SDA1 | 4 | J9-7 | P16 |
+| SCL2 | 6 | J9-9 | T21 |
+| SDA2 | 7 | J9-10 | U21 |
+| SCL3 | 9 | J9-12 | R19 |
+| SDA3 | 10 | PMOD1 / J8-11 | Y21 |
+| GND | 11 | J9-3 或 J9-4 | 地 |
 
-FPC2-1 沿用已验证的 **5 V VIN** 供电，板上稳压后的 I²C 上拉为 **3.3 V**。**J9-1/2 是3.3 V，J9-3/4 才是地；不要把5 V接入信号。** IRQ 本版未接，持续轮询。J9-5/6 仍为原调试输出，本次不接触摸板。
+FPC2-1 沿用已验证的 **5 V VIN** 供电，板上稳压后的 I²C 上拉为 **3.3 V**。**J9-1/2 是3.3 V，J9-3/4 才是地；不要把5 V接入信号。** IRQ 本版未接，持续轮询。J9-5保留`dbg_key`；J9-6已改作SCL1，`dbg_err`移到J9-11（P19）。PCM5102、蓝牙及其他引脚保持不变。
 
 PMOD0 与 SDRAM1 及部分 CPU/SSPI 功能复用；本工程未使用 SDRAM1，构建启用 CPU/SSPI as GPIO 并保留 JTAG。检查接线前先断电，背面垫绝缘支撑并固定供电、地线。
 

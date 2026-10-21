@@ -1,0 +1,90 @@
+// Dock silk KEY0 / USER_BUTTON0: timbre select.
+IO_LOC "key0_n" AA13;
+// Dock silk KEY1 / USER_BUTTON1: volume down.
+IO_LOC "key1_n" AB13;
+// Dock silk KEY2 / USER_BUTTON2: volume up.
+IO_LOC "key2_n" Y12;
+IO_PORT "key0_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "key1_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "key2_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC "dbg_key" R18;
+// J9-11: relocated to release T18 (J9-6) for touch SCL1.
+IO_LOC "dbg_err" P19;
+IO_PORT "dbg_key" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "dbg_err" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_LOC "dbg_ref" AA20;
+IO_LOC "dbg_lock" Y22;
+IO_LOC "dbg_rst" AB21;
+IO_PORT "dbg_ref" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "dbg_lock" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "dbg_rst" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+// DVI/HDMI direction: 1 = TX, 0 = RX.
+IO_LOC "dvi_dir_sel" T14;
+IO_PORT "dvi_dir_sel" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_LOC "hp_bclk" Y17;
+IO_LOC "hp_ws" AB17;
+IO_LOC "hp_sd" AA16;
+IO_LOC "pa_n" AB16;
+IO_PORT "hp_bclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "hp_ws" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "hp_sd" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "pa_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+
+// External I2S breakout for an off-board DAC. J13 pins 37/38/39/40 carry
+// SDRAM0_A0/A1/A2/A3 respectively (31005 schematic sheets 7 and 19).
+// J13-28 is SDRAM0_A4, not the MCLK pin. SDRAM0 is unused in this design, and SDRAM address pins
+// are inputs on the memory side, so driving them here is safe.
+IO_LOC "ext_i2s_bclk" D19;
+IO_LOC "ext_i2s_lrck" E19;
+IO_LOC "ext_i2s_din"  C19;
+IO_LOC "ext_i2s_mclk" C18;
+IO_PORT "ext_i2s_bclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "ext_i2s_lrck" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "ext_i2s_din"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "ext_i2s_mclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+
+// HDMI/DVI output pins, same connector as the HDMI colorbar example.
+
+// ATK-BLE02 蓝牙串口（透传，115200 8N1）。两个脚都引到 J13 排针上：
+//   uart_tx_pin -> E14 = J13-1（原来触摸板的 SCL）
+//   uart_rx_pin -> C15 = J13-3（原来触摸板的 SDA）
+// 接线：FPGA E14 -> 模块 RXD，FPGA C15 <- 模块 TXD，GND 共地，
+// 模块 VCC 必须接 3V3（模块输入范围 2.1~3.6 V，千万不要接 5 V）。
+IO_LOC "uart_tx_pin" E14;
+IO_PORT "uart_tx_pin" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC "uart_rx_pin" C15;
+// 输入脚不能带 DRIVE 属性（CT1108）。
+IO_PORT "uart_rx_pin" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC "hdmi_clk" V22;
+IO_PORT "hdmi_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=OFF;
+
+IO_LOC "tmds_d_p_0[0]" J14,H14;
+IO_PORT "tmds_d_p_0[0]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC "tmds_d_p_0[1]" J15,H15;
+IO_PORT "tmds_d_p_0[1]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC "tmds_d_p_0[2]" K17,J17;
+IO_PORT "tmds_d_p_0[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC "tmds_clk_p_0" G15,G16;
+IO_PORT "tmds_clk_p_0" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+
+// PMOD0/J9 and PMOD1/J8: three independent open-drain I2C buses.
+// External 3.3 V pull-ups; pin remap requested 2026-10-21.
+// J9-6
+IO_LOC "touch_scl[0]" T18;
+IO_PORT "touch_scl[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+// J9-7
+IO_LOC "touch_sda[0]" P16;
+IO_PORT "touch_sda[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+// J9-9
+IO_LOC "touch_scl[1]" T21;
+IO_PORT "touch_scl[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+// J9-10
+IO_LOC "touch_sda[1]" U21;
+IO_PORT "touch_sda[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+// J9-12
+IO_LOC "touch_scl[2]" R19;
+IO_PORT "touch_scl[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+// PMOD1/J8, FPGA ball Y21 (SSPI_CS_N; use_sspi_as_gpio is enabled).
+IO_LOC "touch_sda[2]" Y21;
+IO_PORT "touch_sda[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;

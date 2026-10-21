@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "cases": 90,
+  "calibration_commits": 64,
+  "retained_coordinate_bits": 190,
+  "audio_note_bits": 21,
+  "actual_full_netlist_sha256": "b9ff70fcf3f7400722352334cc1fe5b8471f105fbeeb5c22abdb072204a9b49a",
+  "included_modules": [
+    "touch_patch_cover",
+    "touch_patch_detector",
+    "touch_patch_frontend",
+    "touch_patch_input",
+    "touch_patch_tracks"
+  ],
+  "simulation_library": "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-main\\FPGAcomp_2026-main\\sim_out\\v17-validation\\fast-lut-model\\prim_fast_lut.v",
+  "simulation_library_sha256": "1c749a5cccaf0724372180b01e54066c0f4e14392f6acac2f347cd04dbc0a02c",
+  "test_only_lut_acceleration": true
+}

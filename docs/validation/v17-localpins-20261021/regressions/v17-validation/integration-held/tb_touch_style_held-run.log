@@ -1,0 +1,6 @@
+PROGRESS style=0 samples=65 time=2520317000
+PROGRESS style=1 samples=119 time=3573595000
+PROGRESS style=2 samples=173 time=4626873000
+PROGRESS style=3 samples=227 time=5680152000
+PASS held-touch styles: four actual UART timbres while B5 held, manual/autoplay handoffs, 404 original-engine PCM samples identical
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-validation\integration-held\tb_audio_progress.sv:85: $finish called at 9146973412 (1ps)

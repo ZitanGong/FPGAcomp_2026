@@ -1,0 +1,2 @@
+PASS lossless heatmap: 707127 cycle-aligned comparisons, unchanged eight-cycle display pipeline
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\display-gate\touch_heatmap\tb.sv:41: $finish called at 7072280000 (1ps)

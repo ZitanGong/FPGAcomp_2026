@@ -8,7 +8,8 @@ IO_PORT "key0_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_PORT "key1_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_PORT "key2_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC "dbg_key" R18;
-IO_LOC "dbg_err" T18;
+// J9-11: relocated to release T18 (J9-6) for touch SCL1.
+IO_LOC "dbg_err" P19;
 IO_PORT "dbg_key" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "dbg_err" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_LOC "dbg_ref" AA20;
@@ -67,12 +68,13 @@ IO_PORT "tmds_d_p_0[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
 IO_LOC "tmds_clk_p_0" G15,G16;
 IO_PORT "tmds_clk_p_0" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
 
-// J9 PMOD0: three independent open-drain I2C buses (external 3.3 V pull-ups).
-// J9-11
-IO_LOC "touch_scl[0]" P19;
+// PMOD0/J9 and PMOD1/J8: three independent open-drain I2C buses.
+// External 3.3 V pull-ups; pin remap requested 2026-10-21.
+// J9-6
+IO_LOC "touch_scl[0]" T18;
 IO_PORT "touch_scl[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
-// J9-12
-IO_LOC "touch_sda[0]" R19;
+// J9-7
+IO_LOC "touch_sda[0]" P16;
 IO_PORT "touch_sda[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
 // J9-9
 IO_LOC "touch_scl[1]" T21;
@@ -80,9 +82,9 @@ IO_PORT "touch_scl[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
 // J9-10
 IO_LOC "touch_sda[1]" U21;
 IO_PORT "touch_sda[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
-// J9-7
-IO_LOC "touch_scl[2]" P16;
+// J9-12
+IO_LOC "touch_scl[2]" R19;
 IO_PORT "touch_scl[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
-// J9-8
-IO_LOC "touch_sda[2]" R17;
+// PMOD1/J8, FPGA ball Y21 (SSPI_CS_N; use_sspi_as_gpio is enabled).
+IO_LOC "touch_sda[2]" Y21;
 IO_PORT "touch_sda[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;

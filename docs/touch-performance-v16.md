@@ -1,5 +1,7 @@
 # v16：三八度触摸演奏
 
+当前工程已整合队友v17资源优化并保留本地新接线，最新文件与验证见[v17本地整合记录](validation/v17-localpins-20261021/result.md)。本文保留v16历史实现、使用及回退记录；当前源码的重建入口以README中的`tools/build_v17.py`为准。
+
 基于2026-10-20用户认可的v15位置识别，保持原三排C3—B5、十条触摸轨迹和HDMI布局，接入工程现有的21音符、四音色引擎。发声直接使用音频时钟域的音符状态，不等待HDMI帧刷新。
 
 构建入口是`build_touch_performance_v16.tcl`，顶层`top_touch_performance`，下载文件前缀`synth21_touch_performance_v16`。v15原始位流保留作位置识别对照。最终下载文件、资源、时序与源码哈希以[构建结果](validation/touch-performance-v16/result.md)和[验证清单](validation/touch-performance-v16.json)为准；硬件试听状态单独记录。
@@ -79,8 +81,10 @@ python tools/build_touch_performance_pnr.py --place 3 --route 0 --export
 
 ## 下载与上板检查
 
-1. 沿用PMOD0/J9电容板和J13蓝牙、PCM5102接线，PCM5102继续连接MR4。无需更改硬件。
-2. Gowin Programmer确认GW5AST-138B，选择**SRAM Program**下载`synth21_touch_performance_v16.fs`。空载等待左上九灯及右上校准小灯变绿。
+2026-10-21新接线版已构建：[下载`synth21_touch_performance_v16_pins_20261021.fs`](../impl/pnr/synth21_touch_performance_v16_pins_20261021.fs)、[独立构建记录](validation/touch-performance-v16-pin-remap/result.md)。SCL1=T18、SDA1=P16、SCL2=T21、SDA2=U21、SCL3=R19、SDA3=PMOD1的Y21（J8-11），`dbg_err`移到P19；见[当前接线表](../README.md#接线)。仅更改引脚，综合网表与原v16逐字节一致；已重新布局布线并检查实际引脚及各时钟时序。普通数据setup +0.015ns、hold +0.181ns，HDMI复位recovery -3.626ns，完整时序仍未闭合，尚未实板验证。本文前面的原v16构建结果及原下载文件保留为旧接线历史记录。
+
+1. 按当前接线表连接PMOD0/J9与PMOD1/J8。若回退原`synth21_touch_performance_v16.fs`，则须恢复旧接线（SCL1=P19、SDA1=R19、SCL2=T21、SDA2=U21、SCL3=P16、SDA3=R17）。J13蓝牙、PCM5102接线不变，PCM5102继续连接MR4。
+2. Gowin Programmer确认GW5AST-138B，选择**SRAM Program**下载`synth21_touch_performance_v16_pins_20261021.fs`。空载等待左上九灯及右上校准小灯变绿。
 3. 网页先停止自动演奏并释放所有琴键。默认钢琴下触摸C3、C4、C5、B5，确认实际发声与右上键位一致；松开触摸后用网页弹同键，比较高音音色。
 4. 测试C4/D4邻音双指、同键两指先抬任意一指、六指和弦，以及最后一指松开后的余音。
 5. 按住一个高音，蓝牙依次切换基础波形、风琴、拨弦、钢琴，再调音量。检查四种音色均受触摸控制，拨弦余音保持既有听感。
