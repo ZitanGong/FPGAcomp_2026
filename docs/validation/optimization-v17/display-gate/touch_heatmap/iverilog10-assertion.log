@@ -1,0 +1,6 @@
+Assertion failed!
+
+Program: C:\Users\25364\Desktop\FPGA\tmp\piano-iverilog\bin\vvp.exe
+File: array.cc, Line 790
+
+Expression: !array_find(label)

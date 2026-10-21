@@ -1,0 +1,54 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "design.v"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v'
+Compiling module 'touch_xy_view'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":1)
+Extracting RAM for identifier 'map'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":9)
+Extracting RAM for identifier 'pixels'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":10)
+WARN  (EX2526) : Entry size 4 at C:/Users/25364/Desktop/FPGA/FPGAcomp_2026-opt-v17d/rom/touch_grid10_pixels.hex:0 does not match memory width 2("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":16)
+Extracting RAM for identifier 'dx'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":32)
+Extracting RAM for identifier 'dy'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":32)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":72)
+WARN  (EX3791) : Expression size 14 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":73)
+NOTE  (EX0101) : Current top module is "touch_xy_view"
+[5%] Running netlist conversion ...
+WARN  (CV0018) : Input points[199] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[189] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[178] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[168] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[157] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[147] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[136] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[126] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[115] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[105] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[94] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[84] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[73] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[63] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[52] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[42] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[31] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[21] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[10] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+WARN  (CV0018) : Input points[0] is unused("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\design.v":3)
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\impl\gwsynthesis\touch_xy_view.vg" completed
+[100%] Generate report file "C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\impl\gwsynthesis\touch_xy_view_syn.rpt.html" completed
+GowinSynthesis finish

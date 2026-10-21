@@ -67,13 +67,9 @@ module piano_bank #(
         localparam integer K1 = VPV*e + 1;
         localparam integer K2 = VPV*e + 2;
 
-        // ---- three keys x 16 modes, read combinationally (no latency) ----
-        reg [207:0] mtab[0:47] /* synthesis syn_romstyle="logic" */;
-        initial begin
-            $readmemh(piano_file(K0),mtab, 0,15);
-            $readmemh(piano_file(K1),mtab,16,31);
-            $readmemh(piano_file(K2),mtab,32,47);
-        end
+        // Losslessly split constant records into 32-bit physical-ROM lanes.
+        // Every lane is read in parallel in the ORIGINAL state-1 clock edge.
+        // The small final field stays in logic to avoid a mostly empty block.
 
         // ---- one sine ROM per engine (block RAM, registered read) ----
         reg signed [15:0] sine[0:1023] /* synthesis syn_romstyle="block_rom" */;
@@ -94,7 +90,7 @@ module piano_bank #(
         reg [3:0] index;
         reg [4:0] state;
         reg old_gate,old_enable,trigger,frame_gate;
-        reg [207:0] cfg;
+        wire [207:0] cfg;
         reg [31:0] frame_fcw,phase_value;
         reg [55:0] frequency_product;
         reg [27:0] ef,es;
@@ -140,6 +136,10 @@ module piano_bank #(
         reg [6:0] ctx_wa;
         reg [103:0] ctx_wd;
         reg [15:0] pcm_hold[0:VPV-1];
+
+        piano_config_rom #(.ENGINE(e)) config_rom(
+            .clk(clk),.rst(rst),.en(ephase==E_RUN && state==1),
+            .addr({slot,index}),.q(cfg));
 
         wire [6:0] caddr = slot*NWORD + widx;
         wire [4:0] actv  = VPV*e + slot;
@@ -204,7 +204,7 @@ module piano_bank #(
                 pcm<=0; busy<=0; state<=0; index<=0;
                 pcm_hold[0]<=0; pcm_hold[1]<=0; pcm_hold[2]<=0;
                 old_gate<=0; old_enable<=0; trigger<=0; frame_gate<=0;
-                cfg<=0; frame_fcw<=0; phase_value<=0; frequency_product<=0;
+                frame_fcw<=0; phase_value<=0; frequency_product<=0;
                 ef<=0; es<=0; ea<=0; level_product<=0; sine_address<=0; sine_value<=0;
                 sample_product<=0; accumulator<=0; mul_a<=0; mul_b<=0; mul_result<=0;
                 attack<=0; release_level<=0; release_left<=0; frame_gain<=0;
@@ -275,7 +275,7 @@ module piano_bank #(
                             state<=1;
                         end
                     end
-                    1: begin cfg<=mtab[slot*16+index]; state<=2; end
+                    1: begin state<=2; end
                     2: begin
                         frequency_product<=frame_fcw*cfg[103:80];
                         phase_value<=trigger?cfg[135:104]:phases[index];

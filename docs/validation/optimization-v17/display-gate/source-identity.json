@@ -1,0 +1,12 @@
+{
+  "tested_directory": "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-opt-v17d",
+  "identical_inputs": {
+    "src/hdmi/touch_heatmap.v": "e28339e3c928c8c16ac4ba2e77f6a6b7fc1f10e43b7588b35f76336d108dd2c2",
+    "src/hdmi/touch_xy_view.v": "ddeb32e7d08b8fe11efd46934b3ee6e5d94389c7a24ddc44d661ef7744b96839",
+    "rom/touch_grid10_map.hex": "abb911bbf20ac58a1ba8eb21c2f69eb92bb7689aeaeb11fec578d3d8ca32b3c6",
+    "rom/touch_grid10_pixels.hex": "4ef1da6497d742be3b4990cd58b19adea722daf839cfb2ec8608d14f893d9c5d",
+    "rom/touch_heat_map.hex": "c2796b364f474ac0d94b678f5a227baa84d7f94cef8c18833eb952a02a0a4920",
+    "rom/touch_heat_pixels.hex": "d19e5ff61fe5340f0922a8545c1c00636ee42f0d912920a5b4d5b9d87ca7a2da"
+  },
+  "full_pipeline_cycles": 8
+}

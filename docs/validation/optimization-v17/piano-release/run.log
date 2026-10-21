@@ -1,0 +1,5 @@
+PROGRESS release frame=8000
+PROGRESS release frame=16000
+PROGRESS release frame=24000
+PASS tb_piano_bank: 31876 frames, zero mismatches on 3 voices
+C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\sim_out\v17-validation\piano-release\tb_release.sv:67: $finish called at 645170320000 (1ps)

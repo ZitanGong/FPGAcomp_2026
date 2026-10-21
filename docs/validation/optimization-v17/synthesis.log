@@ -1,0 +1,358 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "src/audio_core.v"
+add new file: "src/top.v"
+add new file: "src/touch/touch_piano.v"
+add new file: "src/touch/touch_glide.v"
+add new file: "src/hdmi/touch_xy_view.v"
+add new file: "src/synth/strike_gain.v"
+add new file: "src/touch/mpr121_bus_scan.v"
+add new file: "src/touch/touch_snapshot_cdc.v"
+add new file: "src/hdmi/touch_heatmap.v"
+add new file: "src/touch/i2c_reg.v"
+add new file: "src/touch/mpr121.v"
+add new file: "src/touch/touch_map.v"
+add new file: "src/touch/led595.v"
+add new file: "src/touch/touch_led.v"
+add new file: "src/touch/touch_expr.v"
+add new file: "src/hdmi/touch_scope_hdmi.v"
+add new file: "src/hdmi/spectrum_scope_hdmi.v"
+add new file: "src/hdmi/video_timing_ctrl.v"
+add new file: "src/hdmi/gowin_pll_hdmi.v"
+add new file: "src/hdmi/dvi-tx/dvi_tx_top.v"
+add new file: "src/hdmi/dvi-tx/dvi_tx_tmds_enc.v"
+add new file: "src/hdmi/dvi-tx/dvi_tx_tmds_phy.v"
+add new file: "src/hdmi/dvi-tx/dvi_tx_clk_drv.v"
+add new file: "src/audio/i2s_tx.v"
+add new file: "src/audio/pt8211_tx.v"
+add new file: "src/clock/reset_sync.v"
+add new file: "src/key/key_filter.v"
+add new file: "src/key/scan165.v"
+add new file: "src/key/button_debounce.v"
+add new file: "src/key/key_long.v"
+add new file: "src/song/song_player.v"
+add new file: "src/uart/uart_rx.v"
+add new file: "src/uart/uart_tx.v"
+add new file: "src/uart/ble_link.v"
+add new file: "src/uart/spec_snapshot.v"
+add new file: "src/touch/touch_capture_uart.v"
+add new file: "src/top_touch_capture.v"
+add new file: "src/top_touch_patches.v"
+add new file: "src/top_touch_performance.v"
+add new file: "src/touch/touch_patch_cover.v"
+add new file: "src/touch/touch_patch_detector.v"
+add new file: "src/touch/touch_patch_tracks.v"
+add new file: "src/touch/touch_patch_input.v"
+add new file: "src/touch/touch_patch_frontend.v"
+add new file: "src/synth/adsr.v"
+add new file: "src/synth/div16.v"
+add new file: "src/synth/mix21.v"
+add new file: "src/synth/sine_rom.v"
+add new file: "src/synth/synth21.v"
+add new file: "src/synth/voice.v"
+add new file: "src/synth/piano_modal.v"
+add new file: "src/synth/piano_bank.v"
+add new file: "src/synth/piano_config_rom.v"
+add new file: "constraints/neo31005.cst"
+add new file: "constraints/audio.sdc"
+add new file: "constraints/hdmi_capture.sdc"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\audio_core.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\top.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_piano.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_glide.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\strike_gain.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\mpr121_bus_scan.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_snapshot_cdc.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\i2c_reg.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\mpr121.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_map.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\led595.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_led.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_expr.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_scope_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\spectrum_scope_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\video_timing_ctrl.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\gowin_pll_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_top.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_phy.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_clk_drv.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\audio\i2s_tx.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\audio\pt8211_tx.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\clock\reset_sync.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\key\key_filter.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\key\scan165.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\key\button_debounce.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\key\key_long.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\uart\uart_rx.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\uart\uart_tx.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\uart\ble_link.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\uart\spec_snapshot.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_capture_uart.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\top_touch_capture.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\top_touch_patches.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\top_touch_performance.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_cover.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_detector.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_detector.v":11)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_detector.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_detector.v":11)
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":14)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":14)
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":13)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":13)
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_frontend.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\adsr.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\div16.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\mix21.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\sine_rom.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\synth21.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_modal.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v'
+Analyzing included file 'src\synth\piano_config_blocks.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":6)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":6)
+Compiling module 'top_touch_performance'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\top_touch_performance.v":2)
+Compiling module 'top(TOUCH_PATCH=1,TOUCH_AUDIO=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\top.v":1)
+Extracting RAM for identifier 'base_fcw'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\top.v":85)
+Compiling module 'key_long'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\key\key_long.v":7)
+Compiling module 'song_player(DEPTH=64,FILE="rom\song_little_star.hex")'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v":9)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v":21)
+Extracting RAM for identifier 'hold_ms'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v":53)
+Compiling module 'song_player'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v":9)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v":21)
+Extracting RAM for identifier 'hold_ms'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v":53)
+Compiling module 'audio_core(CLK_HZ=52500000,PT_MODE=1,SHIFT=6,GAIN=3,VEL_EN=1,WAVE_COMPACT=1,A_N=51,D_N=2563,R_N=5127)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\audio_core.v":1)
+Compiling module 'scan165(CLK_HZ=52500000)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\key\scan165.v":1)
+Compiling module 'key_filter'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\key\key_filter.v":1)
+Extracting RAM for identifier 'cnt'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\key\key_filter.v":8)
+Compiling module 'synth21(SHIFT=6,GAIN=3,VEL_EN=1,WAVE_COMPACT=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\synth21.v":1)
+Extracting RAM for identifier 'init_fcw'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\synth21.v":15)
+Compiling module 'piano_bank'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":10)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":75)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":79)
+WARN  (EX3780) : Using initial value of 'ci' since it is never assigned("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":81)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":75)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":79)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":75)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":79)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":75)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":79)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":75)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":79)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":75)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":79)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":75)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":79)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":125)
+Compiling module 'piano_config_rom'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":3)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":144)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":234)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":330)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":337)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":359)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":125)
+Compiling module 'piano_config_rom(ENGINE=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":3)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":144)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":234)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":330)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":337)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":359)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":125)
+Compiling module 'piano_config_rom(ENGINE=2)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":3)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":144)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":234)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":330)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":337)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":359)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":125)
+Compiling module 'piano_config_rom(ENGINE=3)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":3)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":144)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":234)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":330)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":337)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":359)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":125)
+Compiling module 'piano_config_rom(ENGINE=4)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":3)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":144)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":234)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":330)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":337)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":359)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":125)
+Compiling module 'piano_config_rom(ENGINE=5)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":3)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":144)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":234)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":330)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":337)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":359)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":125)
+Compiling module 'piano_config_rom(ENGINE=6)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_config_rom.v":3)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":144)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":234)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":330)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":337)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\piano_bank.v":359)
+Compiling module 'voice(PIANO_FILE="rom\piano_00.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=293,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100011011001110)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'adsr'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\adsr.v":1)
+Compiling module 'div16'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\div16.v":1)
+Compiling module 'sine_rom(COMPACT=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\sine_rom.v":3)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\sine_rom.v":11)
+Compiling module 'voice(PIANO_FILE="rom\piano_01.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=261,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100100110101000)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_02.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=232,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100110010011111)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_03.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=207,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100111110110101)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_04.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=391,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100000000100111)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_05.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=348,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100001010111100)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_06.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=310,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100010101101100)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_07.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100000100000110,KS_DELAY=146,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101100110111010)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_08.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011111100111011,KS_DELAY=130,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101110101010111)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_09.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011110101110001,KS_DELAY=116,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0110000100011001)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_10.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011101011100001,KS_DELAY=103,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0110010100000010)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_11.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100011001100110,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101000101001100)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_12.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100010010011100,KS_DELAY=174,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101010010010010)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_13.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100001011010001,KS_DELAY=155,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101011111111001)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_14.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010111001010110,KS_DELAY=73,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111000110110101)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_15.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010110001001010,KS_DELAY=65,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111011001001001)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_16.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010101000111101,KS_DELAY=58,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111101100001100)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_17.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010011110101110,KS_DELAY=51,KS_LOSS_SHIFT=5'b01010,KS_NOTE_GAIN=16'b1000000000000000)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_18.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011010001111011,KS_DELAY=97,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110011100000101)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_19.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011001001101111,KS_DELAY=87,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110101100101011)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'voice(PIANO_FILE="rom\piano_20.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011000001100010,KS_DELAY=77,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110111101111100)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\voice.v":46)
+Compiling module 'strike_gain'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\strike_gain.v":1)
+Extracting RAM for identifier 'gain'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\strike_gain.v":10)
+Compiling module 'mix21(SHIFT=6,GAIN=3)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\mix21.v":1)
+Extracting RAM for identifier 's1'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\mix21.v":8)
+Extracting RAM for identifier 's2'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\mix21.v":9)
+Extracting RAM for identifier 's3'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\synth\mix21.v":10)
+Compiling module 'pt8211_tx'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\audio\pt8211_tx.v":1)
+Compiling module 'mpr121_bus_scan(BUS_HZ=200000,RAW_DEBUG=1'b1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\mpr121_bus_scan.v":2)
+Extracting RAM for identifier 'baseline_cache'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\mpr121_bus_scan.v":29)
+Extracting RAM for identifier 'baseline_age'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\mpr121_bus_scan.v":30)
+Compiling module 'i2c_reg(BUS_HZ=200000)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\i2c_reg.v":1)
+WARN  (EX3791) : Expression size 3 truncated to fit in target size 2("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\mpr121_bus_scan.v":221)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\mpr121_bus_scan.v":222)
+Compiling module 'touch_patch_frontend(PIPELINED_READ=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_frontend.v":2)
+Compiling module 'touch_patch_input(COHERENT_RAW=1,PIPELINED_READ=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":4)
+Extracting RAM for identifier 'age'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":20)
+Extracting RAM for identifier 'warm'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":21)
+Extracting RAM for identifier 'samples'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":21)
+Extracting RAM for identifier 'sums'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":22)
+Extracting RAM for identifier 'offset'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":23)
+WARN  (EX3791) : Expression size 17 truncated to fit in target size 16("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":54)
+WARN  (EX3791) : Expression size 17 truncated to fit in target size 16("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_input.v":54)
+Compiling module 'touch_patch_detector(SNAPSHOT=0,OUTPUT_SNAPSHOT=0,PRENORMALIZED=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_detector.v":4)
+Extracting RAM for identifier 'global_index'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_detector.v":25)
+Extracting RAM for identifier 'local_index'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_detector.v":26)
+Compiling module 'touch_patch_cover(SNAPSHOT=0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_cover.v":6)
+Extracting RAM for identifier 'dp'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_cover.v":46)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_cover.v":64)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_cover.v":71)
+Compiling module 'touch_patch_tracks(SNAPSHOT=0,PIPELINED=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":4)
+Extracting RAM for identifier 'sx'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":42)
+Extracting RAM for identifier 'sy'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":42)
+Extracting RAM for identifier 'sw'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":43)
+Extracting RAM for identifier 'cx'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":44)
+Extracting RAM for identifier 'cy'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":44)
+Extracting RAM for identifier 'col'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":45)
+Extracting RAM for identifier 'row'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":45)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":114)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":115)
+WARN  (EX3791) : Expression size 5 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":151)
+WARN  (EX3791) : Expression size 21 truncated to fit in target size 20("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":181)
+WARN  (EX3791) : Expression size 21 truncated to fit in target size 20("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_patch_tracks.v":182)
+Compiling module 'spectrum_scope_hdmi(MAX_TOUCH=10)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\spectrum_scope_hdmi.v":1)
+Extracting RAM for identifier 'bar_top_r'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\spectrum_scope_hdmi.v":200)
+Compiling module 'Gowin_PLL_HDMI'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\gowin_pll_hdmi.v":10)
+Compiling module 'reset_sync'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\clock\reset_sync.v":1)
+Compiling module 'video_timing_ctrl'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\video_timing_ctrl.v":3)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 14("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\video_timing_ctrl.v":98)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 14("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\video_timing_ctrl.v":99)
+Compiling module 'spec_snapshot'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\uart\spec_snapshot.v":7)
+Compiling module 'touch_snapshot_cdc(WIDTH=1230)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\touch\touch_snapshot_cdc.v":3)
+Compiling module 'touch_heatmap'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":3)
+Extracting RAM for identifier 'tile_map'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":13)
+Extracting RAM for identifier 'tile_pixels'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":14)
+Extracting RAM for identifier 'banks_p6'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":31)
+WARN  (EX2526) : Entry size 12 at rom/touch_heat_map.hex:0 does not match memory width 10("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":16)
+WARN  (EX2526) : Entry size 8 at rom/touch_heat_pixels.hex:0 does not match memory width 7("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":17)
+WARN  (EX3791) : Expression size 13 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":20)
+WARN  (EX3791) : Expression size 13 truncated to fit in target size 8("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":21)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":61)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":62)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":63)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":64)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":65)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":66)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":67)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":68)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_heatmap.v":69)
+Compiling module 'touch_xy_view(MAX_TOUCH=10)'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v":1)
+Extracting RAM for identifier 'map'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v":9)
+Extracting RAM for identifier 'pixels'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v":10)
+WARN  (EX2526) : Entry size 4 at rom/touch_grid10_pixels.hex:0 does not match memory width 2("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v":16)
+Extracting RAM for identifier 'dx'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v":32)
+Extracting RAM for identifier 'dy'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v":32)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v":72)
+WARN  (EX3791) : Expression size 14 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\touch_xy_view.v":73)
+Compiling module 'dvi_tx_top'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_top.v":1)
+Compiling module 'dvi_tx_tmds_enc'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":1)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":139)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":141)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":150)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":152)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":158)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":160)
+Compiling module 'dvi_tx_tmds_phy'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_tmds_phy.v":1)
+Compiling module 'dvi_tx_clk_drv'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\hdmi\dvi-tx\dvi_tx_clk_drv.v":1)
+Compiling module 'i2s_tx'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\audio\i2s_tx.v":1)
+Compiling module 'ble_link'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\uart\ble_link.v":10)
+Compiling module 'uart_rx'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\uart\uart_rx.v":6)
+Compiling module 'uart_tx'("C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\uart\uart_tx.v":2)
+NOTE  (EX0101) : Current top module is "top_touch_performance"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\impl\gwsynthesis\synth21_touch_performance_v17.vg" completed
+[100%] Generate report file "C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\impl\gwsynthesis\synth21_touch_performance_v17_syn.rpt.html" completed
+GowinSynthesis finish

@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "changed_existing_inputs": [
+    "src/hdmi/touch_heatmap.v",
+    "src/hdmi/touch_xy_view.v",
+    "src/synth/piano_bank.v"
+  ],
+  "unchanged_original_inputs": 89,
+  "original_constraints_identical": [
+    "constraints/audio.sdc",
+    "constraints/hdmi.sdc",
+    "constraints/hdmi_capture.sdc",
+    "constraints/neo31005.cst"
+  ],
+  "pcm_samples_identical": 5268,
+  "latency_cases_identical": 24,
+  "i2s_min_us": 26.277716,
+  "i2s_max_us": 182.318932,
+  "scope": "Core gate to first decoded nonzero I2S word; not sensor or analog latency",
+  "hardware_measured": false
+}

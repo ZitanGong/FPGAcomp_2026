@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
 module tb_latency_audio;
+GSR GSR(.GSRI(1'b1));
 reg clk=0,rst=1;always #9.523809523 clk=~clk;
 reg [20:0] gate=0;reg [1:0] style=3;integer note,mode,phase;
 wire signed [15:0] pcm;wire valid,ce,fault;

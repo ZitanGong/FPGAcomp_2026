@@ -1,0 +1,2 @@
+PASS 691200 pixels: ten independent colors, original 3x7 grid, eight-cycle pipeline, calibration/ready/error indicator
+C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17d\sim_out\display-gate\touch_xy_view\tb.sv:70: $finish called at 6955590000 (1ps)

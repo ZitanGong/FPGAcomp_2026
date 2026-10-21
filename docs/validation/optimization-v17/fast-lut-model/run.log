@@ -1,0 +1,2 @@
+PASS fast LUT models: 1347584 comparisons, all 4096 six-input 0/1/X/Z combinations
+C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\sim_out\v17-validation\fast-lut-model\tb.sv:672: $finish called at 4096000 (1ps)

@@ -8,16 +8,25 @@ module touch_heatmap(
     output reg [23:0] color, output reg region
 );
     (* syn_preserve = 1 *) reg [13:0] px, py;
-    reg [6:0] map_rom [0:52287];
-    initial $readmemh("rom/touch_map_304x172.hex",map_rom);
+    // Exact 4x4 tile deduplication. Reuse the original address/ROM/channel
+    // stages: lookup at P3 and pixel read at P4, no additional pixel latency.
+    reg [9:0] tile_map [0:4095] /* synthesis syn_romstyle="block_rom" */;
+    reg [6:0] tile_pixels [0:16383] /* synthesis syn_romstyle="block_rom" */;
+    initial begin
+        $readmemh("rom/touch_heat_map.hex",tile_map);
+        $readmemh("rom/touch_heat_pixels.hex",tile_pixels);
+    end
     wire inside_map=(px>=16 && px<624 && py>=16 && py<360);
     wire [8:0] mx=(px-14'd16)>>1;
     wire [7:0] my=(py-14'd16)>>1;
-    wire [15:0] row_ext={8'd0,my};
-    wire [15:0] address=(row_ext<<8)+(row_ext<<5)+(row_ext<<4)+{7'd0,mx};
-    reg [15:0] address_p2;
-    reg [6:0] rom_p3;
-    (* syn_preserve = 1 *) reg [6:0] channel_p4;
+    wire [11:0] tile_row={6'd0,my[7:2]};
+    wire [11:0] address=(tile_row<<6)+(tile_row<<3)+(tile_row<<2)+{5'd0,mx[8:2]};
+    reg [11:0] address_p2;
+    reg [3:0] subpixel_p2,subpixel_p3;
+    reg [9:0] tile_p3;
+    // This is the synchronous pixel-ROM output, not a separate preserved FF.
+    // Preserving it prevents Gowin from absorbing the register into block ROM.
+    reg [6:0] channel_p4;
     reg [3:0] chip_p5, electrode_p5, chip_p6;
     reg [7:0] banks_p6 [0:8];
     reg [8:0] oor_p6;
@@ -79,10 +88,11 @@ module touch_heatmap(
     endfunction
     always @(posedge clk) begin
         px<=x; py<=y;
-        address_p2<=inside_map ? address : 16'd0;
+        address_p2<=inside_map ? address : 12'd0;
+        subpixel_p2<=inside_map ? {my[1:0],mx[1:0]} : 4'd0;
         meta_p2<={(px<640 && py<360),inside_map,dot,dot_chip};
-        rom_p3<=map_rom[address_p2]; meta_p3<=meta_p2;
-        channel_p4<=rom_p3; meta_p4<=meta_p3;
+        tile_p3<=tile_map[address_p2];subpixel_p3<=subpixel_p2; meta_p3<=meta_p2;
+        channel_p4<=tile_pixels[{tile_p3,subpixel_p3}]; meta_p4<=meta_p3;
         chip_p5<=meta_p4[4] ? meta_p4[3:0] : chip_of(channel_p4);
         electrode_p5<=electrode_of(channel_p4);
         meta_p5<={meta_p4[6],(meta_p4[5] && channel_p4<108),meta_p4[4]};
@@ -107,7 +117,7 @@ module touch_heatmap(
         else if(meta_p7[1]) color<=fault_p7 ? 24'h802030 :
             (!ready_p7 ? 24'h403020 : (oor_p7 ? 24'hb040ff : heat(level_p7)));
         if(rst) begin
-            px<=0; py<=0; address_p2<=0;
+            px<=0; py<=0; address_p2<=0;subpixel_p2<=0;
             meta_p2<=0; meta_p3<=0; meta_p4<=0;
             meta_p5<=0; meta_p6<=0; meta_p7<=0;
             region<=0; color<=24'h080c12;

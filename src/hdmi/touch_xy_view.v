@@ -2,14 +2,33 @@ module touch_xy_view #(parameter MAX_TOUCH=4)(
     input clk,input rst,input [13:0] x,input [13:0] y,
     input [MAX_TOUCH*21-1:0] points,input [11:0] status,output [23:0] color,output region
 );
-    reg [1:0] grid [0:230399] /* synthesis syn_romstyle="block_rom" */;
-    initial begin
-        if(MAX_TOUCH>4)$readmemh("rom/touch_grid10.hex",grid);
-        else $readmemh("rom/touch_grid.hex",grid);
-    end
     reg [9:0] ax,ay;
     reg [17:0] addr;
-    reg [1:0] code;
+    wire [1:0] grid_code;
+    generate if(MAX_TOUCH>4)begin: tiled_grid
+        reg [7:0] map[0:3599] /* synthesis syn_romstyle="block_rom" */;
+        reg [1:0] pixels[0:16383] /* synthesis syn_romstyle="block_rom" */;
+        reg [7:0] tile;
+        reg [5:0] subpixel;
+        reg [1:0] value;
+        initial begin
+            $readmemh("rom/touch_grid10_map.hex",map);
+            $readmemh("rom/touch_grid10_pixels.hex",pixels);
+        end
+        wire [11:0] map_addr={ay[8:3],6'd0}+{2'd0,ay[8:3],4'd0}+{5'd0,ax[9:3]};
+        always @(posedge clk)begin
+            tile<=map[map_addr];
+            subpixel<={ay[2:0],ax[2:0]};
+            value<=pixels[{tile,subpixel}];
+        end
+        assign grid_code=value;
+    end else begin: original_grid
+        reg [1:0] grid[0:230399] /* synthesis syn_romstyle="block_rom" */;
+        reg [1:0] value;
+        initial $readmemh("rom/touch_grid.hex",grid);
+        always @(posedge clk)value<=grid[addr];
+        assign grid_code=value;
+    end endgenerate
     reg signed [11:0] dx [0:MAX_TOUCH-1],dy [0:MAX_TOUCH-1];
     reg [MAX_TOUCH-1:0] active,dot;
     reg [7:0] reg_pipe;
@@ -30,7 +49,7 @@ module touch_xy_view #(parameter MAX_TOUCH=4)(
         endcase end
     endfunction
     always @* begin
-        case(code)
+        case(grid_code)
             1:ink=24'h142838;
             2:ink=24'h365369;
             3:ink=24'hb6c8d5;
@@ -43,7 +62,7 @@ module touch_xy_view #(parameter MAX_TOUCH=4)(
     end
     always @(posedge clk) begin
         if(rst) begin
-            ax<=0;ay<=0;addr<=0;code<=0;reg_pipe<=0;active<=0;dot<=0;
+            ax<=0;ay<=0;addr<=0;reg_pipe<=0;active<=0;dot<=0;
             status_s2<=0;status_s3<=0;
             legend_s2<=0;legend_s3<=0;
             for(i=0;i<MAX_TOUCH;i=i+1) begin dx[i]<=0;dy[i]<=0;end
@@ -65,7 +84,6 @@ module touch_xy_view #(parameter MAX_TOUCH=4)(
                 dot[i]<=active[i] && ((dx[i]>=-6 && dx[i]<=6 && dy[i]>=-1 && dy[i]<=1) ||
                                        (dy[i]>=-6 && dy[i]<=6 && dx[i]>=-1 && dx[i]<=1));
             end
-            code<=grid[addr];
             rgb[3]<=ink;
             for(k=4;k<8;k=k+1) rgb[k]<=rgb[k-1];
         end

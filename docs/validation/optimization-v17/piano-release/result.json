@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "frames": 31876,
+  "voices": 3,
+  "log": "PROGRESS release frame=8000\nPROGRESS release frame=16000\nPROGRESS release frame=24000\nPASS tb_piano_bank: 31876 frames, zero mismatches on 3 voices\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-optimized-v17\\sim_out\\v17-validation\\piano-release\\tb_release.sv:67: $finish called at 645170320000 (1ps)\n",
+  "simulation_library": "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-optimized-v17\\sim_out\\v17-validation\\fast-lut-model\\prim_fast_lut.v",
+  "simulation_library_sha256": "1c749a5cccaf0724372180b01e54066c0f4e14392f6acac2f347cd04dbc0a02c"
+}

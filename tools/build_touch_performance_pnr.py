@@ -27,13 +27,13 @@ def timing(path):
     text=path.read_text(encoding='utf-8',errors='replace')
     def slacks(a,b):
         section=re.split(r'(?m)^'+re.escape(a)+r'\s*$',text)[1].split(b)[0]
-        return [float(v) for v in re.findall(r'(?m)^\s*\d+\s+(-?\d+\.\d+)\s',section)]
+        return re.findall(r'(?m)^\s*\d+\s+(-?\d+\.\d+)\s',section)
     setup=slacks('3.1.1 Setup Paths Table','3.1.2 Hold Paths Table')
     hold=slacks('3.1.2 Hold Paths Table','3.1.3 Recovery Paths Table')
     pulse=slacks('3.2 Minimum Pulse Width Table','3.3 Timing Report')
     assert setup and hold and pulse
-    return dict(setup_min_ns=min(setup),hold_min_ns=min(hold),pulse_min_ns=min(pulse),
-                ordinary_data_timing_pass=all(v>=0 for v in setup+hold+pulse))
+    return dict(setup_min_ns=min(map(float,setup)),hold_min_ns=min(map(float,hold)),pulse_min_ns=min(map(float,pulse)),
+                ordinary_data_timing_pass=all(not v.startswith('-') and float(v)>=0 for v in setup+hold+pulse))
 
 
 def export_result(directory):
@@ -103,6 +103,7 @@ run pnr
     (out/'pnr-result.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
     print(json.dumps({k:v for k,v in record.items() if k!='source_sha256'},indent=2),flush=True)
     if args.export:export_result(out)
+    return record
 
 
 if __name__=='__main__':main()

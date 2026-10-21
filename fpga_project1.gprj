@@ -6,7 +6,13 @@
     <Device name="GW5AST-138B" pn="GW5AST-LV138PG484AC1/I0">gw5ast138b-011</Device>
     <FileList>
         <File path="src/touch/touch_capture_uart.v" type="file.verilog" enable="1"/>
-        <File path="src/top_touch_capture.v" type="file.verilog" enable="1"/>
+        <File path="src/top_touch_capture.v" type="file.verilog" enable="0"/>
+        <File path="src/top_touch_performance.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_cover.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_detector.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_tracks.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_input.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_frontend.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_glide.v" type="file.verilog" enable="1"/>
         <File path="src/hdmi/touch_xy_view.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_piano.v" type="file.verilog" enable="1"/>
@@ -28,6 +34,7 @@
         <File path="src/synth/voice.v" type="file.verilog" enable="1"/>
         <File path="src/synth/piano_modal.v" type="file.verilog" enable="1"/>
         <File path="src/synth/piano_bank.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/piano_config_rom.v" type="file.verilog" enable="1"/>
         <File path="src/top.v" type="file.verilog" enable="1"/>
         <File path="src/touch/i2c_reg.v" type="file.verilog" enable="1"/>
         <File path="src/touch/led595.v" type="file.verilog" enable="1"/>
@@ -45,7 +52,7 @@
         <File path="src/hdmi/dvi-tx/dvi_tx_clk_drv.v" type="file.verilog" enable="1"/>
         <File path="constraints/neo31005.cst" type="file.cst" enable="1"/>
         <File path="constraints/audio.sdc" type="file.sdc" enable="1"/>
-        <File path="constraints/hdmi.sdc" type="file.sdc" enable="1"/>
+        <File path="constraints/hdmi_capture.sdc" type="file.sdc" enable="1"/>
         <File path="src/touch/mpr121_bus_scan.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_snapshot_cdc.v" type="file.verilog" enable="1"/>
         <File path="src/hdmi/touch_heatmap.v" type="file.verilog" enable="1"/>

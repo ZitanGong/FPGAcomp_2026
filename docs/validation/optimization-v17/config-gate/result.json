@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "rtl": "PASS split config ROM: all 336 original 208-bit records, 2527 comparisons, one-cycle output, enable hold, reset priority\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-opt-v17h\\sim_out\\config-lanes-gate\\tb.sv:45: $finish called at 3620000 (1ps)\n",
+  "gate": "PASS split config ROM: all 336 original 208-bit records, 2527 comparisons, one-cycle output, enable hold, reset priority\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-opt-v17h\\sim_out\\config-lanes-gate\\tb.sv:45: $finish called at 3620000 (1ps)\n",
+  "netlist_sha256": "c8426b04b6555a3a24b0b2fa8b5c96dfe78c8d7c5bd2e95b25a34f7461d8eefb"
+}

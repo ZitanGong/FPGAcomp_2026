@@ -1,5 +1,20 @@
 # Tang Mega NEO 138K 实时多音色合成电子乐器
 
+## v17 资源优化版：当前工程入口
+
+本目录基于 `FPGAcomp_2026-1020/FPGAcomp_2026-10.19-`，不是早期音色版本。采用无损显示图块压缩和钢琴参数表混合存储；不修改音色参数、合成运算、声部数、采样率、触摸算法或蓝牙/网页协议。完整记录见 [优化与验收说明](docs/optimization-v17.md)。
+
+- 当前顶层：`top_touch_performance`；器件：`GW5AST-138B / GW5AST-LV138PG484AC1/I0`。
+- 当前候选：[v17 位流](impl/pnr/synth21_touch_performance_v17.fs)，**未进行实板试听/显示验证，也未自动烧录**。
+- 回退：[原版 v16 位流](impl/pnr/synth21_touch_performance_v16.fs)。原工程目录完整保留。
+- 重建：在本目录执行 `python tools/build_v17.py --gowin D:/Gowin/Gowin_V1.9.12.03_x64/IDE/bin/gw_sh.exe`；工具路径按实际安装位置修改。
+- 核验交付源码与位流是否匹配：`python tools/verify_release_v17.py`。修改过源码后旧位流不会自动包含修改，核验会明确报错。
+- 图形界面的 `.gprj` 已补齐新模块；手动指定顶层 `top_touch_performance`。交付位流以脚本构建结果为准，**不要沿用旧 `.gprj.user` 中的烧录文件路径**。
+
+普通数据时序与复位恢复时序分开报告。原工程已有 HDMI reset recovery 违规，不能把“生成了位流”理解为完整时序闭合。下方为历史记录；除 v16 回退文件外，历史位流请在原工程中查找。
+
+## 历史版本记录（v16 及以前）
+
 **v16触摸演奏整合候选已构建，待实板试听。** [下载位流](impl/pnr/synth21_touch_performance_v16.fs) · [使用与实现说明](docs/touch-performance-v16.md) · [资源及时序](docs/validation/touch-performance-v16/result.md) · [验证清单](docs/validation/touch-performance-v16.json)。沿用用户认可的v15位置识别和原三排C3—B5，接入工程现有21路音符声部及四音色；蓝牙音色/音量、网页21键和自动演奏保留。旧触摸路径借用四个低音声部动态改频的问题已改为固定键位对应原声部，高音使用其自身钢琴参数，v6—v10拨弦优化保留。
 
 13项RTL回归、按住切音色和实际综合网表检查通过，5,268+404个PCM采样与原引擎逐采样一致。普通数据setup **+0.023ns**、hold **+0.181ns**，各时钟数据TNS/违规端点为零；BSRAM **244/340**。既有HDMI复位recovery **-3.319ns**及PR1014仍在，完整时序未闭合。首次整合采用与网页相同的固定力度128，尚未启用连续滑音或动态力度。

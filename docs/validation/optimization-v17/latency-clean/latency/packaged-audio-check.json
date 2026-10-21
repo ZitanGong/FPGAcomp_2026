@@ -1,0 +1,238 @@
+{
+  "hardware_measured": false,
+  "clock_hz": 52500000,
+  "source_sha256": {
+    "src/audio_core.v": "7f98f55a37474df4803d1b85a75608d5a99be3a3feb73b90837afe42ffd4c8fb",
+    "src/top.v": "3ce6fe35e015f71c341d6f01eeccc902f4a0dbd142427341267a0f0ef64ae641",
+    "src/top_touch_capture.v": "bd127731cd1151bd12b76c2035e91946c0f910dd9e00091dcfc3e14f4bafa67d",
+    "src/top_touch_patches.v": "201ecc6f5691f986e91bc86158763a993c24ab796ed7d72514af0b17fce9665c",
+    "src/top_touch_performance.v": "b691817fecd7e04c38a98bd93b8f1e473f6f8a684d5f466670530b874790036d",
+    "src/audio/i2s_tx.v": "76fa421318ed956144dd55e8df23c405d729e5df729b703f8e85dd312f7a01dd",
+    "src/audio/pt8211_tx.v": "1b07e2b064f5a09766d7f0b5b600246f7ade0b20ad33742bdcde3bbbf8fc2628",
+    "src/clock/reset_sync.v": "a255076c4350d60ceb0771ba59824ee5ba3f730d4a1cc278201e1fc18fdcfaca",
+    "src/hdmi/gowin_pll_hdmi.v": "a01a238266b0a6d69f1e483b175dfe8200bb997473c7d77a1c8bcfd07e5af51d",
+    "src/hdmi/spectrum_scope_hdmi.v": "b8bcc0e716ffa7aa8f74c496da16a274ee3294601d83a09024b67e1f17405d19",
+    "src/hdmi/touch_heatmap.v": "e28339e3c928c8c16ac4ba2e77f6a6b7fc1f10e43b7588b35f76336d108dd2c2",
+    "src/hdmi/touch_scope_hdmi.v": "8c9e71063696f0933bafe9312db26a75b865bbf02bac505fa633c2ee2ccd29f9",
+    "src/hdmi/touch_xy_view.v": "ddeb32e7d08b8fe11efd46934b3ee6e5d94389c7a24ddc44d661ef7744b96839",
+    "src/hdmi/video_timing_ctrl.v": "ee715ddee39d224e56a0ea6436cc18392d326fbb2aa7abc06e73611649dcd096",
+    "src/key/button_debounce.v": "52f2a8b0a4c6a0dc257edce217da83322c27205951dff7df300dc11117d85438",
+    "src/key/key_filter.v": "a39d3506afe6d8fa152d72f9d98a6c98fed56310f247fbcbda6e44524eb1c1b5",
+    "src/key/key_long.v": "2b4b5116bc79234efd05fb3fc8f492c4af8036772e449bb68581cfb4749c569a",
+    "src/key/scan165.v": "161de00e5ab8bf2873fea274281780a180f2164eedbba7b1b0b88ea25e9fd1c9",
+    "src/song/song_player.v": "b67487f13ba77542643d665bc84c77a79185f2ef3a55ed77d8d447a696e8a9ab",
+    "src/synth/adsr.v": "a9f5617c0c89229227979c80607d7d24d1d13ba6bcaa6083f012016142687d4b",
+    "src/synth/div16.v": "b81ef11336d5e70649692c04eb69b82a4773d4405f4e643c08a587be32d69c0a",
+    "src/synth/mix21.v": "85329783190cd6d3d50e1bd5ed7c50d7248589373e0b4415d611abd556f81a69",
+    "src/synth/piano_bank.v": "209fbdfbd1c3ea2c0a79a9918b803943ef47b8ea0452883c24fee40e0f7b71ae",
+    "src/synth/piano_config_rom.v": "79d34d41a1cbd78dc195ff1c9efa0fc3db6252b3f2907955a8a7a31572490535",
+    "src/synth/piano_modal.v": "72ffdc7f0d6e97eb5e6e27203b4bd26474912339da6542f2060cc84ac8c51260",
+    "src/synth/sine_rom.v": "ca3453fb1a3dbd161bc1b8677e95c08e2f1da0939d965de49d77e7dc207218df",
+    "src/synth/strike_gain.v": "bf7d6ada1fcf10a9b37273e766009dd8f1e401ebb9f15efbaeeff1da3c7f32a6",
+    "src/synth/synth21.v": "cb563d85c751ad59891be8ce7d9c513f050425a913a8654de04ad7a39d28c6ee",
+    "src/synth/voice.v": "8e8d01d82fed1b426916ff35250eac3758402dcfa754692dbb1f208ddc5dd7cc",
+    "src/touch/i2c_reg.v": "595f8f1d802b65e11cdc840d891bf1ce936929a0a8eea90186298fe30aef7c2e",
+    "src/touch/led595.v": "b48b8cb1d8a849cf17691d8617a9f037d58e25ac370f501f1f13f39758ffdbb8",
+    "src/touch/mpr121.v": "22fe15bd247ba463e7ca430919ec7e455fdebdaf667ef1b897129b0e9eed6039",
+    "src/touch/mpr121_bus_scan.v": "c59c80fc2c183a88190793965cf7c86e80a82e2d7ae0114f6df6ff3bd68c806e",
+    "src/touch/touch_capture_uart.v": "afdef05fd866e65ba339349d11cf649b9c385734627ed847a641cbf57310a684",
+    "src/touch/touch_expr.v": "e84f6531d24bcce300854cac67abfd6b5caf6bb4922abf82b05e2e2de94b7920",
+    "src/touch/touch_glide.v": "2c040d217fd78a0e68b10e48e4c206213a6860c9780c828fe865e35a9d2d6e0b",
+    "src/touch/touch_led.v": "07da73cb4737f3c6f0c8ae6caef29fca7e45691c45dab3cd0c6b9c3bdf7df7e2",
+    "src/touch/touch_map.v": "5bcd646d0ccfbab76a3e7b5d80d571b8124972abc6140b138eccb59bd086a2b6",
+    "src/touch/touch_patch_cover.v": "bb0fae6da51e753364a3e9e8a765d0b00623a546058b31517764ee87a9dbb672",
+    "src/touch/touch_patch_detector.v": "81e59eddc5bb65c3f2c8e379157702f42923ee661d5c327b493c7707662973da",
+    "src/touch/touch_patch_frontend.v": "07468a9f562d0e36272c1f9e7baebfec9c04881e75eccd4eac537051f832c7a3",
+    "src/touch/touch_patch_input.v": "104330fb33e60d6d147bb4e769626ad37958e63276c7f19af896d3f8f78b5f72",
+    "src/touch/touch_patch_tracks.v": "04d4024537ad8e81bc57e3bbf350e85063681c0cfff2011a3981290da4dd8965",
+    "src/touch/touch_piano.v": "d4afc19403d85c359e24bd52deb50ba4b7d4ca7b0fde6ab4fb0af499d0a6a5d1",
+    "src/touch/touch_snapshot_cdc.v": "a619163b9dff2b0206e7f5b7eab820be0100a8deb99c558e2f57c25ba1aa0361",
+    "src/uart/ble_link.v": "feb0a1490ee706dddb755cbd74216cddccc679ee23039d4e2901266cc783c05c",
+    "src/uart/spec_snapshot.v": "2dbb43754f4ce9a12dcaf869e4290dfcfef16620b2771ce1d2a265e56c2ad7ef",
+    "src/uart/uart_rx.v": "38cc03d552b2c1ca8f83e66e24f48ea8905688dab87527681292c22f183a9592",
+    "src/uart/uart_tx.v": "20b08deee7bf9b295a1f8e44eb5391020fb7aa00242dd5be74ddf1984afa46e6",
+    "src/hdmi/dvi-tx/dvi_tx_clk_drv.v": "ecba868280092effcc40d7b87df6edea15e91b19cae75fc8420ab01c3f539cf6",
+    "src/hdmi/dvi-tx/dvi_tx_tmds_enc.v": "bc0e60e2a3089a7aa1814931680249206dd8571ea6733c8b8b17fd76d7102c86",
+    "src/hdmi/dvi-tx/dvi_tx_tmds_phy.v": "ad6401a0e4958adb63da48bb013b0ef7efd5652eb18429836c951a12c317938b",
+    "src/hdmi/dvi-tx/dvi_tx_top.v": "a16cf49a57f53daf3d653087c077f80f49d2792b30e62ee38160b853c6af92d7"
+  },
+  "bench_sha256": {
+    "tb_latency_audio.sv": "18336db7857d771d11bdda0f6972768575dcbb7138507b62e8b02730862e0294"
+  },
+  "audio": {
+    "samples": 24,
+    "min_us": 26.277716,
+    "max_us": 182.318932,
+    "cases": [
+      {
+        "style": 0,
+        "note": 4,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 0,
+        "note": 4,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 0,
+        "note": 11,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 0,
+        "note": 11,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 0,
+        "note": 17,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 0,
+        "note": 17,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 1,
+        "note": 4,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 1,
+        "note": 4,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 1,
+        "note": 11,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 1,
+        "note": 11,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 1,
+        "note": 17,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 1,
+        "note": 17,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 2,
+        "note": 4,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 2,
+        "note": 4,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 2,
+        "note": 11,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 2,
+        "note": 11,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 2,
+        "note": 17,
+        "phase": 940,
+        "pcm_us": 20.410932,
+        "i2s_us": 26.277716
+      },
+      {
+        "style": 2,
+        "note": 17,
+        "phase": 976,
+        "pcm_us": 39.230356,
+        "i2s_us": 45.09714
+      },
+      {
+        "style": 3,
+        "note": 4,
+        "phase": 940,
+        "pcm_us": 78.926388,
+        "i2s_us": 84.793172
+      },
+      {
+        "style": 3,
+        "note": 4,
+        "phase": 976,
+        "pcm_us": 78.24066,
+        "i2s_us": 84.107444
+      },
+      {
+        "style": 3,
+        "note": 11,
+        "phase": 940,
+        "pcm_us": 59.421236,
+        "i2s_us": 65.28802
+      },
+      {
+        "style": 3,
+        "note": 11,
+        "phase": 976,
+        "pcm_us": 58.735508,
+        "i2s_us": 64.602292
+      },
+      {
+        "style": 3,
+        "note": 17,
+        "phase": 940,
+        "pcm_us": 176.452148,
+        "i2s_us": 182.318932
+      },
+      {
+        "style": 3,
+        "note": 17,
+        "phase": 976,
+        "pcm_us": 175.76642,
+        "i2s_us": 181.633204
+      }
+    ],
+    "scope": "Audio core gate to first decoded nonzero I2S word; not audible onset or analog output"
+  }
+}

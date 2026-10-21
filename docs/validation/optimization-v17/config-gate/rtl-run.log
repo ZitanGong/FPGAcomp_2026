@@ -1,0 +1,2 @@
+PASS split config ROM: all 336 original 208-bit records, 2527 comparisons, one-cycle output, enable hold, reset priority
+C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-opt-v17h\sim_out\config-lanes-gate\tb.sv:45: $finish called at 3620000 (1ps)

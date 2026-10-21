@@ -2,3 +2,17 @@
 
 # Preserve vendor-formatted timing tables and captured verification output.
 docs/validation/** -whitespace
+
+# Reproduce the byte-exact release inputs across Git checkouts.
+src/** text eol=lf
+rom/** text eol=lf
+constraints/** text eol=lf
+tools/*.py text eol=lf
+build*.tcl text eol=lf
+fpga_project1.gprj text eol=lf
+src/hdmi/touch_xy_view.v text eol=crlf
+src/synth/piano_config_blocks.vh text eol=crlf
+rom/touch_grid10_map.hex text eol=crlf
+rom/touch_grid10_pixels.hex text eol=crlf
+rom/touch_heat_map.hex text eol=crlf
+rom/touch_heat_pixels.hex text eol=crlf

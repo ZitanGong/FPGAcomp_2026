@@ -52,6 +52,7 @@ add_file src/synth/synth21.v
 add_file src/synth/voice.v
 add_file src/synth/piano_modal.v
 add_file src/synth/piano_bank.v
+add_file src/synth/piano_config_rom.v
 add_file constraints/neo31005.cst
 add_file constraints/audio.sdc
 if {([info exists touch_capture_build] && $touch_capture_build) || ([info exists touch_patch_build] && $touch_patch_build)} {
@@ -70,7 +71,7 @@ if {[info exists touch_performance_build] && $touch_performance_build} {
 }
 set_option -verilog_std v2001
 if {[info exists touch_performance_build] && $touch_performance_build} {
-    set_option -output_base_name synth21_touch_performance_v16
+    set_option -output_base_name synth21_touch_performance_v17
 } elseif {[info exists touch_patch_build] && $touch_patch_build} {
     set_option -output_base_name synth21_touch_patches_v15
 } elseif {[info exists touch_capture_build] && $touch_capture_build} {

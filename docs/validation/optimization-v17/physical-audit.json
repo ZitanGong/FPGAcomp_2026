@@ -1,0 +1,100 @@
+[
+  {
+    "place_option": 3,
+    "route_option": 0,
+    "timing_driven": true,
+    "directory": "sim_out/v17-physical/pnr-p3-r0-20261021-151212",
+    "netlist_sha256": "5ab05eaa1731dd74dcc45c03b79a4a28b7d0ea735165624b62ba7ca06bc355dd",
+    "script_sha256": "da8325410d076ee385c55890dba1f8bc7fe2cd04ad2fb42174b9f3faa6b0f6e7",
+    "started_at": "2026-10-21T15:12:12.401679",
+    "returncode": 0,
+    "fresh_bitstream": true,
+    "bitstream_sha256": "4fb2028ed9f3b3a6355a9a7cf96f741b8a5c7647136c28ab0e71710401bd7b63",
+    "timing": {
+      "setup_min_ns": 0.024,
+      "hold_min_ns": 0.181,
+      "pulse_min_ns": 3.988,
+      "ordinary_data_timing_pass": true
+    },
+    "resources": {
+      "Logic": 84946,
+      "Register": 52099,
+      "CLS": 59893,
+      "BSRAM": 230,
+      "DSP": 140
+    },
+    "physical_duration": "Total Time and Memory Usage: CPU time = 0h 19m 22s, Elapsed time = 0h 19m 22s, Peak memory usage = 2595MB",
+    "all_path_categories": {
+      "Setup Paths Table": {
+        "min_ns": 0.024,
+        "negative_reported": false
+      },
+      "Hold Paths Table": {
+        "min_ns": 0.181,
+        "negative_reported": false
+      },
+      "Recovery Paths Table": {
+        "min_ns": -3.213,
+        "negative_reported": true
+      },
+      "Removal Paths Table": {
+        "min_ns": 0.862,
+        "negative_reported": false
+      }
+    },
+    "violated_endpoints": {
+      "Setup Violated Endpoints": 3,
+      "Hold Violated Endpoints": 0
+    },
+    "full_timing_closed": false
+  },
+  {
+    "place_option": 4,
+    "route_option": 0,
+    "timing_driven": true,
+    "directory": "sim_out/v17-physical/pnr-p4-r0-20261021-154526",
+    "netlist_sha256": "5ab05eaa1731dd74dcc45c03b79a4a28b7d0ea735165624b62ba7ca06bc355dd",
+    "script_sha256": "783322219713b1ad840c3ac2f772a2f8d0ba2693ffc9d13ff36ded73acbb5ca1",
+    "started_at": "2026-10-21T15:45:26.248092",
+    "returncode": 0,
+    "fresh_bitstream": true,
+    "bitstream_sha256": "2805397204c1422acc84b011251a5d969fc90b57e158a440e06d9c306117c6cd",
+    "timing": {
+      "setup_min_ns": 0.013,
+      "hold_min_ns": 0.181,
+      "pulse_min_ns": 3.879,
+      "ordinary_data_timing_pass": true
+    },
+    "resources": {
+      "Logic": 84949,
+      "Register": 52099,
+      "CLS": 61430,
+      "BSRAM": 230,
+      "DSP": 140
+    },
+    "physical_duration": "Total Time and Memory Usage: CPU time = 0h 16m 7s, Elapsed time = 0h 16m 7s, Peak memory usage = 2668MB",
+    "all_path_categories": {
+      "Setup Paths Table": {
+        "min_ns": 0.013,
+        "negative_reported": false
+      },
+      "Hold Paths Table": {
+        "min_ns": 0.181,
+        "negative_reported": false
+      },
+      "Recovery Paths Table": {
+        "min_ns": -3.208,
+        "negative_reported": true
+      },
+      "Removal Paths Table": {
+        "min_ns": 0.148,
+        "negative_reported": false
+      }
+    },
+    "violated_endpoints": {
+      "Setup Violated Endpoints": 3,
+      "Hold Violated Endpoints": 0
+    },
+    "full_timing_closed": false
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "comparisons": 1347584,
+  "vendor_sha256": "7db6e9953af24f1233dbc8f58352a1673e91d01bb69656a16ae893a68089f85d",
+  "test_only_library": "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-optimized-v17\\sim_out\\v17-validation\\fast-lut-model\\prim_fast_lut.v",
+  "test_library_sha256": "1c749a5cccaf0724372180b01e54066c0f4e14392f6acac2f347cd04dbc0a02c",
+  "helper_sha256": "a8a8d1f986e02aa61b2c9b77b1b46363431fd327aeb5d4d1c2c09a721cbcabc2",
+  "log": "PASS fast LUT models: 1347584 comparisons, all 4096 six-input 0/1/X/Z combinations\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-optimized-v17\\sim_out\\v17-validation\\fast-lut-model\\tb.sv:672: $finish called at 4096000 (1ps)\n"
+}

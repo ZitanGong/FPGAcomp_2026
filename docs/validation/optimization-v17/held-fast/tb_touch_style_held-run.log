@@ -1,0 +1,8 @@
+WARNING: C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v:22: $readmemh's file name argument (vpiParameter) is not a valid string.
+WARNING: C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\src\song\song_player.v:22: $readmemh's file name argument (vpiParameter) is not a valid string.
+PROGRESS style=0 samples=65 time=2520317000
+PROGRESS style=1 samples=119 time=3573595000
+PROGRESS style=2 samples=173 time=4626873000
+PROGRESS style=3 samples=227 time=5680152000
+PASS held-touch styles: four actual UART timbres while B5 held, manual/autoplay handoffs, 404 original-engine PCM samples identical
+C:\Users\25364\Desktop\FPGA\FPGAcomp_2026-optimized-v17\sim_out\v17-validation\held-fast\tb_audio_progress.sv:85: $finish called at 9146973412 (1ps)
