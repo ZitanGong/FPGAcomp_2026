@@ -1,0 +1,31 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/src/synth/strike_gain.v"
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/sim_out/touch-velocity-v18/gain-probe/probe.v"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\synth\strike_gain.v'
+Analyzing Verilog file 'D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-velocity-v18\gain-probe\probe.v'
+Compiling module 'velocity_gain_probe'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-velocity-v18\gain-probe\probe.v":1)
+Compiling module 'strike_gain'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\synth\strike_gain.v":1)
+Extracting RAM for identifier 'gain'("D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\src\synth\strike_gain.v":10)
+NOTE  (EX0101) : Current top module is "velocity_gain_probe"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-velocity-v18\gain-probe\impl\gwsynthesis\velocity_gain_probe.vg" completed
+[100%] Generate report file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-velocity-v18\gain-probe\impl\gwsynthesis\velocity_gain_probe_syn.rpt.html" completed
+GowinSynthesis finish

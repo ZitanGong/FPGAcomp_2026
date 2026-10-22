@@ -1,0 +1,12 @@
+{
+  "touch_heatmap": {
+    "passed": true,
+    "log": "PASS lossless heatmap: 707127 cycle-aligned comparisons, unchanged eight-cycle display pipeline\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-main\\FPGAcomp_2026-main\\sim_out\\display-gate\\touch_heatmap\\tb.sv:41: $finish called at 7072280000 (1ps)\n",
+    "netlist_sha256": "892b7d2bf2b4218ff29fcb64b6978d2cebfd9cfd3fbf3ede361c7cbb429ac55d"
+  },
+  "touch_xy_view": {
+    "passed": true,
+    "log": "PASS 691200 pixels: ten independent colors, original 3x7 grid, eight-cycle pipeline, calibration/ready/error indicator\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-main\\FPGAcomp_2026-main\\sim_out\\display-gate\\touch_xy_view\\tb.sv:70: $finish called at 6955590000 (1ps)\n",
+    "netlist_sha256": "de6c541507fd4c1b2441f45c49bfa06b1e0cc778e9e9c211fc1dbe6de9fbceff"
+  }
+}

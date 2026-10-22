@@ -1,0 +1,6 @@
+PROGRESS style=0 samples=49 time=2213320000
+PROGRESS style=1 samples=1323 time=27057798000
+PROGRESS style=2 samples=2597 time=51907362000
+PROGRESS style=3 samples=3871 time=76756926000
+PASS touch performance: 84 note/style combinations, six/21-note chords, fixed modal voice assignment, UART timbre/volume/manual/autoplay, 5268 original-engine PCM samples identical
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-velocity-v18\unity-compat\audio\tb_audio_progress.sv:99: $finish called at 104020032740 (1ps)

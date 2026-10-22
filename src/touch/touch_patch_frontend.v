@@ -1,12 +1,12 @@
 // Independent ten-point visual/debug path; intentionally no audio engine ports.
 module touch_patch_frontend #(
-    parameter CLK_HZ=52500000,PIPELINED_READ=0
+    parameter CLK_HZ=52500000,PIPELINED_READ=0,VELOCITY_EN=0
 )(
     input clk,input rst,input [1943:0] raw,
     input [8:0] ready,fault,fresh,input [107:0] oor,
     output [8:0] calibrated,output reg [2:0] error,
     output [209:0] points,output [159:0] strength,output [209:0] owners,
-    output [20:0] notes,output done
+    output [20:0] notes,output done,output [167:0] velocity
 );
     wire input_busy,input_done,valid_frame;
     wire [863:0] level;
@@ -27,9 +27,9 @@ module touch_patch_frontend #(
         .busy(input_busy),.done(input_done),.valid_frame(valid_frame),.level(level),.healthy(healthy),.calibrated(calibrated));
     touch_patch_detector #(.SNAPSHOT(0),.OUTPUT_SNAPSHOT(0),.PRENORMALIZED(1)) detector(.clk(clk),.rst(rst),.start(detect_start),
         .delta(job_level),.healthy(job_healthy),.busy(),.done(detect_done),.error(detect_error),.count(count),.patches(patches),.cycles());
-    touch_patch_tracks #(.SNAPSHOT(0),.PIPELINED(PIPELINED_READ)) tracks(.clk(clk),.rst(rst),.start(track_start),.count(detect_error==0 ? count : 4'd0),
+    touch_patch_tracks #(.SNAPSHOT(0),.PIPELINED(PIPELINED_READ),.VELOCITY_EN(VELOCITY_EN)) tracks(.clk(clk),.rst(rst),.start(track_start),.count(detect_error==0 ? count : 4'd0),
         .delta(job_level),.patches(patches),.busy(),.done(track_done),.error(track_error),
-        .points(points),.strength(strength),.owners(owners),.notes(notes),.note_on(),.note_off(),.cycles());
+        .points(points),.strength(strength),.owners(owners),.notes(notes),.note_on(),.note_off(),.cycles(),.velocity(velocity));
     assign done=track_done;
     always @(posedge clk)begin
         if(rst)begin state<=0;detect_start<=0;track_start<=0;error<=0;end

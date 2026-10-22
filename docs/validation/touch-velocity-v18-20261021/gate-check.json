@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "cases": 90,
+  "calibration_commits": 64,
+  "retained_coordinate_bits": 190,
+  "notes_bits": 21,
+  "velocity_bits": 168,
+  "actual_full_netlist_sha256": "2865dff4b62a17b3f823a47e7b4b584faae568b508e7ec20160737c7de184581",
+  "included_modules": [
+    "touch_patch_cover",
+    "touch_patch_detector",
+    "touch_patch_frontend",
+    "touch_patch_input",
+    "touch_patch_tracks"
+  ],
+  "library_sha256": "1c749a5cccaf0724372180b01e54066c0f4e14392f6acac2f347cd04dbc0a02c",
+  "test_only_lut_acceleration": true,
+  "expected_velocity_sha256": "6d77b1d70460de353ca1359fbdfa96486584d91d568006cef56cae5f2d677827"
+}

@@ -1,0 +1,2 @@
+﻿FATAL: D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim\tb_hdmi_reset_repair.sv:165: power-up: OSER10 RESET released before any pixel_clock edge (INIT)
+       Time: 1000  Scope: tb_hdmi_reset_repair

@@ -1,0 +1,33 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/sim_out/v17-physical/pnr-p3-r0-20261021-212615/impl/gwsynthesis/synth21_touch_performance_v17.vg"
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/constraints/neo31005.cst"
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/constraints/audio.sdc"
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/constraints/hdmi_capture.sdc"
+NOTE (PJ2001) : Skip synthesis, because there is only one netlist file in this project
+Reading netlist file: "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-212615\impl\gwsynthesis\synth21_touch_performance_v17.vg"
+Parsing netlist file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-212615\impl\gwsynthesis\synth21_touch_performance_v17.vg" completed
+Processing netlist completed
+Reading constraint file: "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\constraints\neo31005.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+Error: DesRoute failed.
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+[90%] Routing Phase 3 completed
+ERROR  (PR0004) : There are total 950 unrouted nets
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-212615\impl\pnr\synth21_touch_performance_v17.pin.html" completed
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-212615\impl\pnr\synth21_touch_performance_v17.rpt.html" completed
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-212615\impl\pnr\synth21_touch_performance_v17.rpt.txt" completed
+Wed Oct 21 21:44:22 2026
+
+
+    while executing
+"run pnr"
+    (file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-212615\physical.tcl" line 15)

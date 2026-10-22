@@ -16,5 +16,18 @@ set_false_path -to [get_regs {u_scope/u_touch_snapshot/req_sync_0*}]
 set_false_path -to [get_regs {u_scope/u_touch_snapshot/ack_sync_0*}]
 # held is stable before acknowledged and remains stable until the next frame.
 set_false_path -from [get_regs {u_scope/u_touch_snapshot/held*}] -to [get_regs {u_scope/u_touch_snapshot/back*}]
-# Serializer reset uses the original PCLK register again. Keep the OSER10
-# recovery/removal paths timed; do not hide them with a false path.
+
+# OSER10 RESET timing exception (2026-10-21 HDMI reset repair).
+#
+# Basis: UG304-1.3.5E section 4.3.5 / Table 4-37 defines RESET as an
+# asynchronous active-high input; the vendor model resets asynchronously and
+# synchronises release internally on FCLK (rstn_dsel). Gowin's DVI_TX IP and
+# the Tang Mega 138K HDMI example drive it from a pixel-clock register too.
+# The derived recovery check (one FCLK half period, 1.333 ns) is smaller than
+# the routed clock-tree skew between pixel_clk and pixel_clk_5x, so it is not
+# closable by any legal mapping. Exclude exactly the three serializer RESET
+# pins; every other OSER10 and HDMI check stays enabled. Same exception and
+# same reasoning as constraints/hdmi_capture.sdc, which this wrapper uses.
+set_false_path -to [get_pins {u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET}]
+set_false_path -to [get_pins {u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET}]
+set_false_path -to [get_pins {u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET}]

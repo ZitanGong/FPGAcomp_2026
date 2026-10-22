@@ -62,6 +62,7 @@ module tb_touch_style_held;
     endtask
     initial begin
         force dut.patch_notes=logical_notes;
+        force dut.patch_velocity={21{8'd128}};
         wait(!dut.rst);frames(5);command(8'h02,1,2);
         logical_notes=21'd1<<20;frames(16);
         for(style=0;style<4;style=style+1)begin

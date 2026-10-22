@@ -154,3 +154,14 @@ python tools/validate_opt.py --group latency --label hdmi-reset-latency --fast-l
 ## 最终交付需要说明
 
 提供根因与官方依据、最小改动列表、时钟/复位时序图或等价说明；新位流名称和 SHA-256、源码/约束/工具指纹；修复前后各类时序和资源表；音频逐采样、触摸坐标/门控及延迟对照结果；实板启动/演奏验收结果与尚未完成项。明确区分“仿真通过”“STA 通过”“上板通过”，保持原版文件可回退。
+
+## 执行状态（2026-10-21 更新）
+
+本任务已执行，结果与证据见[HDMI OSER10 复位修复与全流程验证](validation/v17-hdmi-reset-20261021/result.md)。摘要：
+
+- 根因：OSER10 `RESET` 是异步高有效输入（UG304-1.3.5E 表 4-37），厂商模型在内部用 FCLK 重新同步释放；STA 仍为该引脚生成 recovery/removal 检查，而 `pixel_clk` 与 `pixel_clk_5x` 的布线插入延迟差 1.535 ns 已超过 1.333 ns 的捕获关系，任何布局都无法闭合（零延迟发射仍为 −0.373 ns）。
+- 改动：`dvi_tx_tmds_phy.v` 复位寄存器初值 INIT=1；`hdmi_capture.sdc` / `hdmi.sdc` 各加 3 条指向确切 `RESET` 引脚 `set_false_path -to`。未使用异步时钟组、未删除时钟、未放宽周期、未改动引脚与其他检查。
+- 时序：setup +0.034 ns、hold +0.181 ns、最小脉宽 +3.879 ns；setup/hold 违规端点 0；recovery/removal 报告无路径。资源 Logic/Register 与修复前相同。
+- 仿真：新增 `sim/tb_hdmi_reset_repair.sv`（24 个同步复位相位、54 个直接异步释放相位、10 轮掉锁重锁、20 轮重复复位、5 通道解码、控制符），并通过反向对照。
+- 回归：音频 5268 个 PCM 采样、保持触摸切音色 404 个 PCM 采样与原引擎逐采样一致；显示逐像素通过；数字延迟与 v16 记录一致。
+- **未完成：实板冷启动/按键复位/HDMI 插拔/持续演奏验收**，步骤见报告第 8 节。PR1014 已分析为 V22（EMCCLK 配置脚）作 PLL 参考的固有告警，对内部时序无有效影响。

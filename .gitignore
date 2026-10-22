@@ -45,6 +45,8 @@ __pycache__/
 !/impl/pnr/synth21_touch_performance_v16.fs
 !/impl/pnr/synth21_touch_performance_v17.fs
 !/impl/pnr/synth21_touch_performance_v17_localpins_20261021.fs
+!/impl/pnr/synth21_touch_velocity_v18_20261021.fs
+!/impl/pnr/synth21_touch_performance_v17_localpins_hdmirst_20261021.fs
 !/impl/pnr/synth21_touch_performance_v16_pins_20261021.fs
 
 # Local hardware captures; publish reviewed summaries rather than raw sessions.

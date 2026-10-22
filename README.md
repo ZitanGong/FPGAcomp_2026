@@ -1,21 +1,33 @@
 # Tang Mega NEO 138K 实时多音色合成电子乐器
 
-## v17 资源优化版：当前工程入口
+## v18 触摸起音力度：当前工程入口
+
+当前候选：[下载v18力度位流](impl/pnr/synth21_touch_velocity_v18_20261021.fs) · [使用与试听步骤](docs/touch-velocity-v18.md) · [构建和验证记录](docs/validation/touch-velocity-v18-flat-20261021/result.md)。已完成数字验证及布局布线，**待实板试听，未自动烧录**。接线和顶层`top_touch_performance`不变，Programmer中手动选择这个新文件进行SRAM Program，不沿用GUI保存的旧文件路径。
+
+原三排C3—B5、十触点/21音符声部与四音色保留。每个键在起音时锁存相对触摸力度：轻触小声、较重接触大声，最大等于原版音量；长按后加力不连续改变音量。同键多指合并，松开最后一指才松键；拨弦余音、音区平衡、原引擎参数、蓝牙/网页及自动演奏保持。
+
+最终Logic **86419/138240**、Register **52742/139095**、CLS **60505/69120**、BSRAM **230/340**、DSP **140/298**。普通数据setup **+0.007ns**、hold **+0.181ns**，各时钟数据TNS及违规端点为零，余量仍紧。HDMI沿用现有源码和RESET例外，本轮不处理其物理安全审查问题。
+
+最终源码通过1028个力度算例、90帧真实回放和实际整机前端网表核对（含168位力度）；动态力度5268、满力度兼容5268、保持触摸切音色404个PCM采样与原引擎/独立力度输入对照一致。没有新增采集/识别等待周期；整机到模拟音频的小于10ms要求仍需实测。先空载等校准，再完全松开后分别轻、重触发C4进行试听。
+
+## v17 资源优化与HDMI工作记录（v18基础）
 
 2026-10-21已拉取队友提交`805edb4`并整合本地已跑通的新接线。采用无损显示图块压缩和钢琴参数表混合存储，保留此前拨弦优化、原四音色、三排C3—B5、21路音符声部、触摸算法及蓝牙/网页协议。原资源优化见[队友v17说明](docs/optimization-v17.md)，本地新接线的独立结果见[本轮构建与验证](docs/validation/v17-localpins-20261021/result.md)。
 
 - 当前顶层：`top_touch_performance`；器件：`GW5AST-138B / GW5AST-LV138PG484AC1/I0`。
-- 当前候选：[v17本地新接线位流](impl/pnr/synth21_touch_performance_v17_localpins_20261021.fs)，**待实板试听/显示验证，未自动烧录**。沿用下方接线表，无须换线；用SRAM Program下载，空载等待校准指示变绿。
-- 现有接线的回退文件：[v16本地新接线位流](impl/pnr/synth21_touch_performance_v16_pins_20261021.fs)。[队友原v17](impl/pnr/synth21_touch_performance_v17.fs)和[原v16](impl/pnr/synth21_touch_performance_v16.fs)对应旧接线，文件及历史报告均保留。
+- 力度前v17候选：[v17本地新接线＋HDMI复位修改位流](impl/pnr/synth21_touch_performance_v17_localpins_hdmirst_20261021.fs)，**待实板验收（冷启动/按键复位/HDMI插拔），未自动烧录**。沿用下方接线表，无须换线；用SRAM Program下载，空载等待校准指示变绿。
+- 修复前对照：[v17本地新接线位流](impl/pnr/synth21_touch_performance_v17_localpins_20261021.fs)，保留供回退。[现有接线的回退文件](impl/pnr/synth21_touch_performance_v16_pins_20261021.fs)为v16。[队友原v17](impl/pnr/synth21_touch_performance_v17.fs)和[原v16](impl/pnr/synth21_touch_performance_v16.fs)对应旧接线，文件及历史报告均保留。
 - 重建：在本目录执行 `python tools/build_v17.py --gowin C:/Gowin/Gowin_V1.9.12.03_x64/IDE/bin/gw_sh.exe --place 3 --route 0`；工具路径按实际安装位置修改。脚本生成隔离候选，不自动覆盖交付文件。
-- 当前新文件的源码、位流、引脚及验证哈希见[独立清单](docs/validation/v17-localpins-20261021/integration-verified.json)。`tools/verify_release_v17.py`仅针对队友原交付清单，本地引脚已修改，不能用它宣称新文件仍匹配旧清单。
+- 当前新文件的源码、位流、引脚及验证哈希见[修复交付指纹](docs/validation/v17-hdmi-reset-20261021/fingerprints.json)；上一轮本地新接线的清单见[独立清单](docs/validation/v17-localpins-20261021/integration-verified.json)。`tools/verify_release_v17.py`仅针对队友原交付清单，本地引脚已修改，不能用它宣称新文件仍匹配旧清单。
 - 图形界面的 `.gprj` 已补齐新模块；手动指定顶层 `top_touch_performance`。交付位流以脚本构建结果为准，**不要沿用旧 `.gprj.user` 中的烧录文件路径**。
 
-本次实际Logic **84951/138240**、BSRAM **230/340**、DSP **140/298**、CLS **60089/69120**；相比本地新接线v16减少2475个Logic、14块BSRAM，DSP不变。普通数据setup **+0.023ns**、hold **+0.181ns**，四个时钟的数据TNS/违规端点为零；既有HDMI reset recovery **-2.514ns**及PR1014仍在，完整时序未闭合。
+本次实际Logic **84951/138240**、BSRAM **230/340**、DSP **140/298**、CLS **60089/69120**；相比本地新接线v16减少2475个Logic、14块BSRAM，DSP不变。
+
+**2026-10-21 DeepSeek HDMI修改后已重新综合并布局布线**：普通数据setup **+0.034ns**、hold **+0.181ns**、最小脉宽 **+3.879ns**；setup/hold违规端点0，资源为Logic 84951、Register 52099。修复前基线为 setup +0.023ns、HDMI recovery **−2.514ns**。修改加入了三个OSER10 RESET端点的false-path，因此recovery/removal“无路径”不能证明复位安全或完整时序闭合；既有复位仿真的相位覆盖也有审查保留意见。原始工作与证据保留在[DeepSeek报告](docs/validation/v17-hdmi-reset-20261021/result.md)，本轮按用户要求暂不继续处理HDMI。PR1014警告仍保留，不作为本次已解决事项。
 
 本轮音频5268采样、保持触摸切音色404采样与原引擎完全一致；钢琴336条参数、两块显示实际网表及新整机触摸网表90帧回放通过。资源优化、引脚和验证结果按本轮报告记录，下方为历史版本。
 
-下一项工作已整理为[给 DeepSeek 的 HDMI 复位修复交接](docs/hdmi-reset-repair-handoff-20261021.md)：描述当前负余量、具体路径和既有验证，要求修复保持现有音色、拨弦效果、多指交互、延迟、蓝牙及引脚，不通过降频或屏蔽有效检查换取时序通过。当前提交尚未实施该修复。
+HDMI工作原整理为[给 DeepSeek 的复位修复交接](docs/hdmi-reset-repair-handoff-20261021.md)：描述当时负余量、具体路径和既有验证，要求保持现有音色、拨弦效果、多指交互、延迟、蓝牙及引脚。2026-10-21已有修改和原始报告，后续审查尚未确认RESET例外的物理依据；v18继承当前实现，不以例外消除报告路径宣称该项已完成验证。
 
 ## 历史版本记录（v16 及以前）
 
@@ -82,7 +94,10 @@ v12回归：`python tools/check_touch_neighbours.py`；图表：`python tools/re
 
 | 位流 | 用途 |
 | --- | --- |
-| [synth21_touch_performance_v16.fs](impl/pnr/synth21_touch_performance_v16.fs) | 当前触摸演奏候选：三八度、21个固定音符声部、原四音色及蓝牙控制；待实板试听，见v16说明 |
+| [synth21_touch_velocity_v18_20261021.fs](impl/pnr/synth21_touch_velocity_v18_20261021.fs) | 当前力度候选：三八度21声部、四音色、独立起音力度；数字验证和数据时序通过，待实板试听 |
+| [synth21_touch_performance_v17_localpins_hdmirst_20261021.fs](impl/pnr/synth21_touch_performance_v17_localpins_hdmirst_20261021.fs) | 力度前的v17本地接线＋HDMI修改候选，保留对照；原验证范围见其报告 |
+| [synth21_touch_performance_v17_localpins_20261021.fs](impl/pnr/synth21_touch_performance_v17_localpins_20261021.fs) | 修复前基线，保留对照；HDMI recovery −2.514ns |
+| [synth21_touch_performance_v16.fs](impl/pnr/synth21_touch_performance_v16.fs) | 历史v16触摸演奏候选：三八度、21个固定音符声部、原四音色及蓝牙控制；旧接线，见v16说明 |
 | [synth21_touch_patches_v15.fs](impl/pnr/synth21_touch_patches_v15.fs) | 当前用户认可的位置识别基线；十轨迹、原三排、空载校准；触摸暂不发声，网页21键保留。setup 0.000ns余量紧，既有HDMI复位违规仍在 |
 | [synth21_touch_capture_v13.fs](impl/pnr/synth21_touch_capture_v13.fs) | 已用于30份实板记录；映射仍四点且有已确认的综合偏差，不含本次源码修正 |
 | [synth21_touch_audio_integrated_v12.fs](impl/pnr/synth21_touch_audio_integrated_v12.fs) | 最新上游连通分组/匹配＋本地音频；数据时序通过，仍有HDMI复位违规，邻指干扰未修复 |
@@ -102,9 +117,9 @@ v12回归：`python tools/check_touch_neighbours.py`；图表：`python tools/re
 
 1. 断电，拔掉原外接键盘，断开 STM32 到触摸板的六根 I²C 信号线，按下表连接触摸板。
 2. 保留 PCM5102 和蓝牙接线，连接下载器与 HDMI，上电时先不要碰面板。
-3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载v16触摸演奏候选。位置识别对照可回退到v15，采集问题可回退到v5_200k。
-4. 下载后保持供电。SRAM程序断电丢失，重新上电后须再次下载。v16先保持面板空载，等左上九灯及右上校准小灯变绿，再按[v16测试顺序](docs/touch-performance-v16.md)检查单指、邻音双指、同键两指及六指发声。
-5. v16默认钢琴，停止自动演奏并释放网页琴键后即可触摸发声。用Edge/Chrome打开 `http://localhost:8123/`，连接蓝牙切换音色和音量；触摸与网页同键的数字输出已对照。网页21键可接管，快捷键低音 `ZXCVBNM`、中音 `ASDFGHJ`、高音 `QWERTYU`；释放网页琴键或退出自动演奏后恢复触摸。v15仍仅显示位置。
+3. Gowin Programmer 扫描确认 **GW5AST-138B**，选择 **SRAM Program** 下载`synth21_touch_velocity_v18_20261021.fs`。当前接线下可回退到v17本地接线版或v16_pins；历史v15/v5等文件使用旧接线，须按对应版本说明恢复接线后才能对照。
+4. 下载后保持供电。SRAM程序断电丢失，重新上电后须再次下载。v18先保持面板空载，等左上九灯及右上校准小灯变绿，再按[v18测试顺序](docs/touch-velocity-v18.md#上板试听)检查轻重重新触发、邻音双指、同键两指及六指发声。
+5. v18默认钢琴，停止自动演奏并释放网页琴键后即可触摸发声。用Edge/Chrome打开 `http://localhost:8123/`，连接蓝牙切换音色和音量。网页21键可接管，快捷键低音 `ZXCVBNM`、中音 `ASDFGHJ`、高音 `QWERTYU`；释放网页琴键或退出自动演奏后恢复触摸力度。
 6. 长按板载 **KEY0 约1秒**仍可启动原自动演奏。KEY0 短按切音色，KEY1/KEY2 短按调音量，自动演奏时长按 KEY1/KEY2 切曲。
 
 v12大小 **42,340,874字节**，SHA-256：
@@ -247,6 +262,12 @@ powershell -ExecutionPolicy Bypass -File sim/run_pluck_web.ps1
 python tools/analyze_pluck_tail.py --release-drop 1 --out sim_out/pluck_analysis_v7
 ```
 
+HDMI 串行器复位回归（上电保持、锁定后释放延迟、同步/异步释放相位扫描、掉锁重锁、重复复位、三通道字对齐与控制符）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File sim/run_hdmi_reset.ps1
+```
+
 仿真依赖 Python/Pillow、Icarus Verilog 和 Gowin 官方 GW5A 模型。下面的安装路径按实际位置替换：
 
 ```powershell
@@ -264,6 +285,7 @@ powershell -ExecutionPolicy Bypass -File sim/run_touch_hdmi.ps1 `
 
 ## 已知问题与下一步
 
+- **HDMI 串行器复位已在数字层面收敛，实板尚未验收。** 原 `pixel_clk → pixel_clk_5x` recovery 违规（−2.514ns）经查是 OSER10 异步 `RESET` 引脚上的无效检查：时钟树插入延迟差 1.535ns 已超过 1.333ns 的捕获关系，任何布局都不可闭合。修复只增加复位寄存器初值（INIT=1）并对三条通道的 `RESET` 引脚各加一条定点 `set_false_path`；修复后 setup +0.034ns、hold +0.181ns、脉宽 +3.879ns、无 recovery/removal 端点。**冷启动、按键复位、HDMI 插拔仍需按[报告第8节](docs/validation/v17-hdmi-reset-20261021/result.md)实测。**
 - **持续观察触摸稳定性。** 用户已反馈v3手掌覆盖全绿、无错误，v4正常、灯全绿、回落正常，v5本轮“没有问题”；此前掉线的硬件根因仍未定位，尚无长期和全部工况的验证结论。
 - **v12尚未全时序收敛。** 数据setup +0.128 ns、hold +0.124 ns；HDMI复位recovery最差−2.216 ns；BSRAM 322/340。邻指分合和候选截断问题已复现但未修复，见[分析报告](docs/touch-neighbours-v12.md)。
 - **v11尚未全时序收敛。** 数据setup +0.321 ns、hold +0.135 ns；HDMI复位recovery最差−2.416 ns。BSRAM 320/340，后续扩展需关注存储余量；详见[整合报告](docs/touch-integration-v11.md)。

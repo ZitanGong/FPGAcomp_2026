@@ -1,0 +1,6 @@
+PROGRESS dynamic style=0 samples=49
+PROGRESS dynamic style=1 samples=1323
+PROGRESS dynamic style=2 samples=2597
+PROGRESS dynamic style=3 samples=3871
+PASS dynamic touch velocity: 84 note/style combinations, six/21-note chords, fixed modal voice assignment, UART timbre/volume/manual/autoplay, 5268 original-engine PCM samples identical
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-velocity-v18\tb_touch_velocity_audio.sv:111: $finish called at 104020032740 (1ps)

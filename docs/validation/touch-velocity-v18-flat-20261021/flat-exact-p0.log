@@ -1,0 +1,2 @@
+PASS touch velocity: 514 cases, exhaustive curve, exact shared charge, same-key max, ten candidates, recovery; position/gates/cycles unchanged PIPELINED=0
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-velocity-v18\flat-probe\tb_flat_exact.sv:83: $finish called at 3821460000 (1ps)

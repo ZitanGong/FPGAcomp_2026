@@ -1,0 +1,2 @@
+PASS actual synthesized dynamic gain: 21504 signed sample comparisons; 21 voices, arbitrary velocity, clamp, hold, CE, valid and reset
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\touch-velocity-v18\gain-probe\tb_gain_gate.sv:19: $finish called at 20572000 (1ps)

@@ -1,0 +1,38 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/sim_out/v17-physical/pnr-p3-r0-20261021-223847/impl/gwsynthesis/synth21_touch_performance_v17.vg"
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/constraints/neo31005.cst"
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/constraints/audio.sdc"
+add new file: "D:/Users/new/Desktop/fpga/FPGAcomp_2026-main/FPGAcomp_2026-main/constraints/hdmi_capture.sdc"
+NOTE (PJ2001) : Skip synthesis, because there is only one netlist file in this project
+Reading netlist file: "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-223847\impl\gwsynthesis\synth21_touch_performance_v17.vg"
+Parsing netlist file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-223847\impl\gwsynthesis\synth21_touch_performance_v17.vg" completed
+Processing netlist completed
+Reading constraint file: "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\constraints\neo31005.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+WARN  (PR1014) : Generic routing resource will be used to clock signal 'hdmi_clk_d' by the specified constraint. And then it may lead to the excessive delay or skew
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-223847\impl\pnr\synth21_touch_performance_v17.power.html" completed
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-223847\impl\pnr\synth21_touch_performance_v17.pin.html" completed
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-223847\impl\pnr\synth21_touch_performance_v17.rpt.html" completed
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-223847\impl\pnr\synth21_touch_performance_v17.rpt.txt" completed
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-223847\impl\pnr\synth21_touch_performance_v17.tr.html" completed
+Generate file "D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\v17-physical\pnr-p3-r0-20261021-223847\impl\pnr\synth21_touch_performance_v17.tr" completed
+Wed Oct 21 23:07:38 2026
+

@@ -62,6 +62,8 @@ module tb_touch_performance_audio;
     endtask
     initial begin
         force dut.patch_notes=logical_notes;
+        // Unity compatibility test: publish matching velocity metadata too.
+        force dut.patch_velocity={21{8'd128}};
         wait(!dut.rst);frames(5);command(8'h02,1,2);
         for(style=0;style<4;style=style+1)begin
             command(8'h01,1,style);

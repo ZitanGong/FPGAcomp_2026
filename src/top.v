@@ -1,5 +1,5 @@
 module top #(
-    parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0, TOUCH_PATCH=0, TOUCH_AUDIO=0,
+    parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0, TOUCH_PATCH=0, TOUCH_AUDIO=0, TOUCH_VELOCITY=1,
     parameter DB_N=3,
     parameter A_N=51, parameter D_N=2563,
     parameter S_LV=32768, parameter R_N=5127,
@@ -75,6 +75,7 @@ module top #(
     wire [127:0] touch_target, touch_fcw;
     wire [20:0] touch_notes;
     wire [20:0] patch_notes,patch_audio_gate;
+    wire [167:0] patch_velocity,patch_audio_velocity;
     // Fixed-key performance uses the same physical voice and modal parameters
     // as the web keyboard. Legacy four-slot continuous FCWs remain isolated.
     wire touch_mode=(TOUCH_AUDIO || (!TOUCH_PATCH && timbre==2'd3)) && !auto_mode && !(|remote_gate);
@@ -87,9 +88,11 @@ module top #(
     wire [31:0] live_fcw=!TOUCH_AUDIO && touch_active_q && pitch_idx<4 ? touch_fcw[pitch_idx*32 +: 32] : base_fcw[pitch_idx];
     wire [20:0] play_gate = engine_gate;
     wire [20:0] all_keys = keys | song_gate | remote_gate | (touch_active_q ? (TOUCH_AUDIO ? patch_audio_gate : touch_notes) : 21'd0);
-    // First integration deliberately uses the web keyboard's unity velocity.
-    // Capacitance strength is not calibrated force or strike velocity.
-    wire [167:0] key_vel = touch_active_q && !TOUCH_AUDIO ? touch_vel : {21{8'd128}};
+    // Existing strike_gain latches this relative touch intensity at note-on.
+    // Remote/autoplay retain unity; capacitance is not calibrated physical force.
+    wire [167:0] key_vel = touch_active_q
+        ? (TOUCH_AUDIO ? (TOUCH_VELOCITY ? patch_audio_velocity : {21{8'd128}}) : touch_vel)
+        : {21{8'd128}};
     wire [15:0] pcm_abs = pcm[15] ? (~pcm + 1'b1) : pcm;
     always @(posedge clk) begin
         // A source handoff holds gates low across one complete audio sample.
@@ -245,20 +248,22 @@ module top #(
     wire [8:0] patch_calibrated;
     wire [2:0] patch_error;
     generate if(TOUCH_PATCH)begin: patch_visual
-        touch_patch_frontend #(.PIPELINED_READ(TOUCH_AUDIO)) frontend(.clk(clk),.rst(rst),.raw(touch_raw_debug),
+        touch_patch_frontend #(.PIPELINED_READ(TOUCH_AUDIO),.VELOCITY_EN(TOUCH_AUDIO && TOUCH_VELOCITY)) frontend(.clk(clk),.rst(rst),.raw(touch_raw_debug),
             .ready(touch_ready),.fault(touch_fault),.fresh(touch_fresh),.oor(touch_oor),
             .calibrated(patch_calibrated),.error(patch_error),.points(display_points),
-            .strength(),.owners(),.notes(patch_notes),.done());
+            .strength(),.owners(),.notes(patch_notes),.done(),.velocity(patch_velocity));
     end else begin: legacy_visual
         assign display_points=touch_points;
         assign patch_calibrated=9'd0;
         assign patch_error=3'd0;
         assign patch_notes=0;
+        assign patch_velocity={21{8'd128}};
     end endgenerate
     // Geometry order C3 D3 E3 F3 G3 A3 B3; engine order follows the old
     // physical scan wiring. Each key keeps its own existing voice parameters.
     generate for(bus=0;bus<3;bus=bus+1)begin: patch_key_order
         assign patch_audio_gate[bus*7 +: 7]={patch_notes[bus*7+2:bus*7],patch_notes[bus*7+6:bus*7+3]};
+        assign patch_audio_velocity[bus*56 +: 56]={patch_velocity[bus*56 +: 24],patch_velocity[bus*56+24 +: 32]};
     end endgenerate
     spectrum_scope_hdmi #(.MAX_TOUCH(DISPLAY_TOUCHES)) u_scope(
         .touch_clk(clk),.touch_rst(rst),

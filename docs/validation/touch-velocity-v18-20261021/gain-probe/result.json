@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "comparisons": 21504,
+  "independent_synthesis": true,
+  "vendor_model": true,
+  "source_sha256": "95864b994ed18282c431fa88ab1341d2e6d037a340a9584099f262a995b492c4",
+  "netlist_sha256": "cef4dc1499157f28514cba6ea5ee45afec4f9b392cd5b787e7c0d814a00388cd",
+  "primitive_sha256": "7db6e9953af24f1233dbc8f58352a1673e91d01bb69656a16ae893a68089f85d"
+}

@@ -1,0 +1,17 @@
+START actual frontend gate replay
+CAL actual frontend 7 calibrated=000 time=53840000
+CAL actual frontend 15 calibrated=000 time=107600000
+CAL actual frontend 23 calibrated=000 time=161360000
+CAL actual frontend 31 calibrated=000 time=215120000
+CAL actual frontend 39 calibrated=000 time=268880000
+CAL actual frontend 47 calibrated=000 time=322640000
+CAL actual frontend 55 calibrated=000 time=376400000
+CAL actual frontend 63 calibrated=1ff time=430160000
+MATCH actual raw frontend 14
+MATCH actual raw frontend 29
+MATCH actual raw frontend 44
+MATCH actual raw frontend 59
+MATCH actual raw frontend 74
+MATCH actual raw frontend 89
+PASS actual full-netlist frontend: 64 distinct calibration commits, all90 raw snapshots, 190 displayed coordinate bits and all21 audio notes exact
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-main\FPGAcomp_2026-main\sim_out\integration-v17-local-pins\frontend\tb_actual_frontend.sv:30: $finish called at 8456840000 (1ps)

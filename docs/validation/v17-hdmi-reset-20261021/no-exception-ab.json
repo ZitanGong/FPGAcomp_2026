@@ -1,0 +1,19 @@
+﻿{
+    "returncode":  0,
+    "elapsed":  930.5989811420441,
+    "netlist_sha256":  "ab3db512bf73ab039a00fe93b273b743234e182dcd001ec2391bd5e28bbfa21c",
+    "sdc":  "D:\\Users\\new\\Desktop\\fpga\\_hdmi_reset_20261021\\baseline\\hdmi_capture.sdc",
+    "sdc_sha256":  "13df4917d6ed9251afabfb42dbe280098d25e5d543a1dfc1c727a069bddc50d0",
+    "tr":  "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-main\\FPGAcomp_2026-main\\sim_out\\hdmi-reset-ab\\noexc\\impl\\pnr\\synth21_touch_performance_v17_noexc.tr",
+    "fs":  "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-main\\FPGAcomp_2026-main\\sim_out\\hdmi-reset-ab\\noexc\\impl\\pnr\\synth21_touch_performance_v17_noexc.fs",
+    "fs_sha256":  "6b45ae29d85deb4be208e599328b32e8a26bff773d6da78b7d41d6ae775b7182",
+    "timing":  {
+                   "setup_min_ns":  0.034,
+                   "hold_min_ns":  0.181,
+                   "pulse_min_ns":  3.879,
+                   "recovery_min_ns":  -2.514,
+                   "recovery_violations":  5,
+                   "removal_min_ns":  0.094,
+                   "setup_violated_endpoints":  3
+               }
+}

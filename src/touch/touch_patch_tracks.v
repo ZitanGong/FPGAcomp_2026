@@ -2,14 +2,15 @@
 // Shared electrode charge is divided exactly in Q8 BEFORE centroid accumulation.
 // Note indices are geometric C3..B3,C4..B4,C5..B5; no audio engine connection.
 module touch_patch_tracks #(
-    parameter TRACK_R=128,HYST=8,SNAPSHOT=1,PIPELINED=0
+    parameter TRACK_R=128,HYST=8,SNAPSHOT=1,PIPELINED=0,VELOCITY_EN=0
 )(
     input clk,input rst,input start,input [3:0] count,
     input [863:0] delta,input [1079:0] patches,
     output reg busy,output reg done,output reg error,
     output reg [209:0] points,output reg [159:0] strength,
     output reg [209:0] owners,output reg [20:0] notes,note_on,note_off,
-    output reg [19:0] cycles
+    output reg [19:0] cycles,
+    output reg [167:0] velocity
 );
     `include "src/touch/touch_patch_tables.vh"
     localparam IDLE=0,INIT=1,CELL=2,SHARE=3,WALK=4,ACC=5,NEXT_CELL=6,
@@ -46,6 +47,32 @@ module touch_patch_tracks #(
     reg [9:0] cused,tused;
     reg [10:0] nearest;
     reg [159:0] next_strength;
+    // Relative touch intensity uses the strongest ALLOCATED electrode, not
+    // total charge: spanning four electrodes must not make a light touch loud.
+    // Shared charge is split by the unchanged Q8 ownership calculation first.
+    reg [79:0] peak_levels,track_velocities;
+    wire [7:0] peak_level[0:9],track_velocity[0:9];
+    genvar vi;
+    generate for(vi=0;vi<10;vi=vi+1)begin: velocity_records
+        assign peak_level[vi]=peak_levels[vi*8 +: 8];
+        assign track_velocity[vi]=track_velocities[vi*8 +: 8];
+    end endgenerate
+    reg [167:0] next_velocity;
+    wire [7:0] slot_velocity=track_velocity[slot];
+    function [7:0] touch_gain;
+        input [7:0] peak;
+        reg [7:0] distance;
+        reg [9:0] scaled;
+        begin
+            distance=peak-8'd16;
+            scaled={2'b00,distance}+{1'b0,distance,1'b0};
+            // 32/128 floor keeps recognized soft notes audible; 128 is unity.
+            // 16..80 maps monotonically to 32..128, without a multiplier.
+            touch_gain=peak<=16 ? 8'd32 : peak>=80 ? 8'd128 : 8'd32+scaled[8:1];
+        end
+    endfunction
+    wire [3:0] gain_index=state==MATCH_PICK ? best_ci : ci;
+    wire [7:0] candidate_gain=touch_gain(peak_level[gain_index]);
     reg [20:0] next_notes;
     reg [15:0] share_q,allocated;
     reg [3:0] share_r,owner_count;
@@ -121,6 +148,7 @@ module touch_patch_tracks #(
             delta_snapshot<=0;patches_snapshot<=0;share_q<=0;allocated<=0;share_r<=0;owner_count<=0;
             bitno<=0;qx<=0;qy<=0;rx<=0;ry<=0;cused<=0;tused<=0;nearest<=0;best_ci<=0;best_slot<=10;
             next_points<=0;next_strength<=0;next_owners<=0;next_notes<=0;
+            velocity<={21{8'd128}};next_velocity<=0;peak_levels<=0;track_velocities<=0;
             xy_q<=0;wx_q<=0;wy_q<=0;key_x_q<=0;key_y_q<=0;
             key_col_q<=0;key_row_q<=0;note_col_q<=0;note_row_q<=0;key_used_q<=0;note_valid_q<=0;
             for(i=0;i<10;i=i+1)begin sx[i]<=0;sy[i]<=0;sw[i]<=0;cx[i]<=0;cy[i]<=0;col[i]<=0;row[i]<=0;end
@@ -132,10 +160,12 @@ module touch_patch_tracks #(
                     busy<=1;cycles<=0;error<=count>10;count_q<=count;
                     if(SNAPSHOT)begin delta_snapshot<=delta;patches_snapshot<=patches;end
                     next_points<=0;next_strength<=0;next_notes<=0;next_owners<=0;
+                    if(VELOCITY_EN)next_velocity<=0;
                     slot<=0;ch<=0;state<=count>10 ? PUBLISH : INIT;
                 end
                 INIT:begin
                     sx[slot]<=0;sy[slot]<=0;sw[slot]<=0;
+                    if(VELOCITY_EN)for(i=0;i<10;i=i+1)if(slot==i)peak_levels[i*8 +: 8]<=0;
                     if(slot==9)begin slot<=0;state<=CELL;end else slot<=slot+1'b1;
                 end
                 CELL:begin
@@ -166,6 +196,7 @@ module touch_patch_tracks #(
                 ACC:begin
                     sx[slot]<=sx[slot]+(PIPELINED ? wx_q[25:0] : wx);
                     sy[slot]<=sy[slot]+(PIPELINED ? wy_q[25:0] : wy);sw[slot]<=sw[slot]+allocated;
+                    if(VELOCITY_EN)for(i=0;i<10;i=i+1)if(slot==i && allocated[15:8]>peak_level[i])peak_levels[i*8 +: 8]<=allocated[15:8];
                     if(slot==9)state<=NEXT_CELL;else begin slot<=slot+1'b1;state<=WALK;end
                 end
                 NEXT_CELL:begin
@@ -199,6 +230,7 @@ module touch_patch_tracks #(
                         for(i=0;i<10;i=i+1)if(best_slot==i)begin
                             next_points[i*21 +: 21]<={1'b1,cx[best_ci],cy[best_ci]};
                             next_strength[i*16 +: 16]<={4'd0,sw[best_ci][19:8]};
+                            if(VELOCITY_EN)track_velocities[i*8 +: 8]<=candidate_gain;
                         end
                         cused[best_ci]<=1;tused[best_slot]<=1;state<=MATCH_RESET;
                     end
@@ -211,6 +243,7 @@ module touch_patch_tracks #(
                             for(i=0;i<10;i=i+1)if(free_slot==i)begin
                                 next_points[i*21 +: 21]<={1'b1,cx[ci],cy[ci]};
                                 next_strength[i*16 +: 16]<={4'd0,sw[ci][19:8]};
+                                if(VELOCITY_EN)track_velocities[i*8 +: 8]<=candidate_gain;
                             end
                         end
                     end
@@ -225,6 +258,8 @@ module touch_patch_tracks #(
                     if(new_point[slot][20])begin
                         col[slot]<=new_col;row[slot]<=new_row;
                         next_notes[degree]<=1;next_owners[degree*10+slot]<=1;
+                        if(VELOCITY_EN)for(i=0;i<21;i=i+1)
+                            if(degree==i && slot_velocity>next_velocity[i*8 +: 8])next_velocity[i*8 +: 8]<=slot_velocity;
                     end
                     if(slot==9)state<=PUBLISH;else slot<=slot+1'b1;
                     end
@@ -237,6 +272,8 @@ module touch_patch_tracks #(
                 NOTE_WRITE:begin
                     if(note_valid_q)begin
                         for(i=0;i<21;i=i+1)if(note_degree==i)next_notes[i]<=1;
+                        if(VELOCITY_EN)for(i=0;i<21;i=i+1)
+                            if(note_degree==i && slot_velocity>next_velocity[i*8 +: 8])next_velocity[i*8 +: 8]<=slot_velocity;
                         next_owners[note_degree*10+slot]<=1;
                     end
                     if(slot==9)state<=PUBLISH;else begin slot<=slot+1'b1;state<=NOTES;end
@@ -244,6 +281,7 @@ module touch_patch_tracks #(
                 PUBLISH:begin
                     points<=error ? 210'd0 : next_points;strength<=error ? 160'd0 : next_strength;
                     owners<=error ? 210'd0 : next_owners;notes<=error ? 21'd0 : next_notes;
+                    velocity<=VELOCITY_EN ? (error ? 168'd0 : next_velocity) : {21{8'd128}};
                     note_on<=error ? 21'd0 : next_notes&~notes;
                     note_off<=error ? notes : notes&~next_notes;
                     busy<=0;done<=1;state<=IDLE;

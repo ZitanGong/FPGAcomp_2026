@@ -57,7 +57,9 @@ module tb_touch_performance_raw;
                 $fatal(1,"raw mapped note mismatch vector=%0d got=%h expected=%h",i,dut.patch_notes,vectors[i][2544:2524]);
             repeat(3)@(negedge dut.clk);audio_settle;
             if(dut.engine_gate!==engine_order(vectors[i][2544:2524]))$fatal(1,"raw touch did not reach correct engine voices");
-            if(dut.key_vel!=={21{8'd128}})$fatal(1,"unexpected dynamic gain");
+            for(j=0;j<21;j=j+1)if(dut.engine_gate[j] &&
+                (dut.key_vel[j*8 +: 8]<32 || dut.key_vel[j*8 +: 8]>128))
+                $fatal(1,"invalid dynamic touch gain");
         end
         // A full palm exceeds the explicit local solver capacity. It must
         // release the old notes; healthy communication alone cannot hold them.
