@@ -5,8 +5,9 @@ module tb_quality;
     reg [31:0] notes[0:20];
     wire signed [15:0] pcm;
     wire valid;
-    voice dut(clk,rst,ce,gate,2'd0,16'sd0,notes[9],
-        16'd0,16'd0,16'd32768,16'd0,pcm,valid);
+    voice dut(.clk(clk),.rst(rst),.ce(ce),.gate(gate),.timbre(2'd0),
+        .pitch_bend(16'sd0),.fcw(notes[9]),.piano_in(16'sd0),
+        .a_n(16'd0),.d_n(16'd0),.s_lv(16'd32768),.r_n(16'd0),.pcm(pcm),.valid(valid));
     integer n,fd;
     task sample;
         begin

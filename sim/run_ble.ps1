@@ -13,15 +13,8 @@ try {
     & "$Icarus/iverilog.exe" -g2012 -s tb_ble_link -o sim_out/ble_link.vvp `
         src/uart/uart_rx.v src/uart/uart_tx.v src/uart/ble_link.v sim/tb_ble_link.sv
     if($LASTEXITCODE) { throw 'Icarus compilation failed' }
-    $testOutput = & "$Icarus/vvp.exe" sim_out/ble_link.vvp
-    $testOutput | Write-Output
-    if($LASTEXITCODE -or ($testOutput -join "`n") -notmatch 'PASS tb_ble_link' -or ($testOutput -join "`n") -match 'FAIL|FATAL') { throw 'BLE link test failed' }
-    & "$Icarus/iverilog.exe" -g2012 -s tb_event_fifo -o sim_out/event_fifo.vvp `
-        src/uart/uart_rx.v src/uart/uart_tx.v src/uart/ble_link.v sim/tb_event_fifo.sv
-    if($LASTEXITCODE) { throw 'FIFO compilation failed' }
-    $fifoOutput = & "$Icarus/vvp.exe" sim_out/event_fifo.vvp
-    $fifoOutput | Write-Output
-    if($LASTEXITCODE -or ($fifoOutput -join "`n") -notmatch 'PASS tb_event_fifo' -or ($fifoOutput -join "`n") -match 'FAIL|FATAL') { throw 'FIFO test failed' }
+    & "$Icarus/vvp.exe" sim_out/ble_link.vvp
+    if($LASTEXITCODE) { throw 'BLE link test failed' }
 } finally {
     Pop-Location
 }

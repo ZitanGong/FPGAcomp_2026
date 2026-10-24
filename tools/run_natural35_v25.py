@@ -1,0 +1,18 @@
+"""Run proofs in order, then a fresh isolated full build only after all pass."""
+from pathlib import Path
+import sys,subprocess,json,hashlib
+import check_natural35 as engine,fast_natural38_config as cfg,check_natural35_v25 as checks
+import check_natural35_v25_repro as repro
+ROOT=Path(__file__).resolve().parents[1]
+BIN=Path("C:/Users/25364/Desktop/FPGA/tmp/iverilog12/app/bin")
+engine.BIN=BIN;cfg.BIN=BIN;engine.OUT=ROOT/'sim_out/natural35-v25'
+if __name__=='__main__':
+    cfg.main()
+    checks.shared()
+    engine.SIM_MODELS={'natural38_config_rom.v':cfg.verified_model()}
+    sys.argv=[sys.argv[0],'--whole'];engine.main()
+    sys.argv=[sys.argv[0]];engine.main()
+    repro.main()
+    subprocess.run(['node','test/natural35-v23.test.cjs'],cwd=ROOT,check=True)
+    print('ALL V25 DIGITAL CHECKS PASSED; starting isolated physical build',flush=True)
+    subprocess.run([sys.executable,'-X','utf8','tools/build_natural35_v25.py'],cwd=ROOT,check=True)

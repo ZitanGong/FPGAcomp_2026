@@ -1,7 +1,8 @@
 module synth21 #(
     parameter FILE = "rom/timbres4.hex",
     parameter NOTES = "rom/notes.hex",
-    parameter SHIFT = 5, parameter GAIN=1
+    parameter SHIFT = 5, parameter GAIN=1, parameter VEL_EN=0, parameter WAVE_COMPACT=0,
+    parameter FCW_WRITABLE=21, parameter PIANO_FIXED_FCW=0
 )(
     input clk, input rst, input ce, input [20:0] keys,
     input [1:0] timbre, input [2:0] volume,
@@ -9,7 +10,8 @@ module synth21 #(
     input cfg_we, input [4:0] cfg_idx, input [31:0] cfg_fcw,
     input [15:0] a_n, input [15:0] d_n,
     input [15:0] s_lv, input [15:0] r_n,
-    output signed [15:0] pcm, output valid, output clip
+    output signed [15:0] pcm, output valid, output clip,
+    input [167:0] key_vel
 );
     reg [31:0] init_fcw [0:20];
     reg [31:0] fcw [0:20];
@@ -70,15 +72,38 @@ module synth21 #(
             endcase
         end
     endfunction
-    // Karplus-Strong uses its own loudness curve.  The modal/organ curve above
-    // intentionally attenuates the upper register, but that makes plucked
-    // notes sound much quieter as the delay line gets shorter.  Keep the
-    // physical-model timbre nearly flat and let the per-note loop loss below
-    // control the decay time instead.
+    // Pluck-only register voicing: a smooth -6 dB at C3 to 0 dB at B5
+    // attenuation curve, linear in semitone/dB. This halves the measured
+    // register imbalance without forcing equal RMS or boosting transients.
+    // It is a musical voicing choice, not a measured universal guitar curve.
+    // Keep <=32768: the existing unsigned envelope path has no boost headroom.
     function [15:0] ks_note_gain;
         input integer index;
         begin
-            ks_note_gain=16'd32768;
+            case(index)
+                 4: ks_note_gain=16'd16423; // C3: -6.000 dB
+                 5: ks_note_gain=16'd17084; // D3: -5.657 dB
+                 6: ks_note_gain=16'd17772; // E3: -5.314 dB
+                 0: ks_note_gain=16'd18126; // F3: -5.143 dB
+                 1: ks_note_gain=16'd18856; // G3: -4.800 dB
+                 2: ks_note_gain=16'd19615; // A3: -4.457 dB
+                 3: ks_note_gain=16'd20405; // B3: -4.114 dB
+                11: ks_note_gain=16'd20812; // C4: -3.943 dB
+                12: ks_note_gain=16'd21650; // D4: -3.600 dB
+                13: ks_note_gain=16'd22521; // E4: -3.257 dB
+                 7: ks_note_gain=16'd22970; // F4: -3.086 dB
+                 8: ks_note_gain=16'd23895; // G4: -2.743 dB
+                 9: ks_note_gain=16'd24857; // A4: -2.400 dB
+                10: ks_note_gain=16'd25858; // B4: -2.057 dB
+                18: ks_note_gain=16'd26373; // C5: -1.886 dB
+                19: ks_note_gain=16'd27435; // D5: -1.543 dB
+                20: ks_note_gain=16'd28540; // E5: -1.200 dB
+                14: ks_note_gain=16'd29109; // F5: -1.029 dB
+                15: ks_note_gain=16'd30281; // G5: -0.686 dB
+                16: ks_note_gain=16'd31500; // A5: -0.343 dB
+                17: ks_note_gain=16'd32768; // B5: 0.000 dB
+                default: ks_note_gain=16'd32768;
+            endcase
         end
     endfunction
     // Integer delay including the 0.5-sample loop-average delay, for 51.2 kHz.
@@ -120,10 +145,15 @@ module synth21 #(
             endcase
         end
     endfunction
-    always @(posedge clk) begin
-        if(rst) for(i=0;i<21;i=i+1) fcw[i]<=init_fcw[i];
-        else if(cfg_we && cfg_idx<21) fcw[cfg_idx]<=cfg_fcw;
-    end
+    // Constant-bound write decoders keep unused keys as constants. The touch
+    // build needs only four writable pitches, not 21 dynamic 32-bit registers.
+    genvar fi;
+    generate for(fi=0;fi<21;fi=fi+1)begin: frequency_config
+        always @(posedge clk)begin
+            if(rst)fcw[fi]<=init_fcw[fi];
+            else if(fi<FCW_WRITABLE && cfg_we && cfg_idx==fi)fcw[fi]<=cfg_fcw;
+        end
+    end endgenerate
     // Shared hybrid-modal piano bank: one engine per three voices, per-voice
     // state kept in the engine's context RAM. Replaces the per-voice
     // piano_modal instances (see src/synth/piano_bank.v).
@@ -131,7 +161,10 @@ module synth21 #(
     wire [21*32-1:0] piano_fcw;
     genvar pg;
     generate for(pg=0;pg<21;pg=pg+1) begin: PF
-        assign piano_fcw[pg*32 +: 32] = fcw[pg];
+        // Continuous performance is restricted to sine/organ. The touch build
+        // must not route the new mutable pitch bus through the modal piano;
+        // its physical-key parameter bank remains tuned to its original key.
+        assign piano_fcw[pg*32 +: 32] = PIANO_FIXED_FCW ? init_fcw[pg] : fcw[pg];
     end endgenerate
     piano_bank u_piano_bank(
         .clk(clk),.rst(rst),.ce(ce),
@@ -141,7 +174,7 @@ module synth21 #(
         .v_pcm(piano_pcm));
     genvar g;
     generate for(g=0;g<21;g=g+1) begin: V
-        voice #(.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),
+        voice #(.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
                 .KS_DELAY(ks_delay(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
             .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),
@@ -150,5 +183,14 @@ module synth21 #(
             .a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
             .pcm(voices[g*16 +: 16]),.valid(vv[g]));
     end endgenerate
-    mix21 #(.SHIFT(SHIFT),.GAIN(GAIN)) u_mix(clk,rst,vv[0],voices,volume,pcm,valid,clip);
+    wire [335:0] mix_pcm;
+    wire mix_valid;
+    generate if(VEL_EN) begin: VELOCITY
+        strike_gain u_gain(.clk(clk),.rst(rst),.ce(ce),.gate(keys),.velocity(key_vel),
+            .valid(vv[0]),.pcm(voices),.out(mix_pcm),.done(mix_valid));
+    end else begin: FIXED_GAIN
+        assign mix_pcm=voices;
+        assign mix_valid=vv[0];
+    end endgenerate
+    mix21 #(.SHIFT(SHIFT),.GAIN(GAIN)) u_mix(clk,rst,mix_valid,mix_pcm,volume,pcm,valid,clip);
 endmodule

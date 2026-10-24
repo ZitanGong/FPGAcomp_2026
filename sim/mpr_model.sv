@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module mpr_model(inout scl,inout sda,input present);
+module mpr_model #(parameter ADDR=7'h5a)(inout scl,inout sda,input present);
     reg low=0;
     reg [7:0] mem[0:127];
     reg [7:0] rx=0,ptr=0,tx=0;
@@ -21,7 +21,7 @@ module mpr_model(inout scl,inout sda,input present);
                 n=n+1;
                 if(n==8 && !reading) begin
                     ack=present;
-                    if(phase==0) ack=present && rx[7:1]==7'h5a;
+                    if(phase==0) ack=present && rx[7:1]==ADDR;
                     if(ack && phase==1) ptr=rx;
                     if(ack && phase==2) begin
                         if(ptr==8'h80 && rx==8'h63) begin

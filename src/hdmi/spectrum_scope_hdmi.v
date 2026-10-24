@@ -1,5 +1,9 @@
-module spectrum_scope_hdmi(
+module spectrum_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
     input hdmi_clk,
+    input touch_clk, input touch_rst, input [1007:0] touch_data,
+    input [MAX_TOUCH*21-1:0] touch_points,
+    input [11:0] touch_status,
+    input[1:0]matrix_layout,input[34:0]matrix_keys,
     input ext_rst,
     input [20:0] keys,
     input [7:0] amp,
@@ -25,13 +29,13 @@ module spectrum_scope_hdmi(
     localparam X_START  = 14'd44;
     localparam BAR_PITCH= 14'd58;
     localparam BAR_W    = 14'd42;
-    localparam Y_TOP    = 14'd110;
-    localparam Y_BOT    = 14'd540;
-    localparam LABEL_Y  = 14'd568;
+    localparam Y_TOP    = 14'd400;
+    localparam Y_BOT    = 14'd656;
+    localparam LABEL_Y  = 14'd676;
     localparam PANEL_X0 = 14'd20;
     localparam PANEL_X1 = 14'd1260;
-    localparam PANEL_Y0 = 14'd84;
-    localparam PANEL_Y1 = 14'd612;
+    localparam PANEL_Y0 = 14'd380;
+    localparam PANEL_Y1 = 14'd710;
 
     localparam [23:0] COL_BG     = 24'h080C12;
     localparam [23:0] COL_PANEL  = 24'h0F1822;
@@ -64,13 +68,18 @@ module spectrum_scope_hdmi(
     wire video_vsync;
     wire video_hsync;
     wire video_den;
+    wire [13:0] timing_h_pos,timing_v_pos;
+    // Fixed720p: visible origin is sync+backporch=(40+220,5+20).
+    // Decode the counters directly, without visible-range and x/y subtractors.
+    // Exactly the same first-visible-pixel commit pulse, with fewer logic levels.
+    wire touch_frame_commit=timing_h_pos==14'd260 && timing_v_pos==14'd25;
 
     video_timing_ctrl video_timing_inst(
         .pixel_clock(pixel_clk),
         .reset(hdmi_rst),
         .ext_sync(1'b0),
-        .timing_h_pos(),
-        .timing_v_pos(),
+        .timing_h_pos(timing_h_pos),
+        .timing_v_pos(timing_v_pos),
         .pixel_x(pixel_x),
         .pixel_y(pixel_y),
         .video_vsync(video_vsync),
@@ -257,9 +266,7 @@ module spectrum_scope_hdmi(
                 // Height is derived from the level latched at the previous
                 // update, so the multiply/subtract chain is not stacked behind
                 // the envelope update in the same cycle. One update is 2.7 ms.
-                top_calc = (bar_level[level_i] << 4) + (bar_level[level_i] << 3)
-                         + (bar_level[level_i] << 1) + bar_level[level_i]; // level * 27
-                top_calc = top_calc >> 4;
+                top_calc = {6'd0,bar_level[level_i]};
                 if(bar_level[level_i] == 8'd0)
                     bar_top_r[level_i] <= Y_BOT + 14'd1;
                 else
@@ -280,6 +287,8 @@ module spectrum_scope_hdmi(
         end
     end
 
+    reg [13:0] draw_x,draw_y;
+    always @(posedge pixel_clk) begin draw_x<=pixel_x; draw_y<=pixel_y; end
     integer draw_i;
     reg [13:0] bar_x;
     reg bar_track_on;
@@ -291,10 +300,10 @@ module spectrum_scope_hdmi(
         bar_x = X_START;
         for(draw_i=0; draw_i<21; draw_i=draw_i+1) begin
             bar_x = X_START + draw_i * BAR_PITCH;
-            if((pixel_x >= bar_x) && (pixel_x < (bar_x + BAR_W)) &&
-               (pixel_y >= Y_TOP) && (pixel_y < Y_BOT)) begin
+            if((draw_x >= bar_x) && (draw_x < (bar_x + BAR_W)) &&
+               (draw_y >= Y_TOP) && (draw_y < Y_BOT)) begin
                 bar_track_on = 1'b1;
-                if(pixel_y >= bar_top_r[draw_i])
+                if(draw_y >= bar_top_r[draw_i])
                     bar_fill_on = 1'b1;
             end
         end
@@ -309,33 +318,34 @@ module spectrum_scope_hdmi(
         label_x = X_START;
         for(label_i=0; label_i<21; label_i=label_i+1) begin
             label_x = X_START + label_i * BAR_PITCH + 14'd3;
-            if(digit_pixel(freq_digit(label_i, 2'd0), pixel_x, pixel_y, label_x, LABEL_Y) ||
-               digit_pixel(freq_digit(label_i, 2'd1), pixel_x, pixel_y, label_x + 14'd12, LABEL_Y) ||
-               digit_pixel(freq_digit(label_i, 2'd2), pixel_x, pixel_y, label_x + 14'd24, LABEL_Y))
+            if(digit_pixel(freq_digit(label_i, 2'd0), draw_x, draw_y, label_x, LABEL_Y) ||
+               digit_pixel(freq_digit(label_i, 2'd1), draw_x, draw_y, label_x + 14'd12, LABEL_Y) ||
+               digit_pixel(freq_digit(label_i, 2'd2), draw_x, draw_y, label_x + 14'd24, LABEL_Y))
                 label_on = 1'b1;
         end
     end
 
-    wire in_panel = (pixel_x >= PANEL_X0) && (pixel_x < PANEL_X1) &&
-                    (pixel_y >= PANEL_Y0) && (pixel_y < PANEL_Y1);
+    wire in_panel = (draw_x >= PANEL_X0) && (draw_x < PANEL_X1) &&
+                    (draw_y >= PANEL_Y0) && (draw_y < PANEL_Y1);
 
     // Status decorations: an AUTO strip along the top edge, the selected song
     // number in the existing digit font, and a progress bar under the labels.
-    wire auto_strip = auto_mode && (pixel_y < 14'd8);
-    wire song_digit_on = digit_pixel(song_sel ? 4'd2 : 4'd1, pixel_x, pixel_y,
-                                     14'd1236, 14'd16);
-    wire prog_bg = (pixel_y >= 14'd590) && (pixel_y < 14'd598) &&
-                   (pixel_x >= PANEL_X0) && (pixel_x < PANEL_X1);
-    wire prog_fill = prog_bg && (pixel_x < (PANEL_X0 + progress_px));
-    wire grid_h = (pixel_y == Y_TOP) || (pixel_y == 14'd196) ||
-                  (pixel_y == 14'd282) || (pixel_y == 14'd368) ||
-                  (pixel_y == 14'd454) || (pixel_y == Y_BOT);
-    wire grid_v = (pixel_x == 14'd31) || (pixel_x == 14'd1250);
+    wire auto_strip = auto_mode && (draw_y >= 14'd380) && (draw_y < 14'd384);
+    // The coordinate renderer supplies the upper-right quadrant.
+    wire song_digit_on = digit_pixel(song_sel ? 4'd2 : 4'd1, draw_x, draw_y,
+                                     14'd1236, 14'd386);
+    wire prog_bg = (draw_y >= 14'd700) && (draw_y < 14'd708) &&
+                   (draw_x >= PANEL_X0) && (draw_x < PANEL_X1);
+    wire prog_fill = prog_bg && (draw_x < (PANEL_X0 + progress_px));
+    wire grid_h = (draw_y == Y_TOP) || (draw_y == 14'd451) ||
+                  (draw_y == 14'd502) || (draw_y == 14'd553) ||
+                  (draw_y == 14'd604) || (draw_y == Y_BOT);
+    wire grid_v = (draw_x == 14'd31) || (draw_x == 14'd1250);
 
-    // 颜色优先级链的组合深度太大：pixel_x/pixel_y 要先穿过 21 组数字标签的
+    // 颜色优先级链的组合深度太大：draw_x/draw_y 要先穿过 21 组数字标签的
     // 字模查表才能定出颜色，实测在 75 MHz 的 pixel_clk 域里差 0.79 ns。
     // 这里切成两级流水：先寄存每个像素的“类别”，再由类别译码颜色。
-    // 代价是画面右移一个像素，肉眼不可见。
+    // All color paths and video sync signals have eight matching stages.
     reg in_panel_q, grid_h_q, grid_v_q, bar_track_on_q, bar_fill_on_q;
     reg label_on_q, prog_bg_q, prog_fill_q, song_digit_on_q, auto_strip_q;
     always @(posedge pixel_clk) begin
@@ -376,22 +386,56 @@ module spectrum_scope_hdmi(
             pixel_color_comb = COL_BAR;
     end
 
-    reg [23:0] pixel_color;
-    reg [2:0] den_pipe;
-    reg [2:0] hsync_pipe;
-    reg [2:0] vsync_pipe;
-
+    reg video_vsync_last;
+    localparam TOUCH_BASE=1020+MAX_TOUCH*21;
+    wire [TOUCH_BASE+37-1:0] touch_front;
+    always @(posedge pixel_clk) begin
+        if(hdmi_rst) video_vsync_last<=0;
+        else video_vsync_last<=video_vsync;
+    end
+    touch_snapshot_cdc #(.WIDTH(TOUCH_BASE+37),.DIRECT_COMMIT(MATRIX_EN)) u_touch_snapshot(
+        .src_clk(touch_clk),.src_rst(touch_rst),.src_data({MATRIX_EN?matrix_layout:2'd0,MATRIX_EN?matrix_keys:35'd0,touch_status,touch_points,touch_data}),
+        .dst_clk(pixel_clk),.dst_rst(hdmi_rst),
+        .request(video_vsync && !video_vsync_last),
+        .commit(touch_frame_commit),.front(touch_front));
+    wire [23:0] heat_color;
+    wire heat_region;
+    touch_heatmap u_touch_heatmap(
+        .clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
+        .delta(touch_front[863:0]),.oor(touch_front[971:864]),
+        .ready(touch_front[980:972]),.fault(touch_front[989:981]),
+        .reason(touch_front[1007:990]),
+        .color(heat_color),.region(heat_region));
+    reg [23:0] bar_color_p3;
+    reg [23:0] bar_delay [4:8];
+    wire [23:0] xy_color;
+    wire xy_region;
+    touch_xy_view #(.MAX_TOUCH(MAX_TOUCH)) u_touch_xy_view(.clk(pixel_clk),.rst(hdmi_rst),
+        .x(pixel_x),.y(pixel_y),.points(touch_front[1008+MAX_TOUCH*21-1:1008]),
+        .status(touch_front[1020+MAX_TOUCH*21-1:1008+MAX_TOUCH*21]),
+        .color(xy_color),.region(xy_region));
+    wire[23:0]matrix_color;wire matrix_region;
+    generate if(MATRIX_EN)begin: matrix_view
+      matrix_grid_hdmi grid(.clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
+        .layout(touch_front[TOUCH_BASE+35+:2]),.keys(touch_front[TOUCH_BASE+:35]),.color(matrix_color),.region(matrix_region));
+    end else begin: no_matrix_view
+      assign matrix_color=0;assign matrix_region=0;
+    end endgenerate
+    wire [23:0] pixel_color = matrix_region?matrix_color:heat_region ? heat_color : xy_region ? xy_color : bar_delay[8];
+    reg [7:0] den_pipe,hsync_pipe,vsync_pipe;
+    integer pipe_i;
     always @(posedge pixel_clk) begin
         if(hdmi_rst) begin
-            pixel_color <= 24'h000000;
-            den_pipe <= 3'b000;
-            hsync_pipe <= 3'b000;
-            vsync_pipe <= 3'b000;
+            bar_color_p3<=COL_BG;
+            for(pipe_i=4;pipe_i<=8;pipe_i=pipe_i+1) bar_delay[pipe_i]<=COL_BG;
+            den_pipe<=0; hsync_pipe<=0; vsync_pipe<=0;
         end else begin
-            pixel_color <= pixel_color_comb;
-            den_pipe <= {den_pipe[1:0], video_den};
-            hsync_pipe <= {hsync_pipe[1:0], video_hsync};
-            vsync_pipe <= {vsync_pipe[1:0], video_vsync};
+            bar_color_p3<=pixel_color_comb;
+            bar_delay[4]<=bar_color_p3;
+            for(pipe_i=5;pipe_i<=8;pipe_i=pipe_i+1) bar_delay[pipe_i]<=bar_delay[pipe_i-1];
+            den_pipe<={den_pipe[6:0],video_den};
+            hsync_pipe<={hsync_pipe[6:0],video_hsync};
+            vsync_pipe<={vsync_pipe[6:0],video_vsync};
         end
     end
 
@@ -399,9 +443,9 @@ module spectrum_scope_hdmi(
         .pixel_clock(pixel_clk),
         .ddr_bit_clock(pixel_clk_5x),
         .reset(hdmi_rst),
-        .den(den_pipe[2]),
-        .hsync(hsync_pipe[2]),
-        .vsync(vsync_pipe[2]),
+        .den(den_pipe[7]),
+        .hsync(hsync_pipe[7]),
+        .vsync(vsync_pipe[7]),
         .pixel_data(pixel_color),
         .tmds_clk({tmds_clk_p_0, tmds_clk_n_0}),
         .tmds_d0({tmds_d_p_0[0], tmds_d_n_0[0]}),

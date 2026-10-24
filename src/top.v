@@ -1,12 +1,16 @@
 module top #(
-    parameter GAIN=3, parameter SHIFT=6,
-    parameter DB_N=3,
+    parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0, TOUCH_PATCH=0, TOUCH_AUDIO=0, TOUCH_VELOCITY=1,
+    parameter DB_N=3, parameter MATRIX32=0,
     parameter A_N=51, parameter D_N=2563,
-    parameter S_LV=32768, parameter R_N=5127
+    parameter S_LV=32768, parameter R_N=5127,
+    parameter TOUCH_ON=12, TOUCH_OFF=7,
+    parameter TOUCH_NOISE=4, TOUCH_XY_SHIFT=2, TOUCH_XY_DEAD=2, TOUCH_XY_FAST=32,
+    parameter TOUCH_XY_LOCK=12, TOUCH_XY_CONFIRM=3, TOUCH_XY_STILL=6, TOUCH_XY_STILL_DEAD=2,
+    parameter TOUCH_XY_WEAK=32, TOUCH_XY_WEAK_SUM=40
 )(
-    input key0_n, input key1_n, input key2_n, input [2:0] key_in,
+    input key0_n, input key1_n, input key2_n,
+    inout [2:0] touch_scl, inout [2:0] touch_sda,
     input uart_rx_pin, output uart_tx_pin,
-    output shld, output key_clk,
     output hp_bclk, output hp_ws, output hp_sd, output pa_n,
     output ext_i2s_bclk, output ext_i2s_lrck, output ext_i2s_din, output ext_i2s_mclk,
     output dbg_key, output dbg_err,
@@ -19,6 +23,30 @@ module top #(
     wire clk,ce,valid,fault;
     wire [20:0] keys;
     wire signed [15:0] pcm;
+    wire signed[15:0]legacy_pcm,matrix_pcm;
+    wire legacy_valid,matrix_valid,matrix_fault,legacy_fault;
+    wire[1:0]matrix_layout;
+    wire[34:0]matrix_remote,matrix_touch_keys,matrix_playing_keys,matrix_expr_keys;
+    wire[279:0]matrix_touch_gain;
+    wire[31:0]matrix_alloc_gate,matrix_gate,matrix_audible;
+    wire[1023:0]matrix_alloc_fcw,matrix_pitch;
+    wire[255:0]matrix_alloc_gain,matrix_gain;
+    wire[191:0]matrix_note_ids;
+    wire[5:0]matrix_waiting;
+    wire matrix_active=MATRIX32 && matrix_layout!=0 && !timbre[1] && !auto_mode && !(|remote_gate);
+    wire matrix_expression_active=matrix_active && expression_enabled && !(|matrix_remote);
+    wire[34:0]matrix_requests=matrix_active && !matrix_expression_active ? (|matrix_remote ? matrix_remote:matrix_touch_keys):35'd0;
+    wire[34:0]matrix_display=matrix_expression_active?matrix_expr_keys:matrix_active?matrix_playing_keys:35'd0;
+    function[5:0]pop32;input[31:0]bits;integer pb;begin pop32=0;for(pb=0;pb<32;pb=pb+1)pop32=pop32+bits[pb];end endfunction
+    wire[5:0]matrix_voices=pop32(matrix_audible);
+    reg[1:0]matrix_previous_layout=0;
+    generate if(MATRIX32)begin: framed_audio_source
+      sample_source_mux mux(.clk(clk),.rst(rst),.ce(ce),.select_matrix(matrix_active),
+        .legacy_pcm(legacy_pcm),.legacy_valid(legacy_valid),.matrix_pcm(matrix_pcm),.matrix_valid(matrix_valid),.pcm(pcm),.valid(valid));
+    end else begin: direct_audio_source
+      assign pcm=legacy_pcm;assign valid=legacy_valid;
+    end endgenerate
+    assign fault=legacy_fault | (MATRIX32 && matrix_fault);
     // 蓝牙/串口链路的命令与遥测连线
     wire        set_timbre_w, set_volume_w, set_song_w, song_val_w;
     wire        cmd_play_w, cmd_pause_w, cmd_stop_w;
@@ -26,6 +54,12 @@ module top #(
     wire [2:0]  volume_val_w;
     wire [7:0]  ble_cmd;
     wire [15:0] ble_bad;
+    wire [20:0] remote_gate;
+    wire set_expression_w,expression_val_w;
+    reg expression_enabled=0,expression_active_q=0,expression_chord_used=0;
+    reg [2:0] expression_chord_release=0;
+    wire key1_held,key2_held;
+    reg [20:0] engine_gate=0;
     // 频谱遥测握手（跨到 HDMI 像素域）
     wire [4:0]  spec_idx_w;
     wire        spec_req_w, spec_ack_w;
@@ -63,8 +97,117 @@ module top #(
         song_gate_r <= paused ? 21'd0 : song_gate_raw;
         song_ce_r   <= paused ? 1'b0 : ce;
     end
-    wire [20:0] all_keys = keys | song_gate;
+    wire [20:0] touch_gate;
+    wire [167:0] touch_vel;
+    wire [83:0] touch_points;
+    wire [127:0] touch_target, touch_fcw;
+    wire [20:0] touch_notes;
+    wire [20:0] patch_notes,patch_audio_gate;
+    wire [167:0] patch_velocity,patch_audio_velocity;
+    wire [79:0] patch_track_velocity;
+    wire patch_done;
+    wire [3:0] expression_gate;
+    reg [3:0] expression_sampled_gate=0;
+    wire [127:0] expression_target,expression_fcw;
+    wire [31:0] expression_velocity;
+    localparam DISPLAY_TOUCHES=TOUCH_PATCH ? 10 : 4;
+    wire [DISPLAY_TOUCHES*21-1:0] display_points;
+    // Fixed-key performance uses the same physical voice and modal parameters
+    // as the web keyboard. Legacy four-slot continuous FCWs remain isolated.
+    wire touch_mode=(TOUCH_AUDIO || (!TOUCH_PATCH && timbre==2'd3)) && !auto_mode && !(|remote_gate);
+    wire expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && !timbre[1] && touch_mode;
+    reg touch_active_q=0;
+    reg owner_changed_q=0;
+    reg [20:0] touch_gate_r=0;
+    reg [4:0] pitch_idx=21;
+    reg [31:0] base_fcw [0:20];
+    initial $readmemh("rom/notes.hex",base_fcw);
+    wire [31:0] live_fcw=expression_active_q && pitch_idx<4 ? expression_fcw[pitch_idx*32 +: 32] :
+        !TOUCH_AUDIO && touch_active_q && pitch_idx<4 ? touch_fcw[pitch_idx*32 +: 32] : base_fcw[pitch_idx];
+    wire [20:0] play_gate = engine_gate;
+    wire [20:0] all_keys = keys | song_gate | remote_gate | (touch_active_q ? (TOUCH_AUDIO ? patch_audio_gate : touch_notes) : 21'd0);
+    // Existing strike_gain latches this relative touch intensity at note-on.
+    // Remote/autoplay retain unity; capacitance is not calibrated physical force.
+    wire [167:0] key_vel = touch_active_q
+        ? (TOUCH_AUDIO ? (expression_active_q ? {{17{8'd128}},expression_velocity} :
+            (TOUCH_VELOCITY ? patch_audio_velocity : {21{8'd128}})) : touch_vel)
+        : {21{8'd128}};
     wire [15:0] pcm_abs = pcm[15] ? (~pcm + 1'b1) : pcm;
+    always @(posedge clk) begin
+        // A source handoff holds gates low across one complete audio sample.
+        // The first four FCWs are restored before the new source can trigger.
+        engine_gate <= (rst || owner_changed_q || touch_active_q!=touch_mode || expression_active_q!=expression_mode)
+                     ? 21'd0 : (song_gate | remote_gate | touch_gate_r);
+    end
+    integer tp;
+    always @(posedge clk) begin
+        if(rst) begin pitch_idx<=21;touch_gate_r<=0;touch_active_q<=0;owner_changed_q<=0;expression_active_q<=0;expression_sampled_gate<=0;end
+        else begin
+            if(ce) begin
+                pitch_idx<=0;touch_active_q<=touch_mode;
+                expression_active_q<=expression_mode;
+                expression_sampled_gate<=expression_gate;
+                owner_changed_q<=(touch_mode!=touch_active_q) || (expression_mode!=expression_active_q);
+            end
+            else if(pitch_idx<21) pitch_idx<=pitch_idx+1'b1;
+            if(!touch_mode || !touch_active_q) touch_gate_r<=0;
+            else if(expression_active_q)begin
+                // Match the gate sampled by the smoother on CE: a mapper
+                // completion just after CE must wait for its first FCW load.
+                if(pitch_idx==4)touch_gate_r<={17'd0,expression_gate & expression_sampled_gate};
+            end
+            else if(TOUCH_AUDIO) touch_gate_r<=patch_audio_gate;
+            else if(pitch_idx==20) begin
+                for(tp=0;tp<4;tp=tp+1)
+                    touch_gate_r[tp]<=touch_gate[tp] && touch_fcw[tp*32 +: 32]!=0;
+            end
+        end
+    end
+    generate if(!TOUCH_AUDIO)begin: legacy_glide
+        touch_glide u_touch_glide(.clk(clk),.rst(rst),.ce(ce),.gate(touch_gate[3:0]),
+            .target(touch_target),.fcw(touch_fcw));
+    end else begin: fixed_key_pitch
+        assign touch_fcw=0;
+    end endgenerate
+    generate if(TOUCH_AUDIO && TOUCH_PATCH)begin: continuous_touch
+      if(MATRIX32)begin: stable_mapping
+        matrix_expression mapper(.clk(clk),.rst(rst),.enable(expression_mode),.ce(ce),.update(patch_done),
+            .points(display_points),.track_velocity(patch_track_velocity),.gate(expression_gate),
+            .target(expression_target),.velocity(expression_velocity),.busy(),.done(),.overrun(),
+            .layout(matrix_active?matrix_layout:2'd0),.display_keys(matrix_expr_keys));
+      end else begin: original_mapping
+        touch_expression mapper(.clk(clk),.rst(rst),.enable(expression_mode),.ce(ce),.update(patch_done),
+            .points(display_points),.track_velocity(patch_track_velocity),.gate(expression_gate),
+            .target(expression_target),.velocity(expression_velocity),.busy(),.done(),.overrun());
+        assign matrix_expr_keys=0;
+      end
+        touch_glide smoothing(.clk(clk),.rst(rst),.ce(ce),.gate(expression_gate),
+            .target(expression_target),.fcw(expression_fcw));
+    end else begin: no_continuous_touch
+        assign expression_gate=0;assign expression_target=0;assign expression_fcw=0;
+        assign expression_velocity={4{8'd128}};
+        assign matrix_expr_keys=0;
+    end endgenerate
+    generate if(MATRIX32)begin: matrix_performance
+        matrix_keymap keymap(.clk(clk),.rst(rst),.layout(matrix_layout),.update(patch_done),
+            .points(display_points),.velocity(patch_track_velocity),.keys(matrix_touch_keys),.gains(matrix_touch_gain),.done());
+        matrix_allocator alloc(.clk(clk),.rst(rst || !matrix_active || matrix_expression_active),.ce(ce),
+            .keys(matrix_requests),.gains(|matrix_remote?{35{8'd128}}:matrix_touch_gain),
+            .gate(matrix_alloc_gate),.fcw(matrix_alloc_fcw),.gain(matrix_alloc_gain),
+            .waiting(matrix_waiting),.busy(),.playing_keys(matrix_playing_keys),.note_ids(matrix_note_ids));
+        assign matrix_gate=matrix_active?(matrix_expression_active?{28'd0,expression_gate & expression_sampled_gate}:matrix_alloc_gate):32'd0;
+        assign matrix_pitch=matrix_expression_active?{896'd0,expression_fcw}:matrix_alloc_fcw;
+        assign matrix_gain=matrix_expression_active?{{28{8'd128}},expression_velocity}:matrix_alloc_gain;
+        shared_synth32 #(.INDEXED(1)) synth(.clk(clk),.rst(rst),.ce(ce),.gate(matrix_gate),.fcw(matrix_pitch),.gain(matrix_gain),
+            .organ(timbre==1),.volume(volume),.pcm(matrix_pcm),.valid(matrix_valid),.overrun(matrix_fault),.active(matrix_audible),
+            .note_ids(matrix_note_ids),.expression_mode(matrix_expression_active),.expression_fcw(expression_fcw));
+    end else begin: no_matrix
+        assign matrix_touch_keys=0;assign matrix_touch_gain=0;assign matrix_playing_keys=0;
+        assign matrix_alloc_gate=0;assign matrix_alloc_fcw=0;assign matrix_alloc_gain=0;
+        assign matrix_gate=0;assign matrix_pitch=0;assign matrix_gain=0;assign matrix_waiting=0;
+        assign matrix_pcm=0;assign matrix_valid=0;assign matrix_fault=0;assign matrix_audible=0;
+        assign matrix_note_ids=0;
+    end endgenerate
 
     // 16-bit sample magnitude -> 8-bit display level, saturating at 255.
     function [7:0] peak_level;
@@ -81,9 +224,9 @@ module top #(
     key_long #(.CLK_HZ(52500000),.LONG_MS(1000)) u_key0(
         .clk(clk),.rst(rst),.key_n(key0_n),.level(),.press(key0_short),.long_press(key0_long));
     key_long #(.CLK_HZ(52500000),.LONG_MS(1000)) u_key1(
-        .clk(clk),.rst(rst),.key_n(key1_n),.level(),.press(key1_short),.long_press(key1_long));
+        .clk(clk),.rst(rst),.key_n(key1_n),.level(key1_held),.press(key1_short),.long_press(key1_long));
     key_long #(.CLK_HZ(52500000),.LONG_MS(1000)) u_key2(
-        .clk(clk),.rst(rst),.key_n(key2_n),.level(),.press(key2_short),.long_press(key2_long));
+        .clk(clk),.rst(rst),.key_n(key2_n),.level(key2_held),.press(key2_short),.long_press(key2_long));
 
     // Offline score players: song 0 = little star, song 1 = normal no more.
     wire [20:0] gate_s0,gate_s1;
@@ -100,14 +243,29 @@ module top #(
     always @(posedge clk) begin
         if(rst) por<=por-1'b1;
         if(rst) begin
-            timbre<=0; volume<=3'd5; ref_div<=0; auto_mode<=0; song_sel<=0; paused<=0;
+            matrix_previous_layout<=0;
+            expression_enabled<=0;expression_chord_used<=0;expression_chord_release<=0;
+            timbre<=3; volume<=3'd5; ref_div<=0; auto_mode<=0; song_sel<=0; paused<=0;
             scope_keys<=0; scope_amp<=0; scope_peak<=0; scope_toggle<=0; scope_div<=0;
         end
         else begin
+            matrix_previous_layout<=matrix_layout;
+            if(MATRIX32 && matrix_layout!=matrix_previous_layout && matrix_layout!=0)begin
+                timbre<=1;auto_mode<=0;paused<=0;expression_enabled<=0;
+            end
+            if(key1_held || key2_held)expression_chord_release<=0;
+            else if(expression_chord_used)begin
+                if(expression_chord_release==3)expression_chord_used<=0;
+                else expression_chord_release<=expression_chord_release+1'b1;
+            end
+            if(TOUCH_AUDIO && TOUCH_PATCH && !auto_mode && !expression_chord_used && ((key1_long && key2_held) || (key2_long && key1_held)))begin
+                expression_chord_used<=1;expression_enabled<=~expression_enabled;
+                if(!expression_enabled && timbre[1])timbre<=1;
+            end
             // Short presses keep the old behaviour.
-            if(key0_short) timbre<=timbre+1'b1;
-            if(key1_short && volume!=0) volume<=volume-1'b1;
-            else if(key2_short && volume!=7) volume<=volume+1'b1;
+            if(key0_short) timbre<=MATRIX32 && matrix_layout!=0?{1'b0,~timbre[0]}:timbre+1'b1;
+            if(key1_short && !expression_chord_used && volume!=0) volume<=volume-1'b1;
+            else if(key2_short && !expression_chord_used && volume!=7) volume<=volume+1'b1;
             // Long presses: KEY0 toggles solo/auto, KEY1/KEY2 pick the song.
             if(key0_long) begin auto_mode<=~auto_mode; paused<=1'b0; end
             if(auto_mode) begin
@@ -119,6 +277,10 @@ module top #(
             // 链路命令优先级高于按键，网页端和面板最终落到同一组状态里。
             if(set_timbre_w) timbre<=timbre_val_w;
             if(set_volume_w) volume<=volume_val_w;
+            if(set_expression_w)begin
+                expression_enabled<=expression_val_w;
+                if(expression_val_w && timbre[1])timbre<=1;
+            end
             if(set_song_w)   song_sel<=song_val_w;
             if(cmd_play_w)   begin auto_mode<=1'b1; paused<=1'b0; end
             if(cmd_pause_w)  paused<=1'b1;
@@ -146,16 +308,73 @@ module top #(
             end
         end
     end
-    audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/notes.hex"),
-        .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),
+    audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/notes.hex"),.VEL_EN(1),.WAVE_COMPACT(TOUCH_AUDIO),
+        .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),.FCW_WRITABLE(TOUCH_AUDIO ? 4 : 21),.PIANO_FIXED_FCW(TOUCH_AUDIO),.TX_OVERRIDE(MATRIX32),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
-        .clk(clk),.rst(rst),.key_in(key_in),.timbre(timbre),.volume(volume),.test_en(1'b0),
-        .ext_gate(song_gate),
+        .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
+        .ext_gate(play_gate),.key_vel(key_vel),
         .pitch_bend(16'sd0),
-        .cfg_we(1'b0),.cfg_idx(5'd0),.cfg_fcw(32'd0),
-        .shld(shld),.key_clk(key_clk),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
-        .mclk(),.keys(keys),.pcm(pcm),.valid(valid),.ce(ce),.fault(fault));
-    spectrum_scope_hdmi u_scope(
+        .cfg_we(pitch_idx<(TOUCH_AUDIO ? 4 : 21)),.cfg_idx(pitch_idx),.cfg_fcw(live_fcw),
+        .shld(),.key_clk(),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
+        .mclk(),.keys(keys),.pcm(legacy_pcm),.valid(legacy_valid),.ce(ce),.fault(legacy_fault),
+        .tx_override(MATRIX32!=0),.tx_pcm(pcm),.tx_valid(valid));
+    wire [863:0] touch_delta;
+    wire [1943:0] touch_raw_debug;
+    wire [83:0] touch_raw_points;
+    wire touch_update;
+    wire [107:0] touch_oor;
+    wire [8:0] touch_ready, touch_fault, touch_fresh;
+    wire [17:0] touch_reason;
+    genvar bus;
+    generate for(bus=0;bus<3;bus=bus+1) begin: touch_bus
+        mpr121_bus_scan #(.BUS_HZ(200000),.RAW_DEBUG(TOUCH_CAPTURE || TOUCH_PATCH)) scanner(
+            .clk(clk),.rst(rst),.scl(touch_scl[bus]),.sda(touch_sda[bus]),
+            .delta(touch_delta[bus*288 +: 288]),.oor(touch_oor[bus*36 +: 36]),
+            .ready(touch_ready[bus*3 +: 3]),.fault(touch_fault[bus*3 +: 3]),
+            .reason(touch_reason[bus*6 +: 6]),.fresh(touch_fresh[bus*3 +: 3]),
+            .raw_debug(touch_raw_debug[bus*648 +: 648]));
+    end endgenerate
+    generate if(!TOUCH_AUDIO)begin: legacy_mapper
+    touch_piano #(.ON_TH(TOUCH_ON),.OFF_TH(TOUCH_OFF),.NOISE(TOUCH_NOISE),
+        .XY_SHIFT(TOUCH_XY_SHIFT),.XY_DEAD(TOUCH_XY_DEAD),.XY_FAST(TOUCH_XY_FAST),
+        .XY_LOCK(TOUCH_XY_LOCK),.XY_CONFIRM(TOUCH_XY_CONFIRM),
+        .XY_STILL(TOUCH_XY_STILL),.XY_STILL_DEAD(TOUCH_XY_STILL_DEAD),
+        .XY_WEAK(TOUCH_XY_WEAK),.XY_WEAK_SUM(TOUCH_XY_WEAK_SUM)) u_touch_piano(
+        .clk(clk),.rst(rst),.enable(1'b1),
+        .delta(touch_delta),.oor(touch_oor),.ready(touch_ready),.fault(touch_fault),
+        .fresh(touch_fresh),.gate(touch_gate),.velocity(touch_vel),.selected(),.update(touch_update),
+        .points(touch_points),.target(touch_target),.note_mask(touch_notes),.debug_raw_points(touch_raw_points));
+    end else begin: no_legacy_mapper
+        assign touch_gate=0;assign touch_vel=0;assign touch_points=0;
+        assign touch_target=0;assign touch_notes=0;assign touch_raw_points=0;assign touch_update=0;
+    end endgenerate
+    wire [8:0] patch_calibrated;
+    wire [2:0] patch_error;
+    generate if(TOUCH_PATCH)begin: patch_visual
+        touch_patch_frontend #(.PIPELINED_READ(TOUCH_AUDIO),.VELOCITY_EN(TOUCH_AUDIO && TOUCH_VELOCITY)) frontend(.clk(clk),.rst(rst),.raw(touch_raw_debug),
+            .ready(touch_ready),.fault(touch_fault),.fresh(touch_fresh),.oor(touch_oor),
+            .calibrated(patch_calibrated),.error(patch_error),.points(display_points),
+            .strength(),.owners(),.notes(patch_notes),.done(patch_done),.velocity(patch_velocity),.track_velocity(patch_track_velocity));
+    end else begin: legacy_visual
+        assign display_points=touch_points;
+        assign patch_calibrated=9'd0;
+        assign patch_error=3'd0;
+        assign patch_notes=0;
+        assign patch_velocity={21{8'd128}};
+        assign patch_track_velocity={10{8'd128}};assign patch_done=0;
+    end endgenerate
+    // Geometry order C3 D3 E3 F3 G3 A3 B3; engine order follows the old
+    // physical scan wiring. Each key keeps its own existing voice parameters.
+    generate for(bus=0;bus<3;bus=bus+1)begin: patch_key_order
+        assign patch_audio_gate[bus*7 +: 7]={patch_notes[bus*7+2:bus*7],patch_notes[bus*7+6:bus*7+3]};
+        assign patch_audio_velocity[bus*56 +: 56]={patch_velocity[bus*56 +: 24],patch_velocity[bus*56+24 +: 32]};
+    end endgenerate
+    spectrum_scope_hdmi #(.MAX_TOUCH(DISPLAY_TOUCHES),.MATRIX_EN(MATRIX32)) u_scope(
+        .touch_clk(clk),.touch_rst(rst),
+        .touch_data({touch_reason,touch_fault,touch_ready,touch_oor,touch_delta}),
+        .touch_points(display_points),
+        .touch_status({patch_error,patch_calibrated}),
+        .matrix_layout(matrix_active?matrix_layout:2'd0),.matrix_keys(matrix_display),
         .hdmi_clk(hdmi_clk),
         .ext_rst(~rst),
         .keys(scope_keys),
@@ -177,7 +396,7 @@ module top #(
         .tmds_d_p_0(tmds_d_p_0)
     );
     assign pa_n=rst;
-    assign dbg_key=|keys;
+    assign dbg_key=|all_keys;
     assign dbg_err=fault;
     assign dbg_ref=ref_div[9];
     assign dbg_lock=1'b1;
@@ -202,18 +421,41 @@ module top #(
 
     // 蓝牙串口链路：ATK-BLE02 默认 115200 8N1 透传，帧格式见 src/uart/ble_link.v。
     // 接在 J13 上，TX/RX 与模块的 RXD/TXD 交叉对接。
-    ble_link #(.CLK_HZ(52500000), .BAUD(115200)) u_ble(
+    generate if(TOUCH_CAPTURE) begin: capture_link
+        assign {set_timbre_w,set_volume_w,set_song_w,song_val_w,cmd_play_w,cmd_pause_w,cmd_stop_w}=0;
+        assign timbre_val_w=0;
+        assign volume_val_w=0;
+        assign remote_gate=0;
+        assign set_expression_w=0;assign expression_val_w=0;
+        assign matrix_layout=0;assign matrix_remote=0;
+        assign spec_idx_w=0;
+        assign spec_req_w=0;
+        assign ble_cmd=0;
+        assign ble_bad=0;
+        touch_capture_uart u_capture(.clk(clk),.rst(rst),.rx(uart_rx_pin),.tx(uart_tx_pin),
+            .raw(touch_raw_debug),.oor(touch_oor),.ready(touch_ready),.fault(touch_fault),
+            .reason(touch_reason),.fresh(touch_fresh),.points(touch_points),
+            .raw_points(touch_raw_points),.notes(touch_notes),.mapping_update(touch_update));
+    end else begin: performance_link
+    ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.MATRIX_EN(MATRIX32)) u_ble(
         .clk(clk), .rst(rst),
         .uart_rx_i(uart_rx_pin), .uart_tx_o(uart_tx_pin),
         .set_timbre(set_timbre_w), .timbre_val(timbre_val_w),
         .set_volume(set_volume_w), .volume_val(volume_val_w),
         .cmd_play(cmd_play_w), .cmd_pause(cmd_pause_w), .cmd_stop(cmd_stop_w),
         .set_song(set_song_w), .song_val(song_val_w),
+        .remote_gate(remote_gate),
         .stat_timbre(timbre), .stat_volume(volume),
         .stat_auto(auto_mode), .stat_paused(paused), .stat_song(song_sel),
         .stat_keys(all_keys), .stat_elapsed(song_elapsed),
         .spec_idx(spec_idx_w), .spec_req(spec_req_w),
         .spec_ack(spec_ack_w), .spec_data(spec_data_w),
-        .dbg_cmd(ble_cmd), .dbg_bad_frames(ble_bad)
+        .dbg_cmd(ble_cmd), .dbg_bad_frames(ble_bad),
+        .set_expression(set_expression_w),.expression_val(expression_val_w),
+        .stat_expression(expression_enabled),.stat_expression_active(matrix_active?matrix_expression_active:expression_mode),
+        .matrix_layout(matrix_layout),.matrix_remote(matrix_remote),.stat_matrix_layout(matrix_layout),
+        .stat_matrix_active(matrix_active),.stat_matrix_keys(matrix_display),
+        .stat_matrix_voices(matrix_voices),.stat_matrix_waiting(matrix_waiting)
     );
+    end endgenerate
 endmodule

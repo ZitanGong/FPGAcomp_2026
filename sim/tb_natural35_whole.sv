@@ -1,0 +1,57 @@
+`timescale 1ns/1ps
+module tb_natural35_whole;
+GSR GSR(.GSRI(1'b1));tri1[2:0]scl,sda;reg rx=1;
+reg[209:0]points=0;reg update=0;integer count=0,t;
+top_natural35 #(.TOUCH_PATCH(1),.TOUCH_AUDIO(1),.MATRIX32(1)) dut(.key0_n(1'b1),.key1_n(1'b1),.key2_n(1'b1),.touch_scl(scl),.touch_sda(sda),.uart_rx_pin(rx),.hdmi_clk(1'b0));
+function[7:0]crc8(input[7:0]c,input[7:0]b);integer k;begin crc8=c^b;for(k=0;k<8;k=k+1)crc8=crc8[7]?(crc8<<1)^8'h07:crc8<<1;end endfunction
+task byte_tx(input[7:0]b);integer k;begin rx=0;#8680.55;for(k=0;k<8;k=k+1)begin rx=b[k];#8680.55;end rx=1;#8680.55;end endtask
+task command(input[7:0]cmd,input integer len,input[39:0]data);integer k;reg[7:0]crc,b;begin
+crc=crc8(crc8(0,cmd),len);byte_tx(8'ha5);byte_tx(cmd);byte_tx(len);for(k=0;k<len;k=k+1)begin b=data>>(k*8);crc=crc8(crc,b);byte_tx(b);end byte_tx(crc);repeat(30)@(negedge dut.clk);end endtask
+task frames(input integer n);repeat(n)begin @(posedge dut.ce);@(negedge dut.ce);end endtask
+task commit;begin @(negedge dut.clk);update=1;@(negedge dut.clk);update=0;repeat(500)@(negedge dut.clk);end endtask
+always @(negedge dut.clk)if(!dut.rst && dut.valid)begin count=count+1;if(^dut.pcm===1'bx)$fatal(1,"unknown DAC sample");end
+reg[31:0]p;
+initial begin
+force dut.display_points=points;force dut.patch_track_velocity={10{8'd128}};force dut.patch_done=update;
+$readmemh("rom/song_little_star.hex",dut.u_song0.mem);
+wait(!dut.rst);frames(3);
+if(dut.matrix_layout!=1)$fatal(1,"boot layout must be5x7");
+command(8'h02,1,2);
+command(8'h20,1,2);if(dut.matrix_layout!=2)$fatal(1,"4x7 not accepted");
+command(8'h20,1,3);if(dut.matrix_layout!=3)$fatal(1,"3x7 not accepted");
+command(8'h20,1,0);if(dut.matrix_layout!=3)$fatal(1,"invalid layout accepted");
+command(8'h20,1,1);
+for(t=0;t<4;t=t+1)begin
+ command(8'h01,1,t);command(8'h21,5,40'h07ffffffff);frames(5);
+ if(dut.timbre!=t || dut.matrix_requests!=35'h7ffffffff || dut.matrix_voices!=35)$fatal(1,"all35 unavailable for timbre %0d",t);
+ if(dut.u_core.u_synth.div_overrun)$fatal(1,"shared envelope overrun");
+ command(8'h21,5,0);frames(2);
+end
+for(t=2;t<=3;t=t+1)begin
+ command(8'h20,1,t);command(8'h21,5,40'h0400000080);frames(3);
+ if(dut.matrix_requests!=35'h400000080)$fatal(1,"remote range clipped in layout %0d",t);
+ command(8'h21,5,0);
+end
+command(8'h20,1,1);
+command(8'h01,1,1);command(8'h0f,1,1);frames(3);
+points[0+:21]={1'b1,10'd73,10'd287};commit();frames(4);p=dut.expression_target[31:0];
+points[0+:21]={1'b1,10'd73,10'd403};commit();frames(4);
+if(dut.expression_target[31:0]<2*p-64 || dut.expression_target[31:0]>2*p+64)$fatal(1,"upward octave failed");
+// Scheduler event timing is checked separately against all1223 ROM records.
+// Here force its published gates to verify the actual song-to-DAC routing.
+points=0;commit();command(8'h06,1,1);command(8'h03,0,0);
+force dut.full_song_raw=38'h3800000001;
+for(t=0;t<4;t=t+1)begin
+ command(8'h01,1,t);frames(24);
+ if(!dut.auto_mode || dut.matrix_requests!=1 || dut.u_core.extra_gate!=7)$fatal(1,"score route timbre%0d",t);
+ if(dut.matrix_expression_active)$fatal(1,"score incorrectly used continuous engine");
+end
+command(8'h04,0,0);frames(3);
+if(dut.u_core.extra_gate!=0 || dut.matrix_requests!=0)$fatal(1,"pause left score gates on");
+command(8'h05,0,0);frames(3);release dut.full_song_raw;
+if(dut.u_core.extra_gate!=0)$fatal(1,"stop left extra voice on");
+if(dut.fault)$fatal(1,"audio fault");
+$display("PASS natural35 whole: UART four timbres,35 gates, 3/4/5x7, physical upward octave,3 extra score voices,pause/stop,valid DAC samples; frames=%0d",count);$finish;
+end
+initial begin #40000000;$fatal(1,"timeout");end
+endmodule

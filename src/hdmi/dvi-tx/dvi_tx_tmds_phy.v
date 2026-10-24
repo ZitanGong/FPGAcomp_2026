@@ -7,7 +7,22 @@ module dvi_tx_tmds_phy(
 	output	[1 : 0]		tmds_lane
 );
 	
-	reg reset_reg;
+	// Keep the board-proven PCLK register for this serializer. It is the same
+	// construct as Gowin's DVI_TX IP and the Tang Mega 138K HDMI example.
+	// A 2026-10-17 build replaced it with a three-stage 375 MHz (FCLK) chain
+	// plus placement locks and produced no signal; the root cause was never
+	// identified, so that variant is deliberately not reused.
+	//
+	// OSER10 RESET is specified as an asynchronous active-high input
+	// (UG304-1.3.5E, Table 4-37) and the vendor behavioural model resets its
+	// state asynchronously, then re-synchronises release internally on FCLK
+	// (prim_sim.v: rstn_dsel). The only external start-up requirement is that
+	// RESET is not left released before the serializer's clock domain runs.
+	// Without the initial value GSR clears this register, so RESET would be
+	// low from configuration until the first pixel_clock edge. INIT=1 holds
+	// the serializer in reset from power-up instead. One register, no
+	// additional logic, no change to the released running state.
+	reg reset_reg = 1'b1;
 	
 	wire dq_tmds;
 	

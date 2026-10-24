@@ -2,6 +2,20 @@ set_device -name GW5AST-138B GW5AST-LV138PG484AC1/I0
 
 add_file src/audio_core.v
 add_file src/top.v
+add_file src/matrix32/matrix_keymap.v
+add_file src/matrix32/matrix_allocator.v
+add_file src/matrix32/shared_synth32.v
+add_file src/matrix32/matrix_expression.v
+add_file src/matrix32/matrix_grid_hdmi.v
+add_file src/matrix32/sample_source_mux.v
+add_file src/touch/touch_piano.v
+add_file src/touch/touch_glide.v
+add_file src/touch/touch_expression.v
+add_file src/hdmi/touch_xy_view.v
+add_file src/synth/strike_gain.v
+add_file src/touch/mpr121_bus_scan.v
+add_file src/touch/touch_snapshot_cdc.v
+add_file src/hdmi/touch_heatmap.v
 add_file src/touch/i2c_reg.v
 add_file src/touch/mpr121.v
 add_file src/touch/touch_map.v
@@ -28,6 +42,15 @@ add_file src/uart/uart_rx.v
 add_file src/uart/uart_tx.v
 add_file src/uart/ble_link.v
 add_file src/uart/spec_snapshot.v
+add_file src/touch/touch_capture_uart.v
+add_file src/top_touch_capture.v
+add_file src/top_touch_patches.v
+add_file src/top_touch_performance.v
+add_file src/touch/touch_patch_cover.v
+add_file src/touch/touch_patch_detector.v
+add_file src/touch/touch_patch_tracks.v
+add_file src/touch/touch_patch_input.v
+add_file src/touch/touch_patch_frontend.v
 add_file src/synth/adsr.v
 add_file src/synth/div16.v
 add_file src/synth/mix21.v
@@ -36,12 +59,38 @@ add_file src/synth/synth21.v
 add_file src/synth/voice.v
 add_file src/synth/piano_modal.v
 add_file src/synth/piano_bank.v
+add_file src/synth/piano_config_rom.v
 add_file constraints/neo31005.cst
 add_file constraints/audio.sdc
-add_file constraints/hdmi.sdc
-set_option -top_module top
+if {([info exists touch_capture_build] && $touch_capture_build) || ([info exists touch_patch_build] && $touch_patch_build)} {
+    add_file constraints/hdmi_capture.sdc
+} else {
+    add_file constraints/hdmi.sdc
+}
+if {[info exists touch_performance_build] && $touch_performance_build} {
+    set_option -top_module top_touch_performance
+} elseif {[info exists touch_patch_build] && $touch_patch_build} {
+    set_option -top_module top_touch_patches
+} elseif {[info exists touch_capture_build] && $touch_capture_build} {
+    set_option -top_module top_touch_capture
+} else {
+    set_option -top_module top
+}
 set_option -verilog_std v2001
-set_option -output_base_name synth21
+if {[info exists touch_performance_build] && $touch_performance_build} {
+    set_option -output_base_name synth21_touch_performance_v17
+} elseif {[info exists touch_patch_build] && $touch_patch_build} {
+    set_option -output_base_name synth21_touch_patches_v15
+} elseif {[info exists touch_capture_build] && $touch_capture_build} {
+    set_option -output_base_name synth21_touch_capture_v13
+} else {
+    set_option -output_base_name synth21_touch_audio_integrated_v12
+}
+# PMOD0 IO0..IO3 share CPU/SSPI functions; release them after configuration.
+# JTAG stays enabled, so SRAM/Flash programming remains available.
+set_option -use_cpu_as_gpio 1
+set_option -use_sspi_as_gpio 1
+set_option -gen_text_timing_rpt 1
 set ch [open constraints/neo31005.cst r]
 set cst [read $ch]
 close $ch
@@ -54,4 +103,10 @@ foreach line [split $cst "\n"] {
         dict set used_pins $pin $port
     }
 }
-run all
+if {[info exists touch_patch_syn_only] && $touch_patch_syn_only} {
+    run syn
+} elseif {[info exists touch_capture_pnr_only] && $touch_capture_pnr_only} {
+    run pnr
+} else {
+    run all
+}

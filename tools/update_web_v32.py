@@ -1,0 +1,17 @@
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+p=ROOT/'web/performance-controls.js';s=p.read_text()
+s=s.replace('需要 v31 参数协议','需要 v31／v32 参数协议')
+s=s.replace('仅正弦／风琴的白键引擎。钢琴／拨弦保留自身衰减模型；四指触摸连续模式暂不接入此面板。','v32支持四种音色的白键ADSR。钢琴／拨弦采用外层包络，保留琴弦自然衰减；释放时间不能延长已消失的尾音。四指连续模式不接入此面板。')
+s=s.replace('先选正弦或风琴，设置 ADSR 后点击应用','选择音色，设置 ADSR 后点击应用')
+s=s.replace('切到其他音色时演示不作用于其模型。','钢琴／拨弦仅支持ADSR，不支持这个变调滑块。外层包络不会复原自然衰减掉的声音。')
+s=s.replace('version===4&&ctx.timbre()<2','[4,5].includes(version)&&(version===5||ctx.timbre()<2)')
+s=s.replace("for(const id of ['demoBend','bendZero','demoHold'])$(id).disabled=!ok||!actual?.enabled;", "for(const id of ['demoBend','bendZero'])$(id).disabled=!ok||!actual?.enabled||ctx.timbre()>=2;$('demoHold').disabled=!ok||!actual?.enabled;")
+s=s.replace("version!==4", "![4,5].includes(version)")
+s=s.replace("ctx.timbre()>=2?'当前钢琴／拨弦不支持本面板，请选择正弦或风琴。'", "version===4&&ctx.timbre()>=2?'旧v31固件仅支持正弦/风琴；钢琴/拨弦ADSR需要v32。'")
+s=s.replace("'演示已由板卡回读确认；可按住 C4 变调。'", "(ctx.timbre()<2?'演示已回读确认：可按住C4变调。':'外层ADSR已回读确认：按住C4、松开试听；变调不适用于此音色。')")
+s=s.replace('if(usable()&&actual?.enabled)ctx.send', 'if(usable()&&actual?.enabled&&ctx.timbre()<2)ctx.send')
+p.write_text(s,encoding='utf-8')
+p=ROOT/'web/natural35.js';s=p.read_text().replace('received(134,[4,actualLayout,','received(134,[5,actualLayout,');p.write_text(s,encoding='utf-8')
+p=ROOT/'android/build-v31.ps1';s=p.read_text().replace('v31','v32');(ROOT/'android/build-v32.ps1').write_text(s,encoding='utf-8')
+p=ROOT/'android/AndroidManifest.xml';s=p.read_text().replace('versionCode="31"','versionCode="32"').replace('0.31-controls','0.32-adsr');p.write_text(s,encoding='utf-8')

@@ -16,6 +16,7 @@ module tb_ble_link;
     wire        song_val;
     wire [7:0]  dbg_cmd;
     wire [15:0] dbg_bad_frames;
+    wire [20:0] remote_gate;
 
     reg [1:0]  stat_timbre = 2'd0;
     reg [2:0]  stat_volume = 3'd5;
@@ -49,12 +50,13 @@ module tb_ble_link;
     assign spec_ack  = sack_r;
 
     // 周期帧率压到 1 Hz：测试期间不会有背景频谱帧干扰，需要时用 0x42 主动要一帧。
-    ble_link #(.CLK_HZ(52500000), .BAUD(115200), .SPEC_HZ(1)) dut(
+    ble_link #(.CLK_HZ(52500000), .BAUD(115200), .SPEC_HZ(1), .GATE_TIMEOUT_MS(5)) dut(
         .clk(clk), .rst(rst), .uart_rx_i(rx_line), .uart_tx_o(uart_tx_o),
         .set_timbre(set_timbre), .timbre_val(timbre_val),
         .set_volume(set_volume), .volume_val(volume_val),
         .cmd_play(cmd_play), .cmd_pause(cmd_pause), .cmd_stop(cmd_stop),
         .set_song(set_song), .song_val(song_val),
+        .remote_gate(remote_gate),
         .stat_timbre(stat_timbre), .stat_volume(stat_volume),
         .stat_auto(stat_auto), .stat_paused(stat_paused), .stat_song(stat_song),
         .stat_keys(stat_keys), .stat_elapsed(stat_elapsed),
@@ -116,7 +118,7 @@ module tb_ble_link;
     // 等一帧下行：必须见到 A5 头，并且校验正确。
     // 收一帧指定命令号的上行帧；中间的心跳帧会被跳过。
     task recv_frame(input [7:0] want, output [7:0] cmd, output integer len);
-        integer i, tries, k, m, n, wait_cycles;
+        integer i, tries;
         reg tmo, hit;
         reg [7:0] b, c;
         begin
@@ -127,11 +129,12 @@ module tb_ble_link;
                 // 读满一帧：A5 CMD LEN .. DATA .. CRC
                 for (i = 0; i < 26 && !hit; i = i + 1) begin
                     tmo = 1'b0;
-                    wait_cycles=0;
-                    while(uart_tx_o && wait_cycles<184000) begin
-                        @(posedge clk); wait_cycles=wait_cycles+1;
-                    end
-                    tmo=wait_cycles==184000;
+                    fork
+                        begin @(negedge uart_tx_o); end
+                        // Include the 20 ms key-report throttle in the timeout.
+                        begin #(BIT_NS * 3000.0); tmo = 1'b1; end
+                    join_any
+                    disable fork;
                     if (tmo) begin
                         $display("FAIL: recv timeout waiting %02h", want);
                         errors = errors + 1;
@@ -139,7 +142,7 @@ module tb_ble_link;
                     end else begin
                         b = 8'h00;
                         #(BIT_NS * 1.5);
-                        for (k = 0; k < 8; k = k + 1) begin
+                        for (integer k = 0; k < 8; k = k + 1) begin
                             b[k] = uart_tx_o; #(BIT_NS);
                         end
                         got[got_n] = b; got_n = got_n + 1;
@@ -150,9 +153,9 @@ module tb_ble_link;
                             len = b;
                         end else if (got_n > 3 && got_n == len + 4) begin
                             c = 8'h00;
-                            for (m = 1; m < got_n - 1; m = m + 1) begin
+                            for (integer m = 1; m < got_n - 1; m = m + 1) begin
                                 c = c ^ got[m];
-                                for (n = 0; n < 8; n = n + 1)
+                                for (integer n = 0; n < 8; n = n + 1)
                                     c = c[7] ? ((c << 1) ^ 8'h07) : (c << 1);
                             end
                             if (c != got[got_n-1]) begin
@@ -187,9 +190,10 @@ module tb_ble_link;
     reg cmd_play_done = 0, cmd_pause_done = 0, cmd_stop_done = 0;
 
     initial begin
-        #(60_000_000); $fatal(1,"simulation timeout");
-    end
-    initial begin
+        // 全局兜底：任何一处死等都在 30 ms 仿真时间后结束，避免挂住。
+        fork
+            begin #(80_000_000); $fatal(1,"BLE timeout"); end
+        join_none
         payload[0] = 8'h00;
         #(CLK_HALF * 20);
         rst = 0;
@@ -268,29 +272,53 @@ module tb_ble_link;
             end
         end
 
-        // Timestamp negotiation and quick press/release under 20 ms.
-        stat_auto=0;
-        payload[0]=8'h12;payload[1]=8'h34;payload[2]=8'h56;payload[3]=8'h78;
+        // 7) Full-state manual keys: all bits, chords, release and renewal.
+        for(n=0;n<21;n=n+1) begin
+            payload[0]=(21'd1<<n)&255;
+            payload[1]=((21'd1<<n)>>8)&255;
+            payload[2]=((21'd1<<n)>>16)&31;
+            send_frame(8'h0e,3); #(CLK_HALF*20);
+            chk(remote_gate === (21'd1<<n), "manual key bit mapping");
+        end
+        payload[0]=8'h10; payload[1]=8'h08; payload[2]=8'h04;
+        send_frame(8'h0e,3); #(CLK_HALF*20);
+        chk(remote_gate===21'h040810,"C3/C4/C5 chord");
+        // Other controls cannot extend a note lease; malformed frames cannot alter it.
+        payload[2]=8'he4; send_frame(8'h0e,3); #(CLK_HALF*20);
+        chk(remote_gate===21'h040810,"reserved mask bits accepted");
+        send_frame(8'h0e,2); #(CLK_HALF*20);
+        chk(remote_gate===21'h040810,"short gate frame accepted");
+        send_byte(8'ha5); send_byte(8'h0e); send_byte(3);
+        send_byte(0); send_byte(0); send_byte(0); send_byte(0); // bad CRC
+        #(CLK_HALF*20); chk(remote_gate===21'h040810,"bad CRC released keys");
+        payload[2]=4; send_frame(8'h0e,3);
+        #(3_000_000); send_frame(8'h0e,3); // renew before 5 ms test lease
+        #(3_000_000); chk(remote_gate===21'h040810,"heartbeat did not renew lease");
+        send_frame(8'h40,0); #(2_000_000);
+        chk(remote_gate===0,"disconnect lease did not expire");
+        payload[0]=8'hff; payload[1]=8'hff; payload[2]=8'h1f;
+        send_frame(8'h0e,3); #(CLK_HALF*20);
+        chk(remote_gate===21'h1fffff,"full polyphony gate");
+        send_frame(8'h05,0); #(CLK_HALF*20);
+        chk(remote_gate===0,"STOP failed to clear manual keys");
+        send_frame(8'h0e,3);
+        payload[0]=0; payload[1]=0; payload[2]=0;
+        send_frame(8'h0e,3); #(CLK_HALF*20);
+        chk(remote_gate===0,"explicit key release failed");
+        // 8) A release inside the 20 ms telemetry throttle must be delivered.
+        // The first whole packet is received before release, to distinguish
+        // two real frames rather than inspecting internal pending flags.
         fork
-            recv_frame(8'hC3,rcmd,rlen);
-            send_frame(8'h43,4);
+            recv_frame(8'h82,rcmd,rlen);
+            begin stat_keys=21'h100000; end
         join
-        chk(rlen==19 && got[3]==8'h12 && got[6]==8'h78,"sync token or length wrong");
-        chk(dut.event_mode,"events not enabled");
+        chk(got[3]===0 && got[4]===0 && got[5]===8'h10,"pressed telemetry state");
         fork
-            begin
-                recv_frame(8'h86,rcmd,rlen);
-                chk(rlen==11 && got[9]==8'h15,"press snapshot wrong");
-                recv_frame(8'h86,rcmd,rlen);
-                chk(got[9]==8'h05,"quick release lost");
-            end
-            begin
-                #(BIT_NS); stat_keys=21'h15;
-                #(BIT_NS*3); stat_keys=21'h05;
-            end
+            recv_frame(8'h82,rcmd,rlen);
+            begin stat_keys=0; end
         join
-        chk(dut.event_dropped==0,"unexpected FIFO drop");
-        if (errors == 0) $display("PASS tb_ble_link: rx/cmd/telemetry/crc/event/sync ok");
+        chk(got[3]===0 && got[4]===0 && got[5]===0,"throttled release telemetry lost");
+        if (errors == 0) $display("PASS tb_ble_link: rx/cmd/telemetry/crc/manual gates/lease/release telemetry ok");
         else $fatal(1,"tb_ble_link: %0d errors", errors);
         $finish;
     end

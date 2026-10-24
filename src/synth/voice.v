@@ -1,10 +1,12 @@
 module voice #(
     parameter FILE = "rom/timbres4.hex",
-    parameter PIANO_FILE = "rom/piano_modes.hex",
+    parameter PIANO_FILE = "rom/piano_modes.hex", parameter WAVE_COMPACT=0,
     parameter [15:0] NOTE_GAIN = 16'd32768,
     parameter integer KS_DELAY = 195,
     parameter [4:0] KS_LOSS_SHIFT = 5'd8,
-    parameter [15:0] KS_NOTE_GAIN = 16'd32768
+    parameter [15:0] KS_NOTE_GAIN = 16'd32768,
+    // One shift gives 2x held loss after note-off; v6 used two (4x).
+    parameter integer KS_RELEASE_DROP = 1
 )(
     input clk, input rst, input ce, input gate,
     input [1:0] timbre,
@@ -39,12 +41,26 @@ module voice #(
     // filled from the 52.5 MHz domain in under 10 us, then updated once per
     // audio sample.  The two-point average is the loop's dispersion/damping
     // filter and also contributes the familiar half-sample tuning delay.
-    reg signed [15:0] ks_mem [0:511] /* synthesis syn_ramstyle="block_ram" */;
+    // Q16.8 state keeps sub-LSB feedback losses; 16-bit integer feedback alone
+    // overdamps a quiet high string when a nonzero loss is rounded up.
+    reg signed [23:0] ks_mem [0:511] /* synthesis syn_ramstyle="block_ram" */;
     reg [8:0] ks_ptr, ks_read_ptr, ks_fill_ptr;
     reg [15:0] ks_lfsr;
     reg signed [15:0] ks_noise_z1;
-    reg signed [15:0] ks_read, ks_z1, ks_out;
+    reg signed [23:0] ks_read, ks_z1;
+    reg signed [15:0] ks_out;
     reg ks_filling, ks_active, ks_pending;
+    // Read -> average -> magnitude -> rounded loss -> RAM write.
+    // These stages finish before the next sample (1024 fabric clocks apart).
+    // Output/z1/quiet tracking stay at read+1, preserving PCM sample timing.
+    reg [2:0] ks_feedback_v;
+    reg [8:0] ks_feedback_addr;
+    (* syn_preserve = 1 *) reg signed [23:0] ks_average_q;
+    (* syn_preserve = 1 *) reg [23:0] ks_avg_abs_q;
+    (* syn_preserve = 1 *) reg [23:0] ks_loss_mag_q;
+    reg [4:0] ks_loss_shift_q;
+    reg [23:0] ks_cycle_peak;
+    reg [1:0] ks_quiet_cycles;
     wire ks_feedback_bit=ks_lfsr[15]^ks_lfsr[13]^ks_lfsr[12]^ks_lfsr[10];
     wire signed [16:0] ks_noise_sum=$signed(ks_lfsr)+ks_noise_z1;
     wire signed [15:0] ks_excitation=ks_noise_sum>>>1;
@@ -56,20 +72,34 @@ module voice #(
     wire signed [48:0] pitch_delta=pitch_product_q>>>15;
     wire [31:0] fcw_eff=(timbre==2'd1) ?
         organ_fcw_q : fcw;
-    wire signed [16:0] ks_pair_sum=ks_read+ks_z1;
-    wire signed [15:0] ks_average=ks_pair_sum>>>1;
-    wire [4:0] ks_loss_shift = gate ? KS_LOSS_SHIFT :
-        (KS_LOSS_SHIFT > 5'd2 ? KS_LOSS_SHIFT-5'd2 : 5'd2);
-    wire signed [15:0] ks_loss=ks_average>>>ks_loss_shift;
-    wire signed [16:0] ks_damped={ks_average[15],ks_average}
-                                  -{ks_loss[15],ks_loss};
-    wire [15:0] ks_abs=ks_read[15] ? (~ks_read+1'b1) : ks_read;
-    wire [15:0] ks_z1_abs=ks_z1[15] ? (~ks_z1+1'b1) : ks_z1;
+    wire signed [24:0] ks_pair_sum=ks_read+ks_z1;
+    // Truncate symmetrically so the averaging filter does not inject a DC bias.
+    wire signed [24:0] ks_pair_unbiased=ks_pair_sum + (ks_pair_sum[24] ? 25'sd1 : 25'sd0);
+    wire signed [23:0] ks_average=ks_pair_unbiased>>>1;
+    localparam [4:0] KS_RELEASE_SHIFT =
+        (KS_LOSS_SHIFT > KS_RELEASE_DROP+2) ? KS_LOSS_SHIFT-KS_RELEASE_DROP : 2;
+    wire [4:0] ks_loss_shift = gate ? KS_LOSS_SHIFT : KS_RELEASE_SHIFT;
+    // Round the loss away from zero: even a sub-LSB loss must eventually
+    // discharge the string, rather than leaving a fixed-point DC limit cycle.
+    wire [23:0] ks_avg_abs=ks_average_q[23] ? (~ks_average_q+1'b1) : ks_average_q;
+    wire [23:0] ks_loss_mag=(ks_avg_abs_q==0) ? 24'd0 :
+        ((ks_avg_abs_q-24'd1)>>ks_loss_shift_q)+24'd1;
+    wire signed [23:0] ks_loss=ks_average_q[23] ? -$signed(ks_loss_mag_q) : $signed(ks_loss_mag_q);
+    wire signed [24:0] ks_damped={ks_average_q[23],ks_average_q}
+                                  -{ks_loss[23],ks_loss};
+    wire [23:0] ks_abs=ks_read[23] ? (~ks_read+1'b1) : ks_read;
+    wire [23:0] ks_cycle_peak_next=(ks_abs>ks_cycle_peak) ? ks_abs : ks_cycle_peak;
 
     wire note_trigger = gate && (!old_gate || timbre != old_timbre);
     wire [15:0] selected_env = (timbre==2'd2 || timbre==2'd3) ? 16'hffff : adsr_env;
-    wire [15:0] active_note_gain = (timbre==2'd2) ? KS_NOTE_GAIN : NOTE_GAIN;
-    wire [32:0] tracked_amp={1'b0,selected_env}*active_note_gain+33'd16384;
+    // Fold the full-envelope timbres before runtime selection. Preserve the
+    // original 33-bit multiply/add and [30:15] slice (including rounding).
+    // Only the wavetable/organ envelope needs a runtime multiplication.
+    localparam [32:0] KS_TRACKED_AMP = 33'd65535 * KS_NOTE_GAIN + 33'd16384;
+    localparam [32:0] PIANO_TRACKED_AMP = 33'd65535 * NOTE_GAIN + 33'd16384;
+    wire [32:0] envelope_amp = {1'b0,adsr_env} * NOTE_GAIN + 33'd16384;
+    wire [32:0] tracked_amp = (timbre==2'd2) ? KS_TRACKED_AMP :
+                             (timbre==2'd3) ? PIANO_TRACKED_AMP : envelope_amp;
     wire signed [16:0] attack_weight={1'b0,16'hffff-colour};
     wire signed [16:0] body_weight={1'b0,colour};
     wire signed [33:0] blend_sum={{1{attack_product[32]}},attack_product}
@@ -82,7 +112,7 @@ module voice #(
     wire [1:0] rom_bank=(timbre==2'd3 && KS_DELAY>=207) ? 2'd2 : timbre;
 
     adsr u_env(clk,rst,ce,gate,a_n,d_n,s_lv,r_n,adsr_env,state);
-    sine_rom #(.FILE(FILE),.AW(12)) u_rom(
+    sine_rom #(.FILE(FILE),.AW(12),.COMPACT(WAVE_COMPACT)) u_rom(
         clk,v[0],{rom_bank,phase[31:22]},wave_attack,wave_body);
 
     always @(posedge clk) begin
@@ -96,8 +126,12 @@ module voice #(
             ks_lfsr<=ks_seed; ks_noise_z1<=0;
             ks_read<=0; ks_z1<=0; ks_out<=0;
             ks_filling<=0; ks_active<=0; ks_pending<=0;
+            ks_feedback_v<=0; ks_feedback_addr<=0;
+            ks_average_q<=0; ks_avg_abs_q<=0; ks_loss_mag_q<=0; ks_loss_shift_q<=0;
+            ks_cycle_peak<=0; ks_quiet_cycles<=0;
             pcm<=0; v<=0; valid<=0;
         end else begin
+            ks_feedback_v<={ks_feedback_v[1:0],ks_pending};
             pitch_product_q<=$signed({1'b0,fcw})*$signed(pitch_bend);
             pitch_base_q<=fcw;
             organ_fcw_q<=pitch_base_q+pitch_delta[31:0];
@@ -125,9 +159,12 @@ module voice #(
                 ks_filling<=1;
                 ks_active<=0;
                 ks_pending<=0;
+                ks_feedback_v<=0;
                 ks_out<=0;
+                ks_cycle_peak<=0;
+                ks_quiet_cycles<=0;
             end else if (ks_filling) begin
-                ks_mem[ks_fill_ptr]<=ks_excitation;
+                ks_mem[ks_fill_ptr]<={ks_excitation,8'd0};
                 ks_noise_z1<=$signed(ks_lfsr);
                 ks_lfsr<={ks_lfsr[14:0],ks_feedback_bit};
                 if (ks_fill_ptr==KS_DELAY-1) begin
@@ -144,15 +181,31 @@ module voice #(
                     ks_ptr<=(ks_ptr==KS_DELAY-1) ? 9'd0 : ks_ptr+1'b1;
                     ks_pending<=1;
                 end else if (ks_pending) begin
-                    ks_mem[ks_read_ptr]<=ks_damped[15:0];
+                    ks_average_q<=ks_average;
+                    ks_feedback_addr<=ks_read_ptr;
+                    // v7 used gate on THIS clock, not on ce or writeback.
+                    ks_loss_shift_q<=ks_loss_shift;
                     ks_z1<=ks_read;
-                    ks_out<=ks_read;
+                    ks_out<=ks_read[23:8];
                     ks_pending<=0;
-                    if (ks_abs<16'd8 && ks_z1_abs<16'd8) begin
-                        ks_active<=0;
-                        ks_out<=0;
+                    // A zero crossing says nothing about the remaining string.
+                    // End only after FOUR complete delay-line passes below
+                    // 8 LSB. Converting Q16.8 to integer bounds the final
+                    // discontinuity to 8 LSB before voice/mixer gain (-72 dBFS).
+                    ks_cycle_peak<=ks_cycle_peak_next;
+                    if (ks_read_ptr==KS_DELAY-1) begin
+                        ks_cycle_peak<=0;
+                        if (ks_cycle_peak_next<24'd2048) begin
+                            if (ks_quiet_cycles==2'd3) begin
+                                ks_active<=0;
+                                ks_out<=0;
+                            end else ks_quiet_cycles<=ks_quiet_cycles+1'b1;
+                        end else ks_quiet_cycles<=0;
                     end
                 end
+                if (ks_feedback_v[0]) ks_avg_abs_q<=ks_avg_abs;
+                if (ks_feedback_v[1]) ks_loss_mag_q<=ks_loss_mag;
+                if (ks_feedback_v[2]) ks_mem[ks_feedback_addr]<=ks_damped[23:0];
             end
 
             if (v[0]) begin

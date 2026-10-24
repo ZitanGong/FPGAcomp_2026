@@ -3,6 +3,7 @@
 // any difference means the sharing/context-swap layer changed the sound.
 `timescale 1ns/1ps
 module tb_piano_bank;
+    GSR GSR(.GSRI(1'b1));
     reg clk=0,rst=1,ce=0,gate=0;
     always #10 clk=~clk;
 

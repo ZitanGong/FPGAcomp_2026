@@ -268,9 +268,9 @@ def main():
     with out_txt.open("w", encoding="utf-8") as f:
         t = 0
         for delta, idx, dur, vel, pitch, folded in events:
+            t += delta
             f.write("%7d ms  %-4s%s  %4d ms  vel=%d  key=%2d\n"
                     % (t, note_name(pitch), "*" if folded else " ", dur * 8, vel, idx))
-            t += delta
 
     print("events=%d  total=%.1f s  folded(black key)=%d  dropped(out of range)=%d"
           % (len(events), total_ms / 1000.0, folded_n, len(dropped)))

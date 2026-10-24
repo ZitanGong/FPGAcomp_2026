@@ -124,11 +124,14 @@
 
   .kbd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
   .key{
-    height:34px;border-radius:6px;border:1px solid var(--line);background:#1b2027;color:var(--faint);
-    display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font-size:10.5px;
+    height:44px;border-radius:6px;border:1px solid var(--line);background:#1b2027;color:var(--text);
+    display:flex;align-items:center;justify-content:center;padding:0;font-size:12px;
     transition:background .05s,border-color .05s,color .05s;
+    cursor:pointer;touch-action:none;user-select:none;font-family:inherit;
   }
   .key.on{background:#2a6d76;border-color:#59c6d0;color:#e8feff;box-shadow:0 0 10px rgba(90,200,210,.35)}
+  .key.held{background:#356b48;border-color:#91d89c;color:#f0fff2}
+  .key:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   .bars{display:flex;align-items:flex-end;gap:3px;height:92px;padding-top:4px}
   .bars div{flex:1 1 0;background:linear-gradient(180deg,#63d3dd,#26707a);border-radius:2px 2px 0 0;height:2px;
@@ -211,7 +214,7 @@
     <span class="logo"><svg class="ico" style="width:16px;height:16px"><use href="#i-chip"/></svg></span>
     <div>
       <h1>FPGA 合成器控制台</h1>
-      <span>Tang Mega NEO Dock 138K · GW5AST-138B · 21 键实时合成引擎</span>
+      <span>Tang Mega NEO Dock 138K · GW5AST-138B · 旧21键控制台 · <a href="natural35.html">v21 五八度35声部演奏台</a> · <a href="matrix32.html">旧32声部半音版</a></span>
     </div>
   </div>
   <div class="spacer"></div>
@@ -233,11 +236,14 @@
     <section class="card">
       <h2><svg class="ico"><use href="#i-music"/></svg>音色</h2>
       <div class="pick" id="timbrePick">
-        <button data-v="0" aria-pressed="true"><b>正弦</b><small>波表</small></button>
+        <button data-v="0" aria-pressed="false"><b>正弦</b><small>波表</small></button>
         <button data-v="1" aria-pressed="false"><b>拉杆风琴</b><small>可弯音</small></button>
         <button data-v="2" aria-pressed="false"><b>拨弦</b><small>Karplus-Strong</small></button>
-        <button data-v="3" aria-pressed="false"><b>钢琴</b><small>混合模态</small></button>
+        <button data-v="3" aria-pressed="true"><b>钢琴</b><small>混合模态</small></button>
       </div>
+      <p style="color:var(--dim);margin:12px 0 0">键盘模式支持三排 C3～B5 和起音力度。连续模式支持四指独立滑音：首次落指确定起音，横向移动连续变调，轻微来回移动产生颤音；纵向跨排保持起音八度。<a href="touch-piano-map.svg" target="_blank" rel="noopener" style="color:var(--accent)">查看坐标音区图</a></p>
+      <label style="display:block;margin-top:14px"><input type="checkbox" id="expressionMode" disabled> 四指连续演奏（正弦 / 风琴）</label>
+      <p id="expressionStatus" role="status" style="color:var(--dim);margin:8px 0 0">连接 v19 固件后可切换；板上也可同时长按 KEY1＋KEY2。</p>
     </section>
 
     <section class="card">
@@ -283,9 +289,9 @@
         <span class="val num" id="transVal">0</span>
       </div>
       <div class="row">
-        <span class="lbl">弯音灵敏度</span>
-        <input type="range" id="bendRange" min="0" max="100" step="1" value="50">
-        <span class="val num" id="bendVal">50%</span>
+        <span class="lbl">滑音灵敏度</span>
+        <input type="range" id="bendRange" min="0" max="100" step="1" value="50" disabled title="本版使用固定滑音曲线；请用上方开关选择连续演奏。">
+        <span class="val num" id="bendVal">固定</span>
       </div>
       <div class="row">
         <span class="lbl">余音长度</span>
@@ -317,7 +323,7 @@
       </div>
       <div class="row">
         <span class="lbl" style="min-width:auto">事件数</span><span class="val num" id="scoreEvents">0</span>
-        <span class="lbl" style="min-width:auto;margin-left:10px">字节</span><span class="val num" id="scoreBytes">0</span>
+        <span class="lbl" style="min-width:auto;margin-left:10px">曲谱字节</span><span class="val num" id="scoreBytes">0</span>
         <span class="lbl" style="min-width:auto;margin-left:10px">预计</span><span class="val num" id="scoreEta">-</span>
       </div>
       <div class="progress" style="margin-top:10px"><i id="sendFill"></i></div>
@@ -339,9 +345,11 @@
     </section>
 
     <section class="card">
-      <h2><svg class="ico"><use href="#i-music"/></svg>琴键</h2>
+      <h2><svg class="ico"><use href="#i-music"/></svg>演奏琴键
+        <button class="btn" id="btnReleaseKeys" style="margin-left:auto;padding:4px 9px;font-size:11.5px">释放琴键 · Esc</button>
+      </h2>
       <div class="kbd" id="kbd"></div>
-      <div class="hint" style="margin-top:9px">音高序 C3 到 B5（0~20）。由上行 0x82 位图驱动，扫描链顺序已换算。</div>
+      <div class="hint" style="margin-top:9px">按住发音、松开进入余音，支持鼠标及多点触摸和弦。低音 Z X C V B N M；中音 A S D F G H J；高音 Q W E R T Y U。绿色为本地按住，青色为板上门控回报。请先停止自动演奏，连接 FPGA 后选择“拨弦”测试；模拟模式只演示界面，不发声。需搭配 v6 位流。</div>
     </section>
 
     <section class="card">
@@ -363,9 +371,11 @@
       <div class="proto">
         <div><code>A5 | CMD | LEN | DATA | CRC8</code></div>
         <div><code>0x01</code> 音色 0~3</div>
-        <div><code>0x02</code> 音量 0~8</div>
+        <div><code>0x02</code> 音量 0~7</div>
         <div><code>0x03/04/05</code> 播放/暂停/停止</div>
         <div><code>0x06</code> 选曲 0/1</div>
+        <div><code>0x0E</code> 手动21键，3字节小端位图，按住每100 ms续传</div>
+        <div><code>0x0F</code> v19 连续演奏选择，1字节：0键盘 / 1连续</div>
         <div><code>0x40/41/42</code> PING / 取状态 / 取频谱</div>
         <div><code>0x07~0x0D</code> 进度/速度/移调/弯音/曲线/余音/循环<span class="tag" style="margin-left:6px">未实现</span></div>
         <div><code>0x10/11/12</code> 曲谱开始/分块/结束<span class="tag" style="margin-left:6px">未实现</span></div>
@@ -389,18 +399,26 @@
     <h2><svg class="ico"><use href="#i-activity"/></svg>触摸板热力图（104 电极 / 9 片 MPR121）<span class="tag" id="heatTag">等待数据</span></h2>
     <svg id="heat" preserveAspectRatio="xMidYMid meet" role="img" aria-label="触摸板电极热力图"></svg>
     <div class="heatmeta">
+      <span>原始接收 <b id="rxBytes">0 B</b></span>
+      <span>有效触摸行 <b id="rxTouchLines">0</b></span>
+      <span>无效触摸行 <b id="rxBadLines">0</b></span>
+      <span>二进制帧 <b id="rxFrames">0</b></span>
+      <span>最近接收 <b id="rxLast">--</b></span>
+      <span>芯片初始化 <b id="chipInitStatus">等待 STM32 启动信息</b></span>
       <span>刷新 <b id="heatRate">--</b></span>
       <span>有响应 <b id="heatLive">0</b></span>
       <span>最大差值 <b id="heatPeak">0</b></span>
     </div>
+    <details style="margin-top:8px">
+      <summary>最近一行触摸原始数据</summary>
+      <pre id="lastTouchLine" style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%">--</pre>
+    </details>
     <div class="hint" style="margin-top:8px">格子的形状和位置就是电极在板子上的真实形状和位置，三角是半菱形电极、菱形是整电极。逐格点过去，被点的那格会亮起来；一直不动的说明那路虚焊或走线断，红框表示该路报越界。</div>
   </section>
 </main>
 
-<script src="ble-session.js"></script>
-<script src="frame-parser.js"></script>
-<script src="rhythm-core.js"></script>
 <script src="board-layout.js"></script>
+<script src="manual-keyboard.js"></script>
 <script>
 "use strict";
 
@@ -409,10 +427,12 @@ const CMD = {
   TIMBRE:0x01, VOLUME:0x02, PLAY:0x03, PAUSE:0x04, STOP:0x05,
   SONG:0x06, SEEK:0x07, SPEED:0x08, TRANSPOSE:0x09,
   BEND:0x0A, CURVE:0x0B, RELEASE:0x0C, LOOP:0x0D,
+  GATE:0x0E, EXPRESSION:0x0F,
   SCORE_BEGIN:0x10, SCORE_CHUNK:0x11, SCORE_END:0x12,
   PING:0x40, GET_STATUS:0x41
 };
 const EVT = { STATUS:0x81, KEYGATE:0x82, PROGRESS:0x83, SPECTRUM:0x84, LOG:0x85 };
+let legacyLayoutResetPending = false;
 
 function crc8(bytes){
   let c = 0;
@@ -434,7 +454,7 @@ function u16(v){ return [v & 0xff, (v >> 8) & 0xff]; }
 /* ---------------- 界面状态 ---------------- */
 const S = {
   transport:"mock", connected:false,
-  timbre:0, volume:5, muted:false, savedVolume:5,
+  timbre:3, volume:5, muted:false, savedVolume:5, expression:false,
   song:0, playing:false, paused:false,
   progress:0, total:0, durationMs:0,
   loop:false, speed:100,
@@ -456,7 +476,7 @@ const PITCH_NAMES = (() => {
     for (let i = 0; i < 7; i++) out.push(names[i] + (3 + oct));
   return out;
 })();
-const PITCH_TO_BIT = [4,5,6, 0,1,2,3, 11,12,13, 7,8,9,10, 18,19,20, 14,15,16,17];
+const PITCH_TO_BIT = PianoControl.PITCH_TO_BIT;
 const AXIS_FREQ = ["131","147","165","175","196","220","247","262","294","330","349","392","440","494","523","587","659","698","784","880","988"];
 
 const $ = id => document.getElementById(id);
@@ -468,9 +488,7 @@ logEl.addEventListener("scroll", () => {
 function log(cls, dir, text){
   const t = new Date().toLocaleTimeString("zh-CN", { hour12:false });
   const d = document.createElement("div");
-  const time=document.createElement('span');time.className='t';time.textContent=t;
-  const direction=document.createElement('span');direction.className=cls;direction.textContent=dir;
-  d.append(time,direction,document.createTextNode(' '+text));
+  d.innerHTML = `<span class="t">${t}</span><span class="${cls}">${dir}</span> ${text}`;
   logEl.appendChild(d);
   while (logEl.childElementCount > 400) logEl.removeChild(logEl.firstChild);
   if (autoScroll) logEl.scrollTop = logEl.scrollHeight;
@@ -478,41 +496,124 @@ function log(cls, dir, text){
 
 /* ---------------- 传输层 ---------------- */
 let transport = null;
-let connecting = false;
+let txWriter = null;
 let rxBuf = [];
 let verbose = false;
-const telemetryStamp = { 0x81:0, 0x82:0, 0x83:0, 0x84:0, 0x86:0, 0xc3:0 };
+const rxDiag = { bytes:0, touchLines:0, badLines:0, frames:0, last:0, painted:0, previewLogged:false };
+function paintRxDiagnostics(force = false){
+  const now = Date.now();
+  if (!force && now - rxDiag.painted < 100) return;
+  rxDiag.painted = now;
+  $("rxBytes").textContent = rxDiag.bytes.toLocaleString() + " B";
+  $("rxTouchLines").textContent = rxDiag.touchLines;
+  $("rxBadLines").textContent = rxDiag.badLines;
+  $("rxFrames").textContent = rxDiag.frames;
+  $("rxLast").textContent = rxDiag.last ? new Date(rxDiag.last).toLocaleTimeString("zh-CN", { hour12:false }) : "--";
+}
+function resetRxDiagnostics(){
+  legacyLayoutResetPending = false;
+  Object.assign(rxDiag, { bytes:0, touchLines:0, badLines:0, frames:0, last:0, painted:0, previewLogged:false });
+  rxBuf = []; textBuf = ""; textOverflow = false;
+  warnedNoText = false; textLogged = false; textLines = 0; textBad = 0;
+  heat.last = 0; heat.count = 0; heat.rateAt = Date.now();
+  chipInit.fill(null);
+  $("chipInitStatus").textContent = "等待 STM32 启动信息";
+  $("lastTouchLine").textContent = "--";
+  paintRxDiagnostics(true);
+}
+const telemetryStamp = { 0x81:0, 0x82:0, 0x83:0, 0x84:0 };
 
 function onFrame(bytes){
-  window.dispatchEvent(new CustomEvent('fpga-frame',{detail:{cmd:bytes[1],data:bytes.slice(3,3+bytes[2]),at:performance.now()}}));
+  rxDiag.frames++;
+  paintRxDiagnostics();
   const cmd = bytes[1];
   if (verbose || !(cmd in telemetryStamp)) log("rx", "RX", hex(bytes));
   else {
     const now = Date.now();
     if (now - telemetryStamp[cmd] > 2000){ telemetryStamp[cmd] = now; log("rx", "RX", hex(bytes) + "  (...)"); }
   }
-  if(bytes[1]===0x86)handleEvent(EVT.KEYGATE,bytes.slice(9,12));
-  else handleEvent(bytes[1], bytes.slice(3, 3 + bytes[2]));
+  handleEvent(bytes[1], bytes.slice(3, 3 + bytes[2]));
 }
 
-const frameParser=new FrameParser(onFrame,(type,bytes)=>{
-  log('er','!!',type+'：'+hex(bytes));
-  if(S.transport==='ble')bleDevice.record(type,{frame:hex(bytes)});
-});
 function feed(bytes){
+  if (!bytes.length) return;
+  rxDiag.bytes += bytes.length;
+  rxDiag.last = Date.now();
+  if (!rxDiag.previewLogged && S.transport !== "mock"){
+    rxDiag.previewLogged = true;
+    log("rx", "RX 原始", hex(bytes.slice(0, 24)) + (bytes.length > 24 ? " ..." : ""));
+  }
+  paintRxDiagnostics();
   // 同一条串口上可能跑两种东西：A5 二进制帧和触摸板打印的文本行。
   // 文本行不干扰帧解析（ASCII 里没有 0xA5），帧解析也照旧吞掉文本。
   sniffText(bytes);
-  frameParser.feed(bytes);
+  for (const b of bytes){
+    if (rxBuf.length === 0 && b !== 0xA5){ continue; }
+    rxBuf.push(b);
+    if (rxBuf.length < 4) continue;
+    const len = rxBuf[2], need = 4 + len;
+    if (len > 64 || rxBuf.length > need){ rxBuf = []; continue; }
+    if (rxBuf.length === need){
+      const body = rxBuf.slice(1, 3 + len);
+      if (crc8(body) === rxBuf[3 + len]) onFrame(rxBuf);
+      else log("er", "!!", "CRC 校验失败：" + hex(rxBuf));
+      rxBuf = [];
+    }
+  }
 }
 
-function send(cmd, data){
+function send(cmd, data, options={}){
   const f = frame(cmd, data);
   if (!transport || !S.connected){ log("nt", "--", "未连接，仅记录：" + hex(f)); return f; }
-  Promise.resolve(transport.write(f)).catch(e=>log("er","!!","发送失败："+e.message));
-  log("tx", "TX", hex(f));
+  if(txWriter) txWriter.enqueue(f,options);
+  if(!options.heartbeat) log("tx", "TX", hex(f));
   return f;
 }
+
+/* ---------------- 手动演奏 ---------------- */
+const manualKeys = new PianoControl.Keyboard(() => {
+  send(CMD.GATE,manualKeys.bytes()); paintKeys();
+});
+function releaseManualKeys(transmit=true){
+  manualKeys.clear(false);
+  if(transmit && S.connected) send(CMD.GATE,[0,0,0]);
+  paintKeys();
+}
+function bindPlayableKey(button,pitch){
+  button.addEventListener("pointerdown",e=>{
+    if(e.button!==0 || !S.connected) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    manualKeys.press("pointer:"+e.pointerId,pitch);
+  });
+  for(const name of ["pointerup","pointercancel","lostpointercapture"])
+    button.addEventListener(name,e=>manualKeys.release("pointer:"+e.pointerId));
+  button.addEventListener("keydown",e=>{
+    if(e.code!=="Space" && e.code!=="Enter") return;
+    e.preventDefault();
+    if(!e.repeat && S.connected) manualKeys.press("button:"+e.code,pitch);
+  });
+  button.addEventListener("keyup",e=>manualKeys.release("button:"+e.code));
+  button.addEventListener("blur",()=>{
+    manualKeys.release("button:Space"); manualKeys.release("button:Enter");
+  });
+  button.addEventListener("contextmenu",e=>e.preventDefault());
+}
+window.addEventListener("keydown",e=>{
+  if(e.code==="Escape"){ releaseManualKeys(); return; }
+  if(e.ctrlKey || e.altKey || e.metaKey || e.target.closest("input,textarea,select,[contenteditable=true]")) return;
+  const pitch=PianoControl.KEY_CODES.indexOf(e.code);
+  if(pitch<0) return;
+  e.preventDefault();
+  if(!e.repeat && S.connected) manualKeys.press("key:"+e.code,pitch);
+});
+window.addEventListener("keyup",e=>manualKeys.release("key:"+e.code));
+window.addEventListener("blur",()=>releaseManualKeys());
+window.addEventListener("pagehide",()=>releaseManualKeys());
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) releaseManualKeys(); });
+setInterval(()=>{
+  if(manualKeys.mask && S.connected) send(CMD.GATE,manualKeys.bytes(),{heartbeat:true});
+},100);
 
 /* 模拟设备：产生与真机约定一致的上行事件，用来把界面先跑通 */
 const mockDevice = {
@@ -522,15 +623,21 @@ const mockDevice = {
     let mSeq = 0;
     S.connected = true; setStatus(true, "模拟设备");
     this.timers.push(setInterval(() => {
-      feed(frame(EVT.STATUS, [S.timbre, S.volume, S.voices, 7, S.song, S.playing ? 1 : 0, ...u16(Math.round(S.progress * 1000) & 0xffff)]));
+      const expressionActive=S.expression && S.timbre<2 && !S.playing && !manualKeys.mask;
+      feed(frame(EVT.STATUS, [S.timbre, S.volume, S.voices, 7, S.song, 16 | (S.expression?4:0) | (expressionActive?8:0) | (S.playing?1:0), ...u16(Math.round(S.progress * 1000) & 0xffff)]));
     }, 500));
     this.timers.push(setInterval(() => {
-      if (!S.playing){ S.keys = 0; S.voices = 0; return; }
+      if (!S.playing){
+        S.keys=manualKeys.mask; S.voices=S.keys.toString(2).replace(/0/g,"").length;
+        feed(frame(EVT.KEYGATE,[S.keys&255,(S.keys>>>8)&255,(S.keys>>>16)&31]));
+        return;
+      }
       let n = 0;
       for (let i = 0; i < 21; i++) if (Math.random() < 0.12) n++;
       S.keys = (1 << (Math.random() * 21 | 0)) | (n > 1 ? (1 << (Math.random() * 21 | 0)) : 0);
-      S.voices = n;
-      feed(frame(EVT.KEYGATE, [S.keys & 0xff, (S.keys >> 8) & 0xff, (S.keys >> 16) & 0xff]));
+      S.keys |= manualKeys.mask;
+      S.voices = S.keys.toString(2).replace(/0/g,"").length;
+      feed(frame(EVT.KEYGATE, [S.keys & 0xff, (S.keys >> 8) & 0xff, (S.keys >> 16) & 0xff, 0]));
     }, 180));
     this.timers.push(setInterval(() => { if (S.playing) tick(1000 / 60); }, 1000 / 60));
     this.timers.push(setInterval(() => {
@@ -555,98 +662,178 @@ const mockDevice = {
     }, 200));
   },
   stop(){ this.timers.forEach(clearInterval); this.timers = []; S.connected = false; setStatus(false); },
-  write(){ /* 模拟回路里命令直接改变本地状态，不再回环 */ }
+  write(f){
+    if(f[1]===CMD.GATE){
+      S.keys=f[3]|(f[4]<<8)|(f[5]<<16);
+      feed(frame(EVT.KEYGATE,[f[3],f[4],f[5]]));
+    }
+  }
 };
 
-const bleDevice = new BleSession({
-  data:feed,
-  state:(on,label)=>{S.connected=on;frameParser.reset();setStatus(on,label);},
-  ready:()=>{S.connectedAt=Date.now();},
-  log:(type,details)=>log(type.includes('error')||type==='disconnect'?'er':'nt','BLE',type+' '+JSON.stringify(details))
-});
-const bleStart=bleDevice.start.bind(bleDevice);
-bleDevice.start=()=>bleStart($("svcUuid").value.split(/[\s,;]+/).filter(Boolean).map(raw=>
-  /^[0-9a-f]{4}$/i.test(raw)?`0000${raw.toLowerCase()}-0000-1000-8000-00805f9b34fb`:raw.toLowerCase()));
+const bleDevice = {
+  device:null, server:null, tx:null, rx:null,
+  async start(){
+    if (!navigator.bluetooth) throw new Error("此浏览器不支持 Web Bluetooth，请用电脑版 Chrome 或 Edge，并通过 localhost 打开");
+    const optionalServices = [0xffe0,0xffe1,0xfff0,0xfff1,0xff00,0xff01,0x1800,0x180a,
+      "0000ffe0-0000-1000-8000-00805f9b34fb","0000ffe1-0000-1000-8000-00805f9b34fb",
+      "0000fff0-0000-1000-8000-00805f9b34fb","0000fff1-0000-1000-8000-00805f9b34fb",
+      // ATK-BLE02 / ATK-MW579 出厂默认的三个自定义服务 UUID
+      // （模块用户手册 AT+RELOAD 默认参数表：Server / TX / RX）
+      "9ecadc24-0ee5-a9e0-93f3-a3b50100406e",
+      "9ecadc24-0ee5-a9e0-93f3-a3b50300406e",
+      "9ecadc24-0ee5-a9e0-93f3-a3b50200406e"];
+    // 模块自带的服务 UUID 不在默认列表里时，在这里补上（支持 FFE1 这种短写法和完整 128 位）
+    for (const raw of $("svcUuid").value.split(/[\s,;]+/).filter(Boolean)){
+      const u = /^[0-9a-f]{4}$/i.test(raw) ? `0000${raw.toLowerCase()}-0000-1000-8000-00805f9b34fb` : raw.toLowerCase();
+      if (!optionalServices.includes(u)) optionalServices.push(u);
+    }
+    const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices:true, optionalServices });
+    dev.addEventListener("gattserverdisconnected", () => { S.connected = false; setStatus(false); log("er","!!","链路断开"); });
+    const server = await dev.gatt.connect();
+    log("nt","--","已连接，枚举服务 ...");
+    const services = await server.getPrimaryServices();
+    let txC = null, rxC = null;
+    for (const svc of services){
+      log("nt","--","服务 " + svc.uuid);
+      for (const ch of await svc.getCharacteristics()){
+        if (!txC && (ch.properties.write || ch.properties.writeWithoutResponse)) txC = ch;
+        if (!rxC && (ch.properties.notify || ch.properties.indicate)) rxC = ch;
+      }
+    }
+    if (!txC) throw new Error("没找到可写特征值：把模块的服务 UUID 填到「服务 UUID」输入框后重连");
+    if (!rxC) log("er","!!","没找到通知特征值，只能发不能收");
+    this.device = dev; this.server = server; this.tx = txC; this.rx = rxC;
+    if (rxC){
+      await rxC.startNotifications();
+      rxC.addEventListener("characteristicvaluechanged", e => feed(new Uint8Array(e.target.value.buffer)));
+      log("nt","--","通知已开启：" + rxC.uuid);
+    }
+    S.connected = true; setStatus(true, dev.name || "BLE 设备");
+  },
+  async write(f){
+    if (!this.tx) return;
+    if (this.tx.properties.writeWithoutResponse) await this.tx.writeValueWithoutResponse(f);
+    else await this.tx.writeValue(f);
+  },
+  stop(){ try { this.device && this.device.gatt.connected && this.device.gatt.disconnect(); } catch(e){} S.connected = false; setStatus(false); }
+};
 
 const serialDevice = {
-  port:null, writer:null, reader:null, readTask:null, closing:false,
+  port:null, writer:null, reader:null, readTask:null,
   async start(){
     if (!navigator.serial) throw new Error("此浏览器不支持 Web Serial，请用电脑版 Chrome 或 Edge");
+    if (this.port) await this.stop();
     const port = await navigator.serial.requestPort();
-    await port.open({ baudRate:115200 });
-    this.port = port; this.writer = port.writable.getWriter();this.closing=false;
+    await port.open({ baudRate:115200, dataBits:8, stopBits:1, parity:"none", flowControl:"none" });
+    this.port = port; this.writer = port.writable.getWriter();
     S.connected = true; setStatus(true, "串口 115200 8N1");
-    this.readTask=(async () => {
-      const reader = port.readable.getReader();
-      this.reader=reader;
+    const reader = port.readable.getReader();
+    this.reader = reader;
+    this.readTask = (async () => {
       try { while (true){ const {value, done} = await reader.read(); if (done) break; if (value) feed(value); } }
-      catch(e){ log("er","!!","串口读取中断：" + e.message); }
-      finally { reader.releaseLock();this.reader=null;
-        if(!this.closing){S.connected=false;setStatus(false);log('er','!!','串口已结束，请断开后重新连接');}
+      catch(e){ if (S.connected) log("er","!!","串口读取中断：" + e.message); }
+      finally {
+        reader.releaseLock();
+        if (this.reader === reader) this.reader = null;
+        if (S.connected && this.port === port){ S.connected = false; setStatus(false); }
       }
     })();
   },
   async write(f){ if (this.writer) await this.writer.write(f); },
   async stop(){
-    this.closing=true;
+    S.connected = false;
     try {
-      if(this.reader)await this.reader.cancel();
-      if(this.readTask)await this.readTask;
-      this.writer && this.writer.releaseLock();
-      if(this.port)await this.port.close();
-    } catch(e){}
-    this.port = null; this.writer = null;this.readTask=null; S.connected = false; setStatus(false);
+      if (this.reader) await this.reader.cancel();
+      if (this.readTask) await this.readTask;
+      if (this.writer) this.writer.releaseLock();
+      if (this.port) await this.port.close();
+    } catch(e){ log("er","!!","串口关闭失败：" + e.message); }
+    this.port = null; this.writer = null; this.reader = null; this.readTask = null; setStatus(false);
   }
 };
 
 function setStatus(on, label){
-  window.dispatchEvent(new CustomEvent('fpga-link',{detail:{connected:on}}));
+  if(!on){
+    releaseManualKeys(false); S.keys=0; paintKeys();
+    if(txWriter) txWriter.close();
+  }
   $("statusDot").className = "dot" + (on ? " on" : "");
   $("statusText").textContent = on ? (label || "已连接") : "未连接";
-  $("btnConnect").disabled = on || connecting;
+  $("btnConnect").disabled = on;
   $("btnDisconnect").disabled = !on;
 }
 
 async function connect(){
-  if(connecting)return;
-  connecting=true;
-  Array.from($("transport").children).forEach(b=>b.disabled=true);
-  $("btnConnect").disabled=true;
   try {
-    if(transport)await transport.stop();
+    resetRxDiagnostics();
     transport = S.transport === "mock" ? mockDevice : S.transport === "ble" ? bleDevice : serialDevice;
     await transport.start();
+    const activeTransport=transport;
+    txWriter=new PianoControl.FrameWriter(f=>activeTransport.write(f),{
+      onStale:()=>{
+        releaseManualKeys(false);
+        log("er","!!","发送积压，已释放手动琴键；请检查蓝牙链路。");
+        return frame(CMD.GATE,[0,0,0]);
+      },
+      onError:e=>{
+        S.connected=false; setStatus(false);
+        log("er","!!","发送失败，已释放手动琴键："+e.message);
+        Promise.resolve(activeTransport.stop()).catch(()=>{});
+      }
+    });
     S.connectedAt = Date.now();
     log("nt","--","已连接：" + ($("statusText").textContent));
     send(CMD.PING, []);
+    send(CMD.GATE,[0,0,0]);
   } catch(e){
-    log("er","!!", e.message);
     S.connected=false;
+    log("er","!!", e.message);
     setStatus(false);
-  } finally {
-    connecting=false;
-    $("btnConnect").disabled=S.connected;
-    Array.from($("transport").children).forEach(b=>b.disabled=false);
   }
 }
 async function disconnect(){
-  clearTimeout(volumeTimer);
+  releaseManualKeys(false);
+  if(txWriter && S.connected){
+    await Promise.race([txWriter.enqueue(frame(CMD.GATE,[0,0,0])),new Promise(r=>setTimeout(r,1000))]);
+    txWriter.close();
+  }
   if (transport) await transport.stop();
-  rxBuf = [];frameParser.reset();textBuf='';S.keys=0;paintKeys(); setStatus(false); log("nt","--","已断开");
+  rxBuf = []; setStatus(false); log("nt","--","已断开");
 }
 
 /* ---------------- 上行事件 ---------------- */
 function handleEvent(cmd, d){
   switch(cmd){
+    case 0x86:
+      // This page and its rhythm charts use the original 21-key mapping.
+      // Only v1 matrix-capable firmware may receive the new layout command.
+      if(d.length === 11 && d[0] === 1 && d[1] <= 2){
+        if(d[1] === 0) legacyLayoutResetPending = false;
+        else if(S.connected && !legacyLayoutResetPending){
+          legacyLayoutResetPending = true;
+          send(0x20,[0]);
+          log("nt","--","当前页面使用原21键布局，已请求板卡切回；35/32格请打开矩阵控制页。");
+        }
+      }
+      break;
     case EVT.STATUS:
       if (d.length >= 5){
-        S.timbre=d[0]&3; S.volume=Math.min(7,d[1]);
-        $("volRange").value=S.volume; $("volVal").textContent=S.volume;
-        Array.from($("timbrePick").children).forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===S.timbre)));
         S.voices = d[2];
         $("stVoices").textContent = d[2] + " / 21";
         $("stRssi").textContent = S.transport === "mock" ? "-42 dBm" : $("stRssi").textContent;
         if (d.length >= 6){
+          const supportsExpression=!!(d[5]&16);
+          S.expression=!!(d[5]&4);
+          $("expressionMode").disabled=!supportsExpression;
+          $("expressionMode").checked=S.expression;
+          if(d[5]&8)$("stVoices").textContent="最多 4 / 连续";
+          $("expressionStatus").textContent=!supportsExpression ? "当前固件未提供连续模式，请烧录 v19。" :
+            (d[5]&8) ? "四指连续模式已启用：滑动变调、轻摆颤音；键位图表示触摸位置。" :
+            S.expression ? "连续模式已选择；正弦/风琴且停止自动或网页按键接管时生效。" : "键盘模式：三排自然音和起音力度。";
+          if(supportsExpression){
+            S.timbre=d[0]&3;
+            Array.from($("timbrePick").children).forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===S.timbre)));
+          }
           // 板上才是播放状态的权威：用它同步按钮，避免网页和板子各说各话。
           const playing = (d[5] & 1) === 1, paused = ((d[5] >> 1) & 1) === 1;
           if (playing !== (S.playing && !S.paused) || (paused && !S.paused)){
@@ -659,12 +846,10 @@ function handleEvent(cmd, d){
       }
       break;
     case EVT.KEYGATE:
-      if(d.length<3)break;
       S.keys = d[0] | (d[1] << 8) | (d[2] << 16);
       paintKeys();
       break;
     case EVT.PROGRESS:
-      if(d.length<3)break;
       // 0x83: 播放毫秒（小端 3 字节），板子是权威进度。
       S.progress = d[0] | (d[1] << 8) | (d[2] << 16);
       paintProgress();
@@ -684,14 +869,18 @@ function setSpecTag(live){
   if (specLive === live) return;
   specLive = live;
   $("specTag").textContent = (S.transport === "mock") ? "示意数据"
-                           : (live ? "板上音符电平（非 FFT）" : "等待数据");
+                           : (live ? "板上实测" : "等待数据");
 }
 
 /* ---------------- 渲染 ---------------- */
 function paintKeys(){
   const el = $("kbd");
   for (let p=0;p<21;p++)
-    el.children[p].className = "key" + ((S.keys >> PITCH_TO_BIT[p]) & 1 ? " on" : "");
+    {
+      const held=Boolean((manualKeys.mask>>PITCH_TO_BIT[p])&1);
+      el.children[p].className = "key" + ((S.keys >> PITCH_TO_BIT[p]) & 1 ? " on" : "") + (held ? " held" : "");
+      el.children[p].setAttribute("aria-pressed",String(held));
+    }
 }
 function paintSpectrum(vals){
   const bars = $("bars");
@@ -778,9 +967,22 @@ function setHeatTag(live){
 
 // 诊断计数：分清"一行都没收到"和"收到了但全是 0"这两件事。
 let textLines = 0, textBad = 0, textLogged = false;
+const chipInit = new Array(9).fill(null);
 
 function handleTextLine(line){
+  if (/^(?:MPR121|scan bus\d|chip\d)/.test(line)){
+    const m = /^chip(\d+) bus(\d+) addr=0x([0-9a-f]+) probe=(\d+) ECR=0x([0-9a-f]+) (ok|retry)/i.exec(line);
+    if (m && +m[1] < chipInit.length){
+      chipInit[+m[1]] = m[6].toLowerCase() === "ok";
+      const seen = chipInit.filter(v => v !== null).length;
+      const good = chipInit.filter(v => v === true).length;
+      $("chipInitStatus").textContent = "已报告 " + seen + "/9，当前成功 " + good + "/9";
+    }
+    log("nt", "STM32", line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+    return;
+  }
   if (line.length < 3 || line[0] !== "T" || line[1] !== ",") return;
+  $("lastTouchLine").textContent = line;
   textLines++;
   const f = line.split(",");
   let n = 0;
@@ -794,6 +996,8 @@ function handleTextLine(line){
     n = +f[2];                             // 新格式：T,<seq>,<n>,<v0..v(n-1)>
     for (let i = 0; i < n && i < heat.vals.length; i++) heat.vals[i] = +f[3 + i];
   } else {
+    rxDiag.badLines++;
+    paintRxDiagnostics();
     if (textBad++ < 3) log("er", "!!", "触摸行字段数 " + f.length + "（新格式应为 3+n）：" + line.slice(0, 90));
     return;
   }
@@ -803,6 +1007,8 @@ function handleTextLine(line){
   }
   heat.last = Date.now();
   heat.count++;
+  rxDiag.touchLines++;
+  paintRxDiagnostics();
   paintHeat();
   setHeatTag(true);
 }
@@ -861,19 +1067,34 @@ function paintTransport(){
 /* ---------------- 控件绑定 ---------------- */
 $("transport").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
-  await disconnect();
+  if (S.connected) await disconnect();
   S.transport = b.dataset.t; paintTransport();
-  $("stRssi").textContent='--';
-  for(const cmd of Object.keys(telemetryStamp))telemetryStamp[cmd]=0;
-  specLive = true; setSpecTag(false);
-  heatLive = true; setHeatTag(false);
+  specLive = false; setSpecTag(false);
+  heatLive = false; setHeatTag(false);
   warnedNoText = false; textLogged = false; textLines = 0; textBad = 0;
+  resetRxDiagnostics();
   heat.last = 0; heat.count = 0; heat.rateAt = Date.now();
   $("heatRate").textContent = "--";
   log("nt","--","数据源切换为 " + b.textContent.trim());
 });
 $("btnConnect").onclick = connect;
 $("btnDisconnect").onclick = disconnect;
+$("btnReleaseKeys").onclick = ()=>releaseManualKeys();
+$("expressionMode").onchange = e => {
+  if(!S.connected){
+    e.target.checked=S.expression;
+    $("expressionStatus").textContent="请先连接板卡，再切换演奏模式。";
+    return;
+  }
+  S.expression=e.target.checked;
+  releaseManualKeys();
+  if(S.expression && S.timbre>=2){
+    S.timbre=1;send(CMD.TIMBRE,[1]);
+    Array.from($("timbrePick").children).forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===1)));
+  }
+  send(CMD.EXPRESSION,[S.expression?1:0]);
+  $("expressionStatus").textContent="已发送，等待板卡确认…";
+};
 
 $("timbrePick").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -882,12 +1103,10 @@ $("timbrePick").addEventListener("click", e => {
   send(CMD.TIMBRE, [S.timbre]);
 });
 
-let volumeTimer;
 $("volRange").oninput = e => {
   S.volume = +e.target.value;
   $("volVal").textContent = S.volume;
-  clearTimeout(volumeTimer);
-  volumeTimer=setTimeout(()=>send(CMD.VOLUME,[S.volume]),80);
+  send(CMD.VOLUME, [S.volume]);
 };
 $("btnMute").onclick = () => {
   if (S.muted){ S.volume = S.savedVolume; S.muted = false; }
@@ -902,7 +1121,7 @@ $("btnPause").onclick = () => {
   send(S.paused ? CMD.PAUSE : CMD.PLAY, []);
   $("btnPause").title = S.paused ? "继续" : "暂停";
 };
-$("btnStop").onclick = () => { send(CMD.STOP, []); S.progress = 0; setPlaying(false); paintProgress(); };
+$("btnStop").onclick = () => { releaseManualKeys(); send(CMD.STOP, []); S.progress = 0; setPlaying(false); paintProgress(); };
 $("btnLoop").onclick = e => {
   S.loop = !S.loop;
   e.currentTarget.setAttribute("aria-pressed", String(S.loop));
@@ -922,7 +1141,7 @@ $("speedRange").oninput = e => {
 
 const sliders = [
   ["transRange","transVal","transpose",v => (v > 0 ? "+" + v : String(v))],
-  ["bendRange","bendVal","bend",v => v + "%"],
+  ["bendRange","bendVal","bend",v => "固定"],
   ["relRange","relVal","release",v => v + "%"]
 ];
 for (const [rid, vid, key, fmt] of sliders){
@@ -947,7 +1166,7 @@ $("btnLoadPreset").onclick = () => {
   Object.assign(S, p);
   $("volRange").value = S.volume; $("volVal").textContent = S.volume;
   $("transRange").value = S.transpose; $("transVal").textContent = S.transpose > 0 ? "+" + S.transpose : S.transpose;
-  $("bendRange").value = S.bend; $("bendVal").textContent = S.bend + "%";
+  $("bendRange").value = S.bend; $("bendVal").textContent = "固定";
   $("relRange").value = S.release; $("relVal").textContent = S.release + "%";
   $("curveSel").value = S.curve;
   Array.from($("timbrePick").children).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === S.timbre)));
@@ -962,8 +1181,7 @@ $("scoreFile").onchange = async e => {
   scoreWords = words;
   $("scoreEvents").textContent = words;
   $("scoreBytes").textContent = words * 8;
-  $("btnSendScore").disabled = true;
-  $("btnSendScore").title = '当前固件未实现曲谱下发，请使用下方网页练习谱';
+  $("btnSendScore").disabled = false;
   const rate = S.transport === "ble" ? 1800 : 11000;
   $("scoreEta").textContent = (words * 8 / rate).toFixed(1) + " s";
   log("nt","--", `载入 ${f.name}：${words} 个事件字 / ${words * 8} 字节`);
@@ -992,7 +1210,7 @@ $("btnRawSend").onclick = () => {
   if (!txt) return;
   const b = txt.split(/[\s,]+/).map(s => parseInt(s, 16));
   if (b.some(v => !Number.isFinite(v) || v < 0 || v > 255)){ log("er","!!","十六进制格式不对"); return; }
-  if (transport && S.connected) Promise.resolve(transport.write(Uint8Array.from(b))).catch(e=>log('er','!!',e.message));
+  if (txWriter && S.connected) txWriter.enqueue(Uint8Array.from(b));
   log("tx","TX", hex(b));
 };
 $("btnPing").onclick = () => send(CMD.PING, []);
@@ -1007,7 +1225,14 @@ $("btnPing").onclick = () => send(CMD.PING, []);
   }
 
   const kbd = $("kbd");
-  for (let i = 0; i < 21; i++){ const d = document.createElement("div"); d.className = "key"; d.textContent = PITCH_NAMES[i]; kbd.appendChild(d); }
+  for (let i = 0; i < 21; i++){
+    const d=document.createElement("button"); d.type="button"; d.className="key";
+    const letter=PianoControl.KEY_CODES[i].slice(3);
+    d.textContent=PITCH_NAMES[i]+" · "+letter;
+    d.title=PITCH_NAMES[i]+"（"+letter+"，按住发音）";
+    d.setAttribute("aria-label",PITCH_NAMES[i]+"，快捷键 "+letter);
+    bindPlayableKey(d,i); kbd.appendChild(d);
+  }
   const bars = $("bars"), axis = $("axis");
   for (let i = 0; i < 21; i++){
     bars.appendChild(document.createElement("div"));
@@ -1029,6 +1254,7 @@ $("btnPing").onclick = () => send(CMD.PING, []);
   paintHeat();
   // 刷新率与掉线监测：文本行是唯一数据源，停了就要看得出来。
   setInterval(() => {
+    paintRxDiagnostics(true);
     const now = Date.now();
     const dt = now - heat.rateAt;
     if (dt >= 1000){
@@ -1038,11 +1264,15 @@ $("btnPing").onclick = () => send(CMD.PING, []);
       if ((now - heat.last) > 1500) setHeatTag(false);
       // 连着但一行都没有：这是最常见的情况，直接说清楚，别让人以为是显示坏了。
       if (!warnedNoText && S.transport !== "mock" && S.connected &&
-          !telemetryStamp[EVT.STATUS] &&
           heat.last === 0 && (now - (S.connectedAt || 0)) > 2500){
         warnedNoText = true;
-        log("er", "!!", "已连接但一行触摸数据都没收到：先确认 COM 口是不是 USB 转 TTL 那一个" +
-                       "（拔插后编号会变），再确认板上跑的是打印 T, 行的固件、PA9 接对了适配器的 RX");
+        if (rxDiag.bytes === 0){
+          log("er", "!!", "串口已打开，但原始接收为 0 B：检查所选 COM、STM32 PA9→适配器 RX、共地，以及板上是否运行 USART1 115200 输出固件。");
+        } else if (rxDiag.frames > 0){
+          log("nt", "--", "已收到二进制协议帧，但没有触摸 T, 文本行；FPGA 状态数据与 STM32 触摸数据是不同来源。");
+        } else {
+          log("er", "!!", "已收到 " + rxDiag.bytes + " 字节，但没有有效触摸行：检查 115200 8N1 和 T,<seq>,108,... 输出格式。");
+        }
       }
     }
   }, 500);
@@ -1051,7 +1281,5 @@ $("btnPing").onclick = () => send(CMD.PING, []);
   selectSong(0);
 })();
 </script>
-<script src="practice-scores.js"></script>
-<script src="practice.js"></script>
 </body>
 </html>

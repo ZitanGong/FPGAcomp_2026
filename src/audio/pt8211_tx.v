@@ -8,7 +8,13 @@ module pt8211_tx(
     wire fall=cnt[4:0]==15;
     reg [15:0] pending, sample;
     reg ready, armed;
-    assign ce=fall && slot==30;
+    // Predict the next counter value: ce is high at cnt=975, unchanged.
+    reg ce_registered;
+    assign ce=ce_registered;
+    always @(posedge clk) begin
+        if(rst) ce_registered<=0;
+        else ce_registered<=(cnt==10'd974);
+    end
     always @(posedge clk) begin
         if(rst) begin
             cnt<=0; bclk<=1; ws<=1; sd<=0;

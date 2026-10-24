@@ -7,8 +7,9 @@ module tb_bend_pipeline;
     wire signed [15:0] pcm;
     wire valid;
     always #10 clk=~clk;
-    voice dut(clk,rst,ce,gate,timbre,bend,fcw,
-        16'd0,16'd0,16'hffff,16'd0,pcm,valid);
+    voice dut(.clk(clk),.rst(rst),.ce(ce),.gate(gate),.timbre(timbre),
+        .pitch_bend(bend),.fcw(fcw),.piano_in(16'sd0),
+        .a_n(16'd0),.d_n(16'd0),.s_lv(16'hffff),.r_n(16'd0),.pcm(pcm),.valid(valid));
     reg valid_touch=0,ready=1;
     reg [79:0] filt=0,base=0;
     reg [7:0] touch=0;

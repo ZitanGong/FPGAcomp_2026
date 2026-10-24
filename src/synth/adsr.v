@@ -49,7 +49,7 @@ module adsr(
                         env <= target;
                         if (state==ATT) begin
                             if (d_n==0) begin env<=s_lv; state<=SUS; end
-                            else begin state<=DEC; ramp(target,s_lv,d_n); end
+                            else begin state<=DEC; ramp(16'hffff,s_lv,d_n); end
                         end else if (state==DEC) state<=SUS;
                         else state<=IDLE;
                     end else begin

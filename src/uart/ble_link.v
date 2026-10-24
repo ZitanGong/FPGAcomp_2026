@@ -5,13 +5,15 @@
 // CRC8 多项式 0x07、初值 0x00，覆盖 CMD..DATA；多字节字段小端。
 //
 // 本模块只负责“链路 + 命令分发”，不直接改音频状态：它把命令变成单拍
-// 脉冲交给 top，由 top 决定和按键逻辑的优先级。状态遥测所需的数据由
+// 脉冲及带超时的手动门控交给 top，由 top 合并控制。状态遥测所需的数据由
 // top 以输入形式回灌。
 module ble_link #(
     parameter integer CLK_HZ = 52500000,
     parameter integer BAUD   = 115200,
     // 频谱遥测帧率（帧/秒）。21 字节一帧，10 Hz 在 BLE 4.2 上约占三成带宽。
-    parameter integer SPEC_HZ = 5
+    parameter integer SPEC_HZ = 10,
+    parameter integer GATE_TIMEOUT_MS = 750,
+    parameter EXPRESSION_EN=0, parameter MATRIX_EN=0
 )(
     input  clk,
     input  rst,
@@ -28,6 +30,7 @@ module ble_link #(
     output reg        cmd_stop,
     output reg        set_song,
     output reg        song_val,
+    output reg [20:0] remote_gate,
 
     // 状态回灌（来自 top，用于上行遥测）
     input      [1:0]  stat_timbre,
@@ -45,7 +48,12 @@ module ble_link #(
     input      [7:0]  spec_data,
 
     output     [7:0]  dbg_cmd,
-    output reg [15:0] dbg_bad_frames
+    output reg [15:0] dbg_bad_frames,
+    output reg set_expression,output reg expression_val,
+    input stat_expression,input stat_expression_active,
+    output reg[1:0]matrix_layout,output reg[34:0]matrix_remote,
+    input[1:0]stat_matrix_layout,input stat_matrix_active,
+    input[34:0]stat_matrix_keys,input[5:0]stat_matrix_voices,stat_matrix_waiting
 );
     // ---------------------------------------------------------------- CRC8
     function [7:0] crc8_step;
@@ -93,6 +101,7 @@ module ble_link #(
     reg [7:0]  rx_len;
     reg [4:0]  rx_cnt;
     reg [31:0] rx_data;         // 只保留前 4 个数据字节
+    reg[7:0]rx_fifth;
     reg [7:0]  crc_rx;
     reg        rx_exec;
 
@@ -105,57 +114,12 @@ module ble_link #(
 
     assign dbg_cmd = rx_cmd;
 
-    // Millisecond event clock; wraps every 49.7 days. Host uses modular deltas.
-    reg [31:0] ms_div, clock_ms;
-    reg event_mode;
-    reg [20:0] event_prev;
-    reg [15:0] event_seq, event_dropped;
-    reg [84:0] event_fifo [0:15]; // drop count, mask, timestamp, sequence
-    reg [3:0] event_wr, event_rd;
-    reg [4:0] event_count;
-    wire event_pop;
-    wire event_change = stat_keys != event_prev;
-    wire event_push = event_mode && event_change && (event_count < 16 || event_pop);
-    reg sync_pending;
-    reg [31:0] sync_token, sync_rx;
-    reg take_sync;
-    always @(posedge clk) begin
-        if (rst) begin
-            ms_div<=0; clock_ms<=0; event_mode<=0; event_prev<=0;
-            event_seq<=0; event_dropped<=0; event_wr<=0; event_rd<=0; event_count<=0;
-            sync_pending<=0; sync_token<=0; sync_rx<=0;
-        end else begin
-            if(ms_div == CLK_HZ/1000-1) begin ms_div<=0; clock_ms<=clock_ms+1'b1; end
-            else ms_div<=ms_div+1'b1;
-            event_prev<=stat_keys;
-            if(event_change) event_seq<=event_seq+1'b1;
-            if(event_mode && event_change && !event_push) event_dropped<=event_dropped+1'b1;
-            if(event_push) begin
-                event_fifo[event_wr]<={event_dropped,stat_keys,clock_ms,event_seq+16'd1};
-                event_wr<=event_wr+1'b1;
-            end
-            if(event_pop) event_rd<=event_rd+1'b1;
-            case({event_push,event_pop})
-                2'b10: event_count<=event_count+1'b1;
-                2'b01: event_count<=event_count-1'b1;
-                default: ;
-            endcase
-            if(take_sync) sync_pending<=0;
-            // 43 + 4-byte token enables event protocol, also after reconnect.
-            if(rx_exec && rx_cmd==8'h43 && rx_len==4 && !sync_pending) begin
-                event_mode<=1;
-                sync_pending<=1;
-                sync_token<={rx_data[7:0],rx_data[15:8],rx_data[23:16],rx_data[31:24]};
-                sync_rx<=clock_ms;
-            end
-        end
-    end
-
     always @(posedge clk) begin
         if (rst) begin
             rs <= RS_IDLE;
             rx_cnt <= 5'd0;
             rx_data <= 32'd0;
+            rx_fifth<=0;
             crc_rx <= 8'd0;
             rx_exec <= 1'b0;
             dbg_bad_frames <= 16'd0;
@@ -173,6 +137,7 @@ module ble_link #(
                         rx_len  <= rx_byte;
                         rx_cnt  <= 5'd0;
                         rx_data <= 32'd0;
+                        rx_fifth<=0;
                         crc_rx  <= crc8_step(crc8_step(8'h00, rx_cmd), rx_byte);
                         // 命令参数最长 4 字节；更长的帧照样消费掉，保持同步。
                         // LEN=0 的帧（PING/播放等）直接进校验字节。
@@ -183,6 +148,7 @@ module ble_link #(
                     RS_DATA: begin
                         crc_rx <= crc8_step(crc_rx, rx_byte);
                         if (rx_cnt < 5'd4) rx_data <= {rx_data[23:0], rx_byte};
+                        if(rx_cnt==4)rx_fifth<=rx_byte;
                         rx_cnt <= rx_cnt + 1'b1;
                         if (rx_cnt + 1'b1 == {1'b0, rx_len}) rs <= RS_CRC;
                     end
@@ -200,7 +166,16 @@ module ble_link #(
     // ------------------------------------------------------------- 命令
     localparam C_TIMBRE = 8'h01, C_VOLUME = 8'h02, C_PLAY = 8'h03,
                C_PAUSE  = 8'h04, C_STOP   = 8'h05, C_SONG = 8'h06,
+               C_GATE   = 8'h0E, C_EXPRESSION=8'h0F,
                C_PING   = 8'h40, C_STATUS = 8'h41, C_SPEC = 8'h42;
+
+    // Only a valid full-state gate frame renews this lease. Losing Bluetooth,
+    // closing the page, or a stalled browser therefore cannot hold notes forever.
+    localparam integer GATE_TICKS = (CLK_HZ / 1000) * GATE_TIMEOUT_MS;
+    localparam integer GATE_BITS = (GATE_TICKS < 2) ? 1 : $clog2(GATE_TICKS+1);
+    reg [GATE_BITS-1:0] gate_lease;
+    reg[GATE_BITS-1:0]matrix_lease;
+    reg matrix_pulse,req_matrix,take_matrix;
 
     // 请求寄存器统一由“遥测节拍”那一段驱动，命令段只产生单拍脉冲，
     // 发帧引擎通过 take_* 回执把它清掉。
@@ -210,18 +185,45 @@ module ble_link #(
 
     always @(posedge clk) begin
         if (rst) begin
+            matrix_layout<=0;matrix_remote<=0;matrix_lease<=0;matrix_pulse<=0;
+            set_expression<=0;expression_val<=0;
             set_timbre <= 1'b0; set_volume <= 1'b0;
             cmd_play   <= 1'b0; cmd_pause  <= 1'b0; cmd_stop <= 1'b0;
             set_song   <= 1'b0;
             timbre_val <= 2'd0; volume_val <= 3'd5; song_val <= 1'b0;
             ping_pulse <= 1'b0; status_pulse <= 1'b0; spec_pulse <= 1'b0;
+            remote_gate <= 21'd0; gate_lease <= 0;
         end else begin
+            matrix_pulse<=0;
+            if(matrix_lease!=0)begin
+                matrix_lease<=matrix_lease-1'b1;
+                if(matrix_lease==1)matrix_remote<=0;
+            end
+            set_expression<=0;
+            if (gate_lease != 0) begin
+                gate_lease <= gate_lease - 1'b1;
+                if (gate_lease == 1) remote_gate <= 21'd0;
+            end
             set_timbre <= 1'b0; set_volume <= 1'b0;
             cmd_play   <= 1'b0; cmd_pause  <= 1'b0; cmd_stop <= 1'b0;
             set_song   <= 1'b0;
             ping_pulse <= 1'b0; status_pulse <= 1'b0; spec_pulse <= 1'b0;
             if (rx_exec) begin
                 case (rx_cmd)
+                    // 0x10..0x12 remain reserved for score transfer. Matrix
+                    // controls deliberately use a separate namespace.
+                    8'h20:if(MATRIX_EN && rx_len==1 && d0<3)begin
+                        matrix_layout<=d0[1:0];matrix_remote<=0;matrix_lease<=0;matrix_pulse<=1;
+                    end
+                    8'h21:if(MATRIX_EN && rx_len==5 && rx_fifth[7:3]==0 &&
+                        (matrix_layout==1 || (matrix_layout==2 && rx_fifth==0)))begin
+                        matrix_remote<={rx_fifth[2:0],rx_data[7:0],rx_data[15:8],rx_data[23:16],rx_data[31:24]};
+                        matrix_lease<=GATE_TICKS;matrix_pulse<=1;
+                    end
+                    8'h43:if(MATRIX_EN && rx_len==0)matrix_pulse<=1;
+                    C_EXPRESSION:if(EXPRESSION_EN && rx_len==1 && d0<2)begin
+                        set_expression<=1;expression_val<=d0[0];
+                    end
                     C_TIMBRE: if (rx_len >= 8'd1) begin
                         timbre_val <= d0[1:0];
                         set_timbre <= 1'b1;
@@ -232,7 +234,16 @@ module ble_link #(
                     end
                     C_PLAY:  cmd_play  <= 1'b1;
                     C_PAUSE: cmd_pause <= 1'b1;
-                    C_STOP:  cmd_stop  <= 1'b1;
+                    C_STOP: begin
+                        matrix_remote<=0;matrix_lease<=0;matrix_pulse<=MATRIX_EN;
+                        cmd_stop <= 1'b1;
+                        remote_gate <= 21'd0; gate_lease <= 0;
+                    end
+                    C_GATE: if (rx_len == 8'd3 && rx_data[7:5] == 3'd0) begin
+                        // DATA = bits[7:0], bits[15:8], {3'b0,bits[20:16]}.
+                        remote_gate <= {rx_data[4:0],rx_data[15:8],rx_data[23:16]};
+                        gate_lease <= GATE_TICKS;
+                    end
                     C_SONG:  if (rx_len >= 8'd1) begin
                         song_val <= d0[0];
                         set_song <= 1'b1;
@@ -249,21 +260,33 @@ module ble_link #(
     // ------------------------------------------------------- 遥测节拍
     localparam integer ST_PERIOD = CLK_HZ / 2;        // 500 ms
     localparam integer PG_PERIOD = CLK_HZ / 4;        // 250 ms
+    localparam integer KEY_GAP   = CLK_HZ / 50;       // 20 ms 最小间隔
 
     // 从“满周期”起步，否则复位后的第一个时钟就会立刻触发一次心跳，
     // 上电瞬间多发一帧状态。
     reg [24:0] st_cnt = ST_PERIOD[24:0] - 1'b1;
     reg [24:0] pg_cnt = PG_PERIOD[24:0] - 1'b1;
     reg [20:0] keys_prev = 21'd0;
+    reg [20:0] key_gap = 21'd0;
+    reg[34:0]matrix_prev;reg[20:0]matrix_gap;
+    reg[2:0]matrix_prev_mode;
 
     always @(posedge clk) begin
         if (rst) begin
             st_cnt <= ST_PERIOD[24:0] - 1'b1;
+            req_matrix<=0;
+            matrix_prev<=0;matrix_gap<=0;matrix_prev_mode<=0;
             pg_cnt <= PG_PERIOD[24:0] - 1'b1;
-            keys_prev <= 21'd0;
+            keys_prev <= 21'd0; key_gap <= 21'd0;
             req_pong <= 1'b0; req_status <= 1'b0;
-            req_key <= 1'b0; req_prog <= 1'b0; req_spec <= 1'b0;
+            req_key <= 1'b0; req_prog <= 1'b0;
         end else begin
+            req_matrix<=MATRIX_EN && ((req_matrix && !take_matrix) || matrix_pulse || st_cnt==0);
+            if(matrix_gap!=0)matrix_gap<=matrix_gap-1'b1;
+            if(MATRIX_EN && matrix_gap==0 && (matrix_prev!=stat_matrix_keys || matrix_prev_mode!={stat_matrix_active,stat_matrix_layout}))begin
+                matrix_prev<=stat_matrix_keys;matrix_prev_mode<={stat_matrix_active,stat_matrix_layout};
+                matrix_gap<=KEY_GAP;req_matrix<=1;
+            end
             st_cnt <= (st_cnt == 25'd0) ? ST_PERIOD[24:0] - 1'b1 : st_cnt - 1'b1;
             pg_cnt <= (pg_cnt == 25'd0) ? PG_PERIOD[24:0] - 1'b1 : pg_cnt - 1'b1;
             // 置位与清除都发生在这里，保证每个请求只有单一驱动源。
@@ -273,10 +296,14 @@ module ble_link #(
             req_prog   <= (req_prog & ~take_prog) |
                           (pg_cnt == 25'd0 && stat_auto);
             req_key    <= req_key & ~take_key;
-            req_spec   <= (req_spec & ~take_spec) | spec_ready;
-            keys_prev <= stat_keys;
-            if ((!event_mode && stat_keys != keys_prev) || st_cnt == 0) begin
+            req_spec   <= (req_spec & ~take_spec) | spec_ready | spec_pulse;
+            if (key_gap != 21'd0) key_gap <= key_gap - 1'b1;
+            if ((stat_keys != keys_prev) && key_gap == 21'd0) begin
+                // Remember the last NOTIFIED state. A short press/release
+                // inside the throttle window must send its final state later.
+                keys_prev <= stat_keys;
                 req_key  <= 1'b1;
+                key_gap  <= KEY_GAP[20:0];
             end
         end
     end
@@ -345,7 +372,7 @@ module ble_link #(
 
     // --------------------------------------------------------- 发帧引擎
     localparam FK_PONG = 3'd0, FK_STATUS = 3'd1, FK_KEY = 3'd2,
-               FK_PROG = 3'd3, FK_SPEC = 3'd4, FK_EVENT = 3'd5, FK_SYNC = 3'd6;
+               FK_PROG = 3'd3, FK_SPEC = 3'd4, FK_MATRIX=3'd5;
     localparam TS_IDLE = 2'd0, TS_LOAD = 2'd1, TS_WAIT = 2'd2;
 
     reg [1:0]  ts;
@@ -357,18 +384,14 @@ module ble_link #(
     reg        tx_wait_seen;
     reg [13:0] tx_wait_cnt;
 
-    wire tx_pending = req_pong | req_status | req_key | req_prog | req_spec | sync_pending | (event_count != 0);
-    assign event_pop = ts == TS_IDLE && event_count != 0;
-    reg [87:0] event_latch;
-    reg [151:0] sync_latch;
-    reg [20:0] key_latch;
-    reg [167:0] spec_latch;
+    wire tx_pending = req_pong | req_status | req_key | req_prog | req_spec | req_matrix;
+    reg[87:0]matrix_snapshot;
 
     // 频谱帧第 i 个数据字节取自快照缓冲。
     wire [8:0] tx_spec_base = ({2'b0, tx_idx} - 9'd3) * 9'd8;
 
     wire [7:0] voices   = pop21(stat_keys);
-    wire [7:0] flags    = {6'b0, stat_paused, stat_auto};
+    wire [7:0] flags    = EXPRESSION_EN ? {3'b0,1'b1,stat_expression_active,stat_expression,stat_paused,stat_auto} : {6'b0, stat_paused, stat_auto};
 
     // 当前要发出去的字节：0=A5, 1=CMD, 2=LEN, 3..LEN+2=DATA, 末位=CRC。
     reg [7:0] cur;
@@ -383,8 +406,7 @@ module ble_link #(
                     cur = crc_acc;
                 end else begin
                     case (tx_kind)
-                        FK_EVENT: cur = event_latch >> ((tx_idx-3)*8);
-                        FK_SYNC: cur = sync_latch >> ((tx_idx-3)*8);
+                        FK_MATRIX:cur=matrix_snapshot[(tx_idx-3)*8+:8];
                         FK_PONG: case (tx_idx - 7'd3)
                             4'd0: cur = 8'h01;      // 协议版本
                             4'd1: cur = 8'h00;
@@ -404,9 +426,9 @@ module ble_link #(
                             default: cur = 8'h00;
                         endcase
                         FK_KEY: case (tx_idx - 7'd3)
-                            4'd0: cur = key_latch[7:0];
-                            4'd1: cur = key_latch[15:8];
-                            4'd2: cur = {3'b0, key_latch[20:16]};
+                            4'd0: cur = stat_keys[7:0];
+                            4'd1: cur = stat_keys[15:8];
+                            4'd2: cur = {3'b0, stat_keys[20:16]};
                             default: cur = 8'h00;
                         endcase
                         FK_PROG: case (tx_idx - 7'd3)
@@ -415,7 +437,7 @@ module ble_link #(
                             4'd2: cur = stat_elapsed[19:16];
                             default: cur = 8'h00;
                         endcase
-                        FK_SPEC: cur = spec_latch[tx_spec_base[7:0] +: 8];
+                        FK_SPEC: cur = spec_buf[tx_spec_base[7:0] +: 8];
                         default: cur = 8'h00;
                     endcase
                 end
@@ -426,37 +448,34 @@ module ble_link #(
     always @(posedge clk) begin
         if (rst) begin
             ts <= TS_IDLE; tx_start <= 1'b0;
+            take_matrix<=0;matrix_snapshot<=0;
             tx_idx <= 7'd0; crc_acc <= 8'd0; tx_wait_seen <= 1'b0;
             tx_kind <= FK_STATUS; tx_cmd_r <= 8'h00; tx_len_r <= 8'd0;
             tx_wait_cnt <= 14'd0;
-            take_sync<=0; event_latch<=0; sync_latch<=0; key_latch<=0; spec_latch<=0;
             take_pong <= 1'b0; take_status <= 1'b0;
             take_key <= 1'b0; take_prog <= 1'b0; take_spec <= 1'b0;
         end else begin
             tx_start <= 1'b0;
-            take_sync<=0;
+            take_matrix<=0;
             take_pong <= 1'b0; take_status <= 1'b0;
             take_key <= 1'b0; take_prog <= 1'b0; take_spec <= 1'b0;
             case (ts)
                 TS_IDLE: if (tx_pending) begin
-                    if (event_count != 0) begin
-                        tx_kind<=FK_EVENT; tx_cmd_r<=8'h86; tx_len_r<=11;
-                        event_latch<={event_fifo[event_rd][84:69],3'b0,event_fifo[event_rd][68:0]};
-                    end else if (sync_pending) begin
-                        tx_kind<=FK_SYNC; tx_cmd_r<=8'hC3; tx_len_r<=19;
-                        sync_latch<={event_dropped,event_seq,3'b0,stat_keys,clock_ms,sync_rx,sync_token};
-                        take_sync<=1;
-                    end else if (req_key) begin
-                        tx_kind<=FK_KEY; tx_cmd_r<=8'h82; tx_len_r<=3;
-                        key_latch<=stat_keys; take_key<=1;
-                    end else if (req_pong) begin
+                    if (req_pong) begin
                         tx_kind <= FK_PONG;  tx_cmd_r <= 8'hC0; tx_len_r <= 8'd4;
                         take_pong <= 1'b1;
+                    end else if(req_matrix)begin
+                        tx_kind<=FK_MATRIX;tx_cmd_r<=8'h86;tx_len_r<=11;take_matrix<=1;
+                        matrix_snapshot<={5'd0,stat_matrix_keys[34:32],stat_matrix_keys[31:0],
+                            2'd0,stat_matrix_waiting,2'd0,stat_matrix_voices,6'd0,stat_timbre,
+                            6'd0,stat_expression_active,stat_matrix_active,6'd0,stat_matrix_layout,8'd1};
                     end else if (req_status) begin
                         tx_kind <= FK_STATUS; tx_cmd_r <= 8'h81; tx_len_r <= 8'd8;
                         take_status <= 1'b1;
+                    end else if (req_key) begin
+                        tx_kind <= FK_KEY;   tx_cmd_r <= 8'h82; tx_len_r <= 8'd3;
+                        take_key <= 1'b1;
                     end else if (req_spec) begin
-                        spec_latch <= spec_buf;
                         tx_kind <= FK_SPEC;  tx_cmd_r <= 8'h84; tx_len_r <= 8'd21;
                         take_spec <= 1'b1;
                     end else begin
