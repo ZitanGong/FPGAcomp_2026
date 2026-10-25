@@ -6,7 +6,7 @@ import json,hashlib,subprocess
 import fast_lut_sim
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'sim_out/natural35-config-proof'
-BIN=ROOT.parents[1]/'tmp/iverilog12/app/bin'
+from toolchain import BIN
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def inputs():
     paths=[ROOT/'src/natural35/natural35_config_rom.v',ROOT/'src/natural35/natural35_config_blocks.vh',Path(__file__)]+list((ROOT/'rom').glob('natural35_piano_*.hex'))

@@ -2,10 +2,10 @@
 from pathlib import Path
 import hashlib,json,re,subprocess
 ROOT=Path(__file__).resolve().parents[1]
-OLD=ROOT.parent/'v38-short-delay/src/natural35/natural35_scope_hdmi.v'
+OLD=ROOT/'tests/references/v38/src/natural35/natural35_scope_hdmi.v'
 NEW=ROOT/'src/natural35/natural35_scope_hdmi.v'
 OUT=ROOT/'sim_out/label-proof'
-BIN=Path('C:/Users/25364/Desktop/FPGA/tmp/iverilog12/app/bin')
+from toolchain import BIN
 OUT.mkdir(parents=True,exist_ok=True)
 def cone(path,name):
     s=path.read_text(encoding='utf-8')

@@ -6,7 +6,7 @@ against the unmodified vendor models before use. Never used for synthesis.
 """
 from pathlib import Path
 import re,subprocess,hashlib,json,random
-import validate_opt as config
+import toolchain as config
 ROOT=config.ROOT;OUT=ROOT/'sim_out/v17-validation/fast-lut-model'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def verified_library():

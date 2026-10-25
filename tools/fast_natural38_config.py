@@ -3,7 +3,7 @@ from pathlib import Path
 import json,hashlib,subprocess
 import fast_lut_sim
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'sim_out/natural35-v29/config-proof'
-BIN=ROOT.parents[1]/'tmp/iverilog12/app/bin'
+from toolchain import BIN
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def inputs():return {p.relative_to(ROOT).as_posix():sha(p) for p in [Path(__file__),ROOT/'src/natural35/natural38_config_rom.v']+sorted((ROOT/'rom').glob('piano_??.hex'))}
 def verified_model():

@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,json,hashlib
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'sim_out/fx-uart';OUT.mkdir(parents=True,exist_ok=True)
-BIN=Path('C:/Users/25364/Desktop/FPGA/tmp/iverilog12/app/bin')
+from toolchain import BIN
 files=[ROOT/p for p in ['src/natural35/natural35_ble_link.v','src/uart/uart_rx.v','src/uart/uart_tx.v','sim/tb_fx_ble.sv']]
 hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 for stage,cmd in [('compile',[BIN/'iverilog.exe','-g2012','-s','tb_fx_ble','-o',OUT/'test.vvp',*files]),('run',[BIN/'vvp.exe',OUT/'test.vvp'])]:

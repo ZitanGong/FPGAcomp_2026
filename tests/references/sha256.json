@@ -1,0 +1,6 @@
+{
+  "tests/references/v38/src/natural35/natural35_scope_hdmi.v": "e1765dfafdaa063885194a4116b78bcf3ec05f75e32ae51c780bfad8ae8b625c",
+  "tests/references/v39/build_natural35.tcl": "e4e45005aa4518a91d0c9acc6e0540207bce47fab813d2f9dcd0925262db9346",
+  "tests/references/v39/source-v39-build-result.json": "36a17de46f62d5c71cfcef7fb54a828b9bebdafeef1e40e5e11cc67ef5c097fb",
+  "tests/references/v39/src/natural35/natural38_piano_bank.v": "5f6d32a6b53ae537bcb8c0d35b2510b02effaa34f66325d7c5c5ce8898c492be"
+}

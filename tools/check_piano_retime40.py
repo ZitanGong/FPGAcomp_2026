@@ -4,11 +4,11 @@ import fast_natural38_config,fast_lut_sim
 ROOT=Path(__file__).resolve().parents[1]
 RESET_TEST='--reset' in sys.argv
 OUT=ROOT/('sim_out/piano-retime40-reset2' if RESET_TEST else 'sim_out/piano-retime40')
-BIN=Path('C:/Users/25364/Desktop/FPGA/tmp/iverilog12/app/bin')
+from toolchain import BIN
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  OUT.mkdir(parents=True,exist_ok=True)
- original=ROOT.parent/'v39-label-retime/src/natural35/natural38_piano_bank.v'
+ original=ROOT/'tests/references/v39/src/natural35/natural38_piano_bank.v'
  ref=OUT/'reference.v';ref.write_text(original.read_text().replace('module natural38_piano_bank','module reference_bank'))
  tb=OUT/'tb.sv'
  tb.write_text('''`timescale 1ns/1ps

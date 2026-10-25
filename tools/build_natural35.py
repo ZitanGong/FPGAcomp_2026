@@ -5,7 +5,7 @@ from datetime import datetime
 from build_touch_performance_pnr import timing
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'sim_out/natural35-v22'
-GW=Path('D:/Gowin/Gowin_V1.9.12.03_x64/IDE/bin/gw_sh.exe')
+from toolchain import executable
 BASE='synth_natural35_v22'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def inputs():
@@ -29,7 +29,7 @@ def main():
     script.write_text(('set touch_capture_pnr_only 1\n' if a.pnr_only else '')+'source build_natural35.tcl\n')
     (OUT/f'inputs-{stamp}.json').write_text(json.dumps(frozen,indent=2))
     start=time.time()
-    with logpath.open('w',encoding='utf-8') as log:r=subprocess.run([str(GW),str(script)],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
+    with logpath.open('w',encoding='utf-8') as log:r=subprocess.run([str(executable('gw_sh')),str(script)],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
     fs=ROOT/f'impl/pnr/{BASE}.fs';tr=ROOT/f'impl/pnr/{BASE}.tr'
     unchanged=inputs()==frozen;fresh=fs.exists() and fs.stat().st_mtime>=start
     result=dict(returncode=r.returncode,source_unchanged=unchanged,inputs=frozen,elapsed_seconds=time.time()-start,

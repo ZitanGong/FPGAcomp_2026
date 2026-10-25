@@ -4,7 +4,7 @@ import subprocess,hashlib,json,sys
 import fast_lut_sim
 import fast_natural35_config
 ROOT=Path(__file__).resolve().parents[1]
-BIN=ROOT.parents[1]/'tmp/iverilog12/app/bin'
+from toolchain import BIN
 OUT=ROOT/'sim_out/natural35-v22'
 SIM_MODELS={}
 def main():

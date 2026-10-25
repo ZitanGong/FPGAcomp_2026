@@ -7,7 +7,7 @@ import fast_lut_sim,fast_natural35_config,fast_natural38_config
 ROOT=Path(__file__).resolve().parents[1]
 LIVE='--uart' in sys.argv
 OUT=ROOT/('sim_out/fx-live' if LIVE else 'sim_out/fx-enabled');OUT.mkdir(parents=True,exist_ok=True)
-BIN=Path('C:/Users/25364/Desktop/FPGA/tmp/iverilog12/app/bin')
+from toolchain import BIN
 bench=(ROOT/'sim/tb_natural35_whole.sv').read_text(encoding='utf-8')
 bench=bench.replace('if(dut.pcm!==expected_pcm)', 'if(1\'b0)')
 bench=bench.replace('if({rb,rw,rs}!==', "if(1'b0 && {rb,rw,rs}!==")
