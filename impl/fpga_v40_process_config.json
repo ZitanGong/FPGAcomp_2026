@@ -1,0 +1,14 @@
+{
+    "Process_Configuration_Verion": "1.0",
+    "Synthesize_tool": "GowinSyn",
+    "TopModule": "top_natural35_board",
+    "Verilog_Standard": "Vlg_Std_2001",
+    "OUTPUT_BASE_NAME": "synth_natural35_v40",
+    "CPU": true,
+    "SSPI": true,
+    "Generate_Plain_Text_Timing_Report": true,
+    "Place_Option": "4",
+    "Route_Option": "0",
+    "Route_Maxfan": "25",
+    "Replicate_Resources": false
+}

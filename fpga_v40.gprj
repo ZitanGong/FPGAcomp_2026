@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW5AST-138B" pn="GW5AST-LV138PG484AC1/I0">gw5ast138b-011</Device>
+    <FileList>
+        <File path="src/natural35/natural35_activity.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/short_delay.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_adsr.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_audio_core.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_ble_link.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_config_rom.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_divbank.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_expression.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_extra_config_rom.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_extra_piano_bank.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_extra_synth.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_grid_hdmi.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_keymap.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_layout_adapter.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_meter_hdmi.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_mix.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_peak_meter.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_piano_bank.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_scope_hdmi.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_score_player.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_synth.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_voice.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_wave_rom.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural38_mix.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/top_natural35.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/top_natural35_board.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural38_piano_bank.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural38_config_rom.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural38_bend_bank.v" type="file.verilog" enable="1"/>
+        <File path="src/audio_core.v" type="file.verilog" enable="1"/>
+        <File path="src/top.v" type="file.verilog" enable="1"/>
+        <File path="src/matrix32/matrix_keymap.v" type="file.verilog" enable="1"/>
+        <File path="src/matrix32/matrix_allocator.v" type="file.verilog" enable="1"/>
+        <File path="src/matrix32/shared_synth32.v" type="file.verilog" enable="1"/>
+        <File path="src/matrix32/matrix_expression.v" type="file.verilog" enable="1"/>
+        <File path="src/matrix32/matrix_grid_hdmi.v" type="file.verilog" enable="1"/>
+        <File path="src/matrix32/sample_source_mux.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_piano.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_glide.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_expression.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/touch_xy_view.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/strike_gain.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/mpr121_bus_scan.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_snapshot_cdc.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/touch_heatmap.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/i2c_reg.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/mpr121.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_map.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/led595.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_led.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_expr.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/touch_scope_hdmi.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/spectrum_scope_hdmi.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/video_timing_ctrl.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/gowin_pll_hdmi.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/dvi-tx/dvi_tx_top.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/dvi-tx/dvi_tx_tmds_enc.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/dvi-tx/dvi_tx_tmds_phy.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/dvi-tx/dvi_tx_clk_drv.v" type="file.verilog" enable="1"/>
+        <File path="src/audio/i2s_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/audio/pt8211_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/clock/reset_sync.v" type="file.verilog" enable="1"/>
+        <File path="src/key/key_filter.v" type="file.verilog" enable="1"/>
+        <File path="src/key/scan165.v" type="file.verilog" enable="1"/>
+        <File path="src/key/button_debounce.v" type="file.verilog" enable="1"/>
+        <File path="src/key/key_long.v" type="file.verilog" enable="1"/>
+        <File path="src/song/song_player.v" type="file.verilog" enable="1"/>
+        <File path="src/uart/uart_rx.v" type="file.verilog" enable="1"/>
+        <File path="src/uart/uart_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/uart/ble_link.v" type="file.verilog" enable="1"/>
+        <File path="src/uart/spec_snapshot.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_capture_uart.v" type="file.verilog" enable="1"/>
+        <File path="src/top_touch_capture.v" type="file.verilog" enable="1"/>
+        <File path="src/top_touch_patches.v" type="file.verilog" enable="1"/>
+        <File path="src/top_touch_performance.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_cover.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_detector.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_tracks.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_input.v" type="file.verilog" enable="1"/>
+        <File path="src/touch/touch_patch_frontend.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/adsr.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/div16.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/mix21.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/sine_rom.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/synth21.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/voice.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/piano_modal.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/piano_bank.v" type="file.verilog" enable="1"/>
+        <File path="src/synth/piano_config_rom.v" type="file.verilog" enable="1"/>
+        <File path="constraints/neo31005.cst" type="file.cst" enable="1"/>
+        <File path="constraints/audio.sdc" type="file.sdc" enable="1"/>
+        <File path="constraints/natural35_hdmi_capture.sdc" type="file.sdc" enable="1"/>
+    </FileList>
+</Project>

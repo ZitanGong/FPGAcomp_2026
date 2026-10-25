@@ -33,6 +33,10 @@
 
 ## 文件与启动
 
+- **Gowin 图形界面工程：仓库根目录 `fpga_v40.gprj`。下载/解压整个仓库后，用 Gowin IDE 的 File → Open 打开此文件。**
+- 配套配置：`impl/fpga_v40_process_config.json` 必须一起保留，不能仅复制 `.gprj`。其顶层为 `top_natural35_board`，器件为 `GW5AST-LV138PG484AC1/I0`，布局/布线选项为 4/0、Route_Maxfan=25。
+- 工程使用相对路径，包含 v40 的全部 92 个 HDL/约束条目；不使用旧工程的 `top` 顶层和旧 HDMI 约束。ROM 保持在根目录 `rom/`。
+- 已用本机 Gowin V1.9.12.03 原生 `open_project` 读取成功，并通过 `python tools/check_gui_project.py` 静态核对。未重新综合/布局布线、未进行图形界面点击验收，随附 v40 位流仍然时序不合格。
 - 固件：`artifacts/v40/synth_natural35_v40.fs`（未通过时序的研究位流）。
 - 原构建输入哈希、资源和普通时序报告：`artifacts/v40/build-result.json`、`.rpt.txt`、`.tr`。
 - 网页入口：`web/natural35.html`。

@@ -1,7 +1,8 @@
 __pycache__/
 *.pyc
 /sim_out/
-/impl/
+/impl/*
+!/impl/fpga_v40_process_config.json
 /android/build*/
 /android/debug.keystore
 *.gprj.user
