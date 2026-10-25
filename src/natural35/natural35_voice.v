@@ -1,5 +1,5 @@
 module natural35_voice #(
-    parameter OUTER_ADSR=0,parameter EXTERNAL_BEND=0,
+    parameter OUTER_ADSR=0,parameter EXTERNAL_BEND=0,parameter ENV_CFG_REGISTERED=0,
     parameter FILE = "rom/timbres4.hex",
     parameter PIANO_FILE = "rom/piano_modes.hex", parameter WAVE_COMPACT=0,
     parameter [15:0] NOTE_GAIN = 16'd32768,
@@ -109,21 +109,39 @@ module natural35_voice #(
     wire use_outer=OUTER_ADSR && physical_adsr;
     wire[15:0]gain_sel=timbre==2 ? KS_NOTE_GAIN : NOTE_GAIN;
     wire[15:0]env_sel=(timbre<2 || use_outer) ? adsr_env : 16'hffff;
-    wire[32:0]tracked_amp={1'b0,env_sel}*gain_sel+33'd16384;
+    reg[15:0]gain_q;reg envelope_used_q;
+    wire[15:0]env_retimed=envelope_used_q ? adsr_env : 16'hffff;
+    wire[32:0]tracked_amp={1'b0,env_retimed}*gain_q+33'd16384;
     reg[32:0]amp_wide;
     wire signed [33:0] pcm_rounded=prod+34'sd32768-(prod[33] ? 34'sd1 : 34'sd0);
     // Legacy piano banks remain in the original ROM for reproducibility.
     // Timbre 3 now takes its output from u_piano, not these periodic tables.
     wire [1:0] rom_bank=(timbre==2'd3 && KS_DELAY>=207) ? 2'd2 : timbre;
 
-    natural35_adsr u_env(clk,rst,ce,gate,a_n,d_n,s_lv,r_n,adsr_env,state,div_request,div_num,div_den,div_quo,div_rem);
+    // Sample all envelope controls on the original CE. Process one fabric
+    // clock later, then use the spare amplitude-pipeline slot. PCM/valid keep
+    // their original cycle, including changes immediately around CE.
+    reg env_ce,env_gate;
+    wire[63:0]env_cfg;
+    generate if(ENV_CFG_REGISTERED)begin: SHARED_ENV_CFG
+        assign env_cfg={a_n,d_n,s_lv,r_n};
+    end else begin: LOCAL_ENV_CFG
+        reg[63:0]cfg_q;
+        always @(posedge clk)if(rst)cfg_q<=0;else if(ce)cfg_q<={a_n,d_n,s_lv,r_n};
+        assign env_cfg=cfg_q;
+    end endgenerate
+    always @(posedge clk)begin
+        if(rst)begin env_ce<=0;env_gate<=0;end
+        else begin env_ce<=ce;if(ce)env_gate<=gate;end
+    end
+    natural35_adsr u_env(clk,rst,env_ce,env_gate,env_cfg[63:48],env_cfg[47:32],env_cfg[31:16],env_cfg[15:0],adsr_env,state,div_request,div_num,div_den,div_quo,div_rem);
     natural35_wave_rom #(.FILE(FILE),.AW(12),.COMPACT(WAVE_COMPACT)) u_rom(
         clk,v[0],{rom_bank,phase[31:22]},wave_attack,wave_body);
 
     always @(posedge clk) begin
         if (rst) begin
             pitch_product_q<=0; pitch_base_q<=0; organ_fcw_q<=0;
-            phase<=0; amp<=0; amp_wide<=0;body_delay<=0;
+            phase<=0; amp<=0; amp_wide<=0;body_delay<=0;gain_q<=0;envelope_used_q<=0;
             old_gate<=0; old_timbre<=0;
             wave_mix<=0; prod<=0;
             ks_ptr<=0; ks_read_ptr<=0; ks_fill_ptr<=0;
@@ -209,14 +227,13 @@ module natural35_voice #(
             end
 
             if (v[0]) begin
-                amp_wide <= tracked_amp;
-
+                gain_q<=gain_sel;envelope_used_q<=timbre<2 || use_outer;
             end
             if (v[1]) begin
-                amp<=amp_wide[30:15];
+                amp_wide<=tracked_amp;
                 body_delay <= wave_body;
             end
-            if (v[2]) wave_mix <= body_delay;
+            if (v[2])begin wave_mix<=body_delay;amp<=amp_wide[30:15];end
             if (v[3]) prod <= (timbre==2'd2 ? ks_out :
                               timbre==2'd3 ? piano_sample : wave_mix)
                               *$signed({1'b0,amp});

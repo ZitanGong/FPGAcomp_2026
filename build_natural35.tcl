@@ -3,6 +3,7 @@ set touch_performance_build 1
 set_device -name GW5AST-138B GW5AST-LV138PG484AC1/I0
 
 add_file src/natural35/natural35_activity.v
+add_file src/natural35/short_delay.v
 add_file src/natural35/natural35_adsr.v
 add_file src/natural35/natural35_audio_core.v
 add_file src/natural35/natural35_ble_link.v
@@ -108,7 +109,7 @@ if {[info exists touch_performance_build] && $touch_performance_build} {
 }
 set_option -verilog_std v2001
 if {[info exists touch_performance_build] && $touch_performance_build} {
-    set_option -output_base_name synth_natural35_v32
+    set_option -output_base_name synth_natural35_v40
 } elseif {[info exists touch_patch_build] && $touch_patch_build} {
     set_option -output_base_name synth21_touch_patches_v15
 } elseif {[info exists touch_capture_build] && $touch_capture_build} {

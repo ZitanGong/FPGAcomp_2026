@@ -292,7 +292,15 @@ default:reference_index=3;endcase end endfunction
                             widx<=16; sub<=0; ephase<=E_SWOUT;
                         end else begin
                             trigger<=new_note; frame_fcw<=act_fcw; accumulator<=0;
-                            if(new_note) begin
+                            state<=1;
+                        end
+                    end
+                    // Use the existing ROM wait cycle, not an additional state.
+                    // Controls remain sampled in state0; later mode iterations
+                    // visit state1 too, so update frame scalars only at index0.
+                    1: begin
+                        if(index==0) begin
+                            if(trigger) begin
                                 attack<=16'd1285; release_level<=32'hffff0000;
                                 release_left<=RELEASE_SAMPLES; frame_gain<=16'd1285;
                                 noise_lfsr<=16'hace1 ^ act_seed_delay;
@@ -304,7 +312,7 @@ default:reference_index=3;endcase end endfunction
                                 if(noise_lowpass>32767) frame_noise<=16'sh7fff;
                                 else if(noise_lowpass< -32768) frame_noise<=16'sh8000;
                                 else frame_noise<=noise_lowpass[15:0];
-                                if(act_gate) begin
+                                if(frame_gate) begin
                                     attack<=(attack>16'd64250)?16'hffff:attack+16'd1285;
                                     frame_gain<=(attack>16'd64250)?16'hffff:attack+16'd1285;
                                 end else if(release_left>1 && release_level>RELEASE_STEP) begin
@@ -315,10 +323,9 @@ default:reference_index=3;endcase end endfunction
                                     release_left<=0; release_level<=0; frame_gain<=0;
                                 end
                             end
-                            state<=1;
                         end
+                        state<=2;
                     end
-                    1: begin state<=2; end
                     2: begin
                         frequency_product<=frame_fcw*cfg[103:80];
                         phase_value<=trigger?cfg[135:104]:ctx_q[31:0];

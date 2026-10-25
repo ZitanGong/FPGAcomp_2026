@@ -11,6 +11,26 @@ task frames(input integer n);repeat(n)begin @(posedge dut.ce);@(negedge dut.ce);
 task commit;begin @(negedge dut.clk);update=1;@(negedge dut.clk);update=0;repeat(500)@(negedge dut.clk);end endtask
 always @(negedge dut.clk)if(!dut.rst && dut.valid)begin count=count+1;if(^dut.pcm===1'bx)$fatal(1,"unknown DAC sample");end
 reg[31:0]p;
+wire rb,rw,rs,rc,ru,ro,eb,ew,es,em,ec,eu,eo;
+pt8211_tx reference_dac(dut.clk,dut.rst,dut.dry_pcm,dut.dry_valid,rb,rw,rs,rc,ru,ro);
+i2s_tx reference_ext(dut.clk,dut.rst,dut.dry_pcm,dut.dry_valid,ec,eb,ew,es,em,eu,eo);
+integer dry_count=0,fx_count=0,fx_age=0,frame_age=0,max_fx_age=0;
+reg signed[15:0]expected_pcm;
+always @(negedge dut.clk)if(!dut.rst)begin
+ if(dut.ce)frame_age=0;else frame_age=frame_age+1;
+ if(dut.dry_valid)begin expected_pcm=dut.dry_pcm;dry_count=dry_count+1;fx_age=0;end
+ else fx_age=fx_age+1;
+ if(dut.valid)begin
+  fx_count=fx_count+1;
+  if(dut.pcm!==expected_pcm)$fatal(1,"FX bypass sample mismatch");
+  if(fx_age!=7)$fatal(1,"FX connection latency %0d",fx_age);
+  if(frame_age>=1024)$fatal(1,"FX deadline");
+  if(frame_age>max_fx_age)max_fx_age=frame_age;
+ end
+ if({rb,rw,rs}!=={dut.hp_bclk,dut.hp_ws,dut.hp_sd})$fatal(1,"onboard DAC frame changed");
+ if({eb,ew,es,em}!=={dut.ext_i2s_bclk,dut.ext_i2s_lrck,dut.ext_i2s_din,dut.ext_i2s_mclk})$fatal(1,"external DAC frame changed");
+ if(dut.u_fx.overrun)$fatal(1,"FX overrun");
+end
 initial begin
 force dut.display_points=points;force dut.patch_track_velocity={10{8'd128}};force dut.patch_done=update;
 $readmemh("rom/song_little_star.hex",dut.u_song0.mem);
@@ -51,6 +71,8 @@ if(dut.u_core.extra_gate!=0 || dut.matrix_requests!=0)$fatal(1,"pause left score
 command(8'h05,0,0);frames(3);release dut.full_song_raw;
 if(dut.u_core.extra_gate!=0)$fatal(1,"stop left extra voice on");
 if(dut.fault)$fatal(1,"audio fault");
+if(fx_count<1000 || dry_count-fx_count>1)$fatal(1,"FX dropped samples");
+$display("PASS FX integrated bypass: samples=%0d latest_valid_after_CE=%0d, both DAC serial streams exact",fx_count,max_fx_age);
 $display("PASS natural35 whole: UART four timbres,35 gates, 3/4/5x7, physical upward octave,3 extra score voices,pause/stop,valid DAC samples; frames=%0d",count);$finish;
 end
 initial begin #40000000;$fatal(1,"timeout");end

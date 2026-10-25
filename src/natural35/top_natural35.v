@@ -23,6 +23,15 @@ module top_natural35 #(
     wire clk,ce,valid,fault,rst;
     wire [20:0] keys;
     wire signed [15:0] pcm;
+    wire signed[15:0]dry_pcm;
+    wire dry_valid,fx_overrun;
+    wire fx_enable,fx_active;
+    wire[13:0]fx_delay,fx_active_delay;
+    wire[15:0]fx_feedback,fx_wet,fx_current_wet;
+    short_delay u_fx(.clk(clk),.rst(rst),.in_valid(dry_valid),.in_pcm(dry_pcm),
+        .enable(fx_enable),.delay_samples(fx_delay),.feedback(fx_feedback),.wet(fx_wet),
+        .out_pcm(pcm),.out_valid(valid),.overrun(fx_overrun),
+        .active(fx_active),.active_delay(fx_active_delay),.wet_current(fx_current_wet));
     wire signed[15:0]legacy_pcm,matrix_pcm;
     wire legacy_valid,matrix_valid,matrix_fault,legacy_fault;
     wire[1:0]matrix_layout;
@@ -78,15 +87,13 @@ assign legacy_natural_keys[34]=1'b0;
     wire matrix_active=MATRIX32 && !TOUCH_CAPTURE; // Layout is reset to 1; only 1..3 are accepted.
     wire matrix_expression_active=matrix_active && expression_mode && !(|matrix_remote);
     wire have_matrix_remote=|matrix_remote;
-    wire select_remote=matrix_active && have_matrix_remote;
-    wire select_local=matrix_active && !have_matrix_remote && !expression_mode;
-    wire select_score=select_local && auto_mode && song_sel;
-    wire select_legacy=select_local && !(auto_mode && song_sel) && (auto_mode || |remote_gate);
-    wire select_touch=select_local && !auto_mode && !(|remote_gate);
-    wire[34:0]matrix_requests=({35{select_remote}} & matrix_remote) |
-        ({35{select_score}} & full_song_gate[34:0]) |
-        ({35{select_legacy}} & legacy_natural_keys) |
-        ({35{select_touch}} & matrix_touch_keys);
+    // Preselect local data independently of the remote-key reduction.
+    // remote & (|remote) == remote: no reduction is needed on that data arm.
+    wire[34:0]local_requests=(auto_mode && song_sel)?full_song_gate[34:0]:
+        (auto_mode || |remote_gate)?legacy_natural_keys:matrix_touch_keys;
+    wire allow_local=!have_matrix_remote && !expression_mode;
+    wire[34:0]matrix_requests={35{matrix_active}} &
+        (matrix_remote | ({35{allow_local}} & local_requests));
     wire[34:0]matrix_display=matrix_expression_active?matrix_expr_keys:matrix_active?matrix_playing_keys:35'd0;
     function[5:0]pop32;input[31:0]bits;integer pb;begin pop32=0;for(pb=0;pb<32;pb=pb+1)pop32=pop32+bits[pb];end endfunction
     wire[5:0]matrix_count_tree[1:127];
@@ -102,11 +109,11 @@ assign legacy_natural_keys[34]=1'b0;
     reg[1:0]matrix_previous_layout=0;
     generate if(MATRIX32)begin: framed_audio_source
       sample_source_mux mux(.clk(clk),.rst(rst),.ce(ce),.select_matrix(matrix_expression_active),
-        .legacy_pcm(legacy_pcm),.legacy_valid(legacy_valid),.matrix_pcm(matrix_pcm),.matrix_valid(matrix_valid),.pcm(pcm),.valid(valid));
+        .legacy_pcm(legacy_pcm),.legacy_valid(legacy_valid),.matrix_pcm(matrix_pcm),.matrix_valid(matrix_valid),.pcm(dry_pcm),.valid(dry_valid));
     end else begin: direct_audio_source
-      assign pcm=legacy_pcm;assign valid=legacy_valid;
+      assign dry_pcm=legacy_pcm;assign dry_valid=legacy_valid;
     end endgenerate
-    assign fault=legacy_fault | (MATRIX32 && matrix_fault);
+    assign fault=legacy_fault | (MATRIX32 && matrix_fault) | fx_overrun;
     // 蓝牙/串口链路的命令与遥测连线
     wire        set_timbre_w, set_volume_w, set_song_w, song_val_w;
     wire        cmd_play_w, cmd_pause_w, cmd_stop_w;
@@ -400,7 +407,7 @@ assign legacy_natural_keys[34]=1'b0;
         end
     end
     natural35_audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/natural35_fcw.hex"),.VEL_EN(1),.WAVE_COMPACT(TOUCH_AUDIO),
-        .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(TOUCH_AUDIO),.TX_OVERRIDE(MATRIX32),
+        .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(TOUCH_AUDIO),.TX_OVERRIDE(1),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
         .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
         .extra_gate(full_song_gate[37:35]),.ext_gate(matrix_requests),.key_vel((|matrix_remote || auto_mode || |remote_gate)?{35{8'd128}}:matrix_touch_gain),
@@ -409,7 +416,7 @@ assign legacy_natural_keys[34]=1'b0;
         .cfg_we(pitch_idx<(TOUCH_AUDIO ? 4 : 21)),.cfg_idx(pitch_idx),.cfg_fcw(live_fcw),
         .shld(),.key_clk(),.bclk(hp_bclk),.lrck(hp_ws),.sd(hp_sd),
         .mclk(),.keys(keys),.pcm(legacy_pcm),.valid(legacy_valid),.ce(ce),.fault(legacy_fault),
-        .tx_override(MATRIX32!=0),.tx_pcm(pcm),.tx_valid(valid),.recent_activity(recent_activity));
+        .tx_override(1'b1),.tx_pcm(pcm),.tx_valid(valid),.recent_activity(recent_activity));
     wire [863:0] touch_delta;
     wire [1943:0] touch_raw_debug;
     wire [83:0] touch_raw_points;
@@ -521,6 +528,7 @@ assign legacy_natural_keys[34]=1'b0;
         assign set_expression_w=0;assign expression_val_w=0;
         assign matrix_layout=0;assign matrix_remote=0;
         assign demo_enable=0;assign demo_bend=0;
+        assign fx_enable=0;assign fx_delay=5127;assign fx_feedback=8192;assign fx_wet=8192;
         assign demo_a=0;assign demo_d=0;assign demo_s=0;assign demo_r=0;
         assign spec_idx_w=0;
         assign spec_req_w=0;
@@ -531,7 +539,9 @@ assign legacy_natural_keys[34]=1'b0;
             .reason(touch_reason),.fresh(touch_fresh),.points(touch_points),
             .raw_points(touch_raw_points),.notes(touch_notes),.mapping_update(touch_update));
     end else begin: performance_link
-    natural35_ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.MATRIX_EN(MATRIX32)) u_ble(
+    natural35_ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1)) u_ble(
+        .fx_enable(fx_enable),.fx_delay(fx_delay),.fx_feedback(fx_feedback),.fx_wet(fx_wet),
+        .stat_fx_active(fx_active),.stat_fx_delay(fx_active_delay),.stat_fx_wet(fx_current_wet),.stat_fx_overrun(fx_overrun),
         .clk(clk), .rst(rst),
         .uart_rx_i(uart_rx_pin), .uart_tx_o(uart_tx_pin),
         .set_timbre(set_timbre_w), .timbre_val(timbre_val_w),
@@ -551,6 +561,7 @@ assign legacy_natural_keys[34]=1'b0;
         .stat_expression(expression_enabled),.stat_expression_active(matrix_active?matrix_expression_active:expression_mode),
         .matrix_layout(matrix_layout),.matrix_remote(matrix_remote),.stat_matrix_layout(matrix_layout),
         .stat_matrix_active(matrix_active),.stat_matrix_keys(matrix_display),
+        .stat_matrix_playing(matrix_playing_keys),.stat_matrix_expression_keys(matrix_expr_keys),
         .stat_matrix_voices(matrix_voices),.stat_matrix_waiting(matrix_waiting)
     );
     end endgenerate

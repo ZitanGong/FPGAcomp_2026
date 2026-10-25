@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "label_proof": {
+    "passed": true,
+    "output": "PASS label equivalence cycles=200226\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-1022\\FPGAcomp_2026-10.19-\\sim_out\\v40-label-axis-split\\sim_out\\label-proof\\labels.sv:216: $finish called at 2002266 (1s)\n",
+    "inputs": {
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-1022\\FPGAcomp_2026-10.19-\\sim_out\\v38-short-delay\\src\\natural35\\natural35_scope_hdmi.v": "e1765dfafdaa063885194a4116b78bcf3ec05f75e32ae51c780bfad8ae8b625c",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-1022\\FPGAcomp_2026-10.19-\\sim_out\\v40-label-axis-split\\src\\natural35\\natural35_scope_hdmi.v": "9df7844b5ef6c00d565a695b0bf715cbeaf597108630653b68177848f31cf476"
+    }
+  },
+  "only_changed_input": "src/natural35/natural35_scope_hdmi.v",
+  "scope_sha256": "9df7844b5ef6c00d565a695b0bf715cbeaf597108630653b68177848f31cf476",
+  "unchanged_pipeline": true,
+  "grid_log": "PASS natural35 HDMI: 84 cells across 3/4/5-row layouts; lower-left is lowest\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp_2026-1022\\FPGAcomp_2026-10.19-\\sim_out\\v40-label-axis-split\\sim\\tb_natural35_hdmi.sv:20: $finish called at 20200000 (1ps)\n"
+}

@@ -2,7 +2,7 @@ param([Parameter(Mandatory=$true)][string]$SdkRoot,[Parameter(Mandatory=$true)][
 $ErrorActionPreference='Stop'
 $appRoot=$PSScriptRoot
 $projectRoot=Split-Path $appRoot -Parent
-$buildRoot=Join-Path $appRoot 'build-natural35-v32'
+$buildRoot=Join-Path $appRoot 'build-natural35-v38'
 $classRoot=Join-Path $buildRoot 'classes'
 $distRoot=Join-Path $appRoot 'dist'
 $env:JAVA_HOME=$JdkPath
@@ -44,14 +44,14 @@ if(-not(Test-Path -LiteralPath $key)){
  & (Join-Path $JdkPath 'bin/keytool.exe') -genkeypair -keystore $key -storepass android -alias androiddebugkey -keypass android -dname 'CN=Android Debug,O=Android,C=US' -validity 10000 -keyalg RSA -keysize 2048
  if($LASTEXITCODE -ne 0){throw 'Debug signing key generation failed'}
 }
-$apk=Join-Path $distRoot 'natural35-v32-debug.apk'
+$apk=Join-Path $distRoot 'natural35-v38-debug.apk'
 & (Join-Path $tools 'apksigner.bat') sign --ks $key --ks-pass pass:android --key-pass pass:android --out $apk $aligned
 if($LASTEXITCODE -ne 0){throw 'APK signing failed'}
 $signatureReport=@(& (Join-Path $tools 'apksigner.bat') verify --verbose $apk 2>&1)
 if($LASTEXITCODE -ne 0){throw 'APK signature verification failed'}
 Write-Output $signatureReport
 foreach($rel in $frozenInputs.Keys){if((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $projectRoot $rel)).Hash.ToLowerInvariant() -ne $frozenInputs[$rel]){throw "Input changed during APK build: $rel"}}
-$apkRecord=[ordered]@{passed=$true;hardware_tested=$false;min_sdk=26;target_sdk=35;apk='android/dist/natural35-v32-debug.apk';apk_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash.ToLowerInvariant();source_sha256=$frozenInputs;signature_report=($signatureReport -join "`n")}
+$apkRecord=[ordered]@{passed=$true;hardware_tested=$false;min_sdk=26;target_sdk=35;apk='android/dist/natural35-v38-debug.apk';apk_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash.ToLowerInvariant();source_sha256=$frozenInputs;signature_report=($signatureReport -join "`n")}
 $apkRecord | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $distRoot 'natural35-build-manifest.json') -Encoding UTF8
 Write-Output "Verified debug APK: $apk"
 Get-FileHash -Algorithm SHA256 -LiteralPath $apk

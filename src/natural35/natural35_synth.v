@@ -54,6 +54,8 @@ module natural35_synth #(
     reg [31:0] init_fcw [0:34];
     reg [31:0] fcw [0:34];
     wire [559:0] voices;
+    reg[63:0]env_cfg_q;
+    always @(posedge clk)if(rst)env_cfg_q<=0;else if(ce)env_cfg_q<={a_n,d_n,s_lv,r_n};
     wire[1215:0]tuned;wire bend_busy;
     generate if(FCW_WRITABLE==0)begin: SHARED_BEND
       natural38_bend_bank bend_bank(clk,rst,ce,pitch_bend,tuned,bend_busy);
@@ -251,13 +253,13 @@ default:ks_blend=13'd2048;endcase end endfunction
     natural35_divbank divs(clk,rst,div_req,div_num,div_den,div_quo,div_rem,div_overrun,ce);
     genvar g;
     generate for(g=0;g<35;g=g+1) begin: V
-        natural35_voice #(.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
+        natural35_voice #(.ENV_CFG_REGISTERED(1),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
                 .KS_DELAY(ks_delay(g)),.KS_BLEND(ks_blend(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
             .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),
             .timbre(timbre),.pitch_bend(FCW_WRITABLE==0?16'sd0:pitch_bend),.physical_adsr(physical_adsr),
             .fcw(FCW_WRITABLE==0?tuned[g*32+:32]:fcw[g]),.piano_in(piano_pcm[g*16 +: 16]),
-            .a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
+            .a_n(env_cfg_q[63:48]),.d_n(env_cfg_q[47:32]),.s_lv(env_cfg_q[31:16]),.r_n(env_cfg_q[15:0]),
             .pcm(voices[g*16 +: 16]),.valid(vv[g]),.div_request(div_req[g]),.div_num(div_num[g*16+:16]),.div_den(div_den[g*16+:16]),.div_quo(div_quo[g*16+:16]),.div_rem(div_rem[g*16+:16]));
     end endgenerate
     natural35_activity u_activity(.clk(clk),.rst(rst),.valid(vv[0]),.samples(voices),.volume(volume),.active(recent_activity));

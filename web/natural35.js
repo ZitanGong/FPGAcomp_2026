@@ -44,14 +44,16 @@
   }
   $('range').textContent=`左下 ${name(lo*7)} → 右上 ${name(hi*7+6)} · ${(hi-lo+1)}×7`;$('voiceLabel').textContent='当前按键 / 35声部';paint();
  }
- function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || Number($('timbre').value)>=2;$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();}
+ function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || Number($('timbre').value)>=2;$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();}
  function received(cmd,d){
+  if(cmd===0x87){root.EffectsControls?.received?.(d);return;}
   if(cmd===134){
    matrixReplySeen=true;
    if(!validMatrix(d)){
     capable=matrixCapable=false;requested=actual=0n;pointers.clear();heldTests.clear();
     $('voices').textContent=$('waiting').textContent='—';
-    $('state').textContent='未知矩阵协议：已禁用演奏控制并停止按键续传，请检查配套固件。';controls();return;
+    root.PerformanceControls?.reset?.();
+    $('state').textContent=`未知矩阵协议：收到版本 ${d[0]??'空'}、长度 ${d.length}、布局 ${d[1]??'空'}；本网页支持 v3/11字节、v4或v5/22字节，布局1–3。演奏已禁用，请检查网页/APK与固件是否配套。`;controls();return;
    }
   }
   if(cmd===129 && d.length===8){legacyStatus=d.slice();$('expression').checked=!!(d[5]&4);$('volume').value=d[1];$('volumeValue').textContent=d[1];if(actualLayout===0){$('timbre').value=String(d[0]);$('voices').textContent=d[2];}if(capable && !matrixCapable)controls();}
@@ -74,13 +76,14 @@
  function publish(){paint();if(linked && capable){if(actualLayout===0)send(CMD.GATE21,maskBytes(legacyMask(requested)).slice(0,3));else send(CMD.GATE,maskBytes(requested));}}
  function updatePointers(){requested=0n;for(const n of pointers.values())requested|=1n<<BigInt(n);for(const mask of heldTests.values())requested|=mask;publish();}
  function release(){pointers.clear();heldTests.clear();requested=0n;publish();}
- function disconnected(reason){record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
+ function disconnected(reason){record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
  function connected(label){
   connectedAt=Date.now();lastRx=0;rxBytes=txBytes=0;record('connected',{label});
   root.PerformanceControls?.reset?.();
   linked=true;capable=false;matrixCapable=false;legacyStatus=null;matrixReplySeen=false;
   $('connection').textContent=label;$('state').textContent='链路已连通，等待固件能力确认…';controls();
-  send(CMD.STATUS);send(0x41);
+  root.EffectsControls?.reset?.();
+  send(CMD.STATUS);send(0x41);if(!mock)send(0x44);
   timeout=setTimeout(()=>{
    if(!linked || matrixCapable)return;
    if(false){
@@ -135,5 +138,6 @@
  $('playFullScore').onclick=()=>{release();send(6,[1]);send(3);log('请求播放完整原调曲谱（需配套 v23 位流）');};
  $('stopScore').onclick=()=>{release();send(5);};
  root.PerformanceControls.mount({send,release,hold,linked:()=>linked,mock:()=>mock,timbre:()=>Number($('timbre').value),expression:()=>$('expression').checked});
+ root.EffectsControls.mount({send,linked:()=>linked,mock:()=>mock});
  build(1);controls();
 })(typeof globalThis!=='undefined'?globalThis:this);

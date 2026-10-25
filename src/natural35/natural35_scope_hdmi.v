@@ -310,22 +310,31 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
         end
     end
 
-    integer label_i;
-    reg [13:0] label_x;
-    reg label_on;
-
-    always @* begin
-        label_on = 1'b0;
-        label_x = X_START;
-        for(label_i=0; label_i<35; label_i=label_i+1) begin
-            label_x = X_START + label_i * BAR_PITCH + 14'd3;
-            if(digit_pixel(freq_digit(label_i, 2'd0), draw_x, draw_y, label_x, LABEL_Y) ||
-               digit_pixel(freq_digit(label_i, 2'd1), draw_x, draw_y, label_x + 14'd6, LABEL_Y) ||
-               digit_pixel(freq_digit(label_i, 2'd2), draw_x, draw_y, label_x + 14'd12, LABEL_Y) ||
-               digit_pixel(freq_digit(label_i, 2'd3), draw_x, draw_y, label_x + 14'd18, LABEL_Y))
-                label_on = 1'b1;
+    // Split horizontal constant glyph lookup from vertical row selection.
+    // Unlike v39, pixel_y does not traverse a complete glyph decoder before
+    // the draw register boundary. Each column stores seven possible rows;
+    // draw_y selects the matching row on the original label_on_q cycle.
+    wire [34:0] label_columns;
+    genvar label_col, label_row, label_digit, label_bit;
+    generate for(label_col=0; label_col<35; label_col=label_col+1) begin: LABEL
+        localparam [13:0] LX = X_START + label_col * BAR_PITCH + 14'd3;
+        wire [6:0] selected_row;
+        for(label_row=0;label_row<7;label_row=label_row+1) begin: ROW
+            wire [19:0] horizontal_hits;
+            for(label_digit=0;label_digit<4;label_digit=label_digit+1) begin: DIGIT
+                localparam [4:0] BITS = digit_row(freq_digit(label_col,label_digit),label_row);
+                for(label_bit=0;label_bit<5;label_bit=label_bit+1) begin: BIT
+                    localparam [13:0] PX = LX + label_digit*6 + label_bit;
+                    assign horizontal_hits[label_digit*5+label_bit] = BITS[4-label_bit] && (pixel_x==PX);
+                end
+            end
+            reg horizontal_q;
+            always @(posedge pixel_clk) horizontal_q <= |horizontal_hits;
+            assign selected_row[label_row] = horizontal_q && (draw_y==LABEL_Y+label_row);
         end
-    end
+        assign label_columns[label_col] = |selected_row;
+    end endgenerate
+    wire label_on = |label_columns;
 
     wire in_panel = (draw_x >= PANEL_X0) && (draw_x < PANEL_X1) &&
                     (draw_y >= PANEL_Y0) && (draw_y < PANEL_Y1);
