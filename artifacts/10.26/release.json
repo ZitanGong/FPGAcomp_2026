@@ -1,0 +1,52 @@
+{
+  "source_commit": "c38ec771c0b6985001e5b641bfb8779c413d95fb",
+  "device": "GW5AST-LV138PG484AC1/I0",
+  "top": "top_natural35_board",
+  "build_report_time": "2026-10-26T16:22:59+08:00",
+  "bitstream_source": "impl/pnr/synth_natural35_v40.fs",
+  "bitstream_generated_by_this_upload": false,
+  "hardware_tested_by_assistant": false,
+  "timing": {
+    "setup_min_ns": 0.011,
+    "hold_min_ns": 0.181,
+    "pulse_min_ns": 3.879,
+    "setup_violated_endpoints": 0,
+    "hold_violated_endpoints": 0
+  },
+  "resources": {
+    "CLS": [
+      62059,
+      69120
+    ],
+    "BSRAM": [
+      246,
+      340
+    ],
+    "DSP": [
+      167,
+      298
+    ]
+  },
+  "files": {
+    "synth_natural35_v40.fs": {
+      "bytes": 42340874,
+      "sha256": "f55b49116b07882a51bb44d958d8a802362eb9b07d4d704dd47f261cbde6908e"
+    },
+    "synth_natural35_v40.rpt.txt": {
+      "bytes": 88754,
+      "sha256": "66c364cd7b647a3dbbe7a9c51f9d671c61e39df0d897d7304426931175122e10"
+    },
+    "synth_natural35_v40.tr": {
+      "bytes": 265249,
+      "sha256": "f7ea6fcaef7cd71f4f88a0608f57ff74478fae2f404d2a03f34c543a92adf770"
+    }
+  },
+  "engineering_audit": {
+    "project_entries": 97,
+    "required_inputs": 167,
+    "rom_files": 64,
+    "missing_required_files": [],
+    "missing_validation_inputs": [],
+    "web_assets_checked": 11
+  }
+}
