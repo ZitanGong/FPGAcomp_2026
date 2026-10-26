@@ -13,7 +13,8 @@ module natural35_ble_link #(
     // 频谱遥测帧率（帧/秒）。21 字节一帧，10 Hz 在 BLE 4.2 上约占三成带宽。
     parameter integer SPEC_HZ = 10,
     parameter integer GATE_TIMEOUT_MS = 750,
-    parameter EXPRESSION_EN=0, parameter MATRIX_EN=0, parameter SPLIT_MATRIX_TELEMETRY=0, parameter FX_EN=0
+    parameter EXPRESSION_EN=0, parameter MATRIX_EN=0, parameter SPLIT_MATRIX_TELEMETRY=0, parameter FX_EN=0,
+    parameter REVERB_EN=0
 )(
     input  clk,
     input  rst,
@@ -60,7 +61,9 @@ module natural35_ble_link #(
     input[34:0]stat_matrix_playing,stat_matrix_expression_keys,
     output reg fx_enable,output reg[13:0]fx_delay,
     output reg[15:0]fx_feedback,fx_wet,
-    input stat_fx_active,stat_fx_overrun,input[13:0]stat_fx_delay,input[15:0]stat_fx_wet
+    input stat_fx_active,stat_fx_overrun,input[13:0]stat_fx_delay,input[15:0]stat_fx_wet,
+    output reg rv_enable,output reg[15:0]rv_wet,
+    input stat_rv_active,stat_rv_overrun,input[15:0]stat_rv_wet
 );
     // V27_TELEMETRY_BEGIN
     reg[46:0]matrix_meta_s1,matrix_meta_s2;
@@ -215,6 +218,7 @@ module natural35_ble_link #(
     reg[GATE_BITS-1:0]matrix_lease;
     reg matrix_pulse,req_matrix,take_matrix;
     reg fx_pulse,req_fx,take_fx;
+    reg rv_pulse,req_rv,take_rv;
     wire[15:0]fx_u16={rx_data[7:0],rx_data[15:8]};
 
     // 请求寄存器统一由“遥测节拍”那一段驱动，命令段只产生单拍脉冲，
@@ -227,6 +231,7 @@ module natural35_ble_link #(
         if (rst) begin
             matrix_layout<=1;matrix_remote<=0;matrix_lease<=0;matrix_pulse<=0;
             fx_enable<=0;fx_delay<=5127;fx_feedback<=8192;fx_wet<=8192;fx_pulse<=0;
+            rv_enable<=0;rv_wet<=8192;rv_pulse<=0;
             demo_enable<=0;demo_bend<=0;demo_a<=256;demo_d<=5127;demo_s<=32768;demo_r<=10254;
             set_expression<=0;expression_val<=0;
             set_timbre <= 1'b0; set_volume <= 1'b0;
@@ -238,6 +243,7 @@ module natural35_ble_link #(
         end else begin
             matrix_pulse<=0;
             fx_pulse<=0;
+            rv_pulse<=0;
             if(matrix_lease!=0)begin
                 matrix_lease<=matrix_lease-1'b1;
                 if(matrix_lease==1)matrix_remote<=0;
@@ -253,6 +259,9 @@ module natural35_ble_link #(
             ping_pulse <= 1'b0; status_pulse <= 1'b0; spec_pulse <= 1'b0;
             if (rx_exec) begin
                 case (rx_cmd)
+                    8'h2c:if(REVERB_EN && rx_len==1 && d0<2)begin rv_enable<=d0[0];rv_pulse<=1;end
+                    8'h2d:if(REVERB_EN && rx_len==2 && fx_u16<=32768)begin rv_wet<=fx_u16;rv_pulse<=1;end
+                    8'h45:if(REVERB_EN && rx_len==0)rv_pulse<=1;
                     8'h28:if(FX_EN && rx_len==1 && d0<2)begin fx_enable<=d0[0];fx_pulse<=1;end
                     8'h29:if(FX_EN && rx_len==2 && fx_u16>=1 && fx_u16<=12817)begin fx_delay<=fx_u16[13:0];fx_pulse<=1;end
                     8'h2a:if(FX_EN && rx_len==2 && fx_u16<=24576)begin fx_feedback<=fx_u16;fx_pulse<=1;end
@@ -339,6 +348,7 @@ module natural35_ble_link #(
             st_cnt <= ST_PERIOD[24:0] - 1'b1;
             req_matrix<=0;
             req_fx<=0;
+            req_rv<=0;
             matrix_prev<=0;matrix_gap<=0;matrix_prev_mode<=0;
             pg_cnt <= PG_PERIOD[24:0] - 1'b1;
             keys_prev <= 21'd0; key_gap <= 21'd0;
@@ -347,6 +357,7 @@ module natural35_ble_link #(
         end else begin
             req_matrix<=MATRIX_EN && ((req_matrix && !take_matrix) || matrix_pulse || st_cnt==0);
             req_fx<=FX_EN && ((req_fx && !take_fx) || fx_pulse || st_cnt==0);
+            req_rv<=REVERB_EN && ((req_rv && !take_rv) || rv_pulse || st_cnt==0);
             if(matrix_gap!=0)matrix_gap<=matrix_gap-1'b1;
             if(MATRIX_EN && matrix_gap==0 && (matrix_prev!=tele_keys || matrix_prev_mode!={tele_active,tele_layout}))begin
                 matrix_prev<=tele_keys;matrix_prev_mode<={tele_active,tele_layout};
@@ -437,7 +448,7 @@ module natural35_ble_link #(
 
     // --------------------------------------------------------- 发帧引擎
     localparam FK_PONG = 3'd0, FK_STATUS = 3'd1, FK_KEY = 3'd2,
-               FK_PROG = 3'd3, FK_SPEC = 3'd4, FK_MATRIX=3'd5, FK_FX=3'd6;
+               FK_PROG = 3'd3, FK_SPEC = 3'd4, FK_MATRIX=3'd5, FK_FX=3'd6, FK_RV=3'd7;
     localparam TS_IDLE = 2'd0, TS_LOAD = 2'd1, TS_WAIT = 2'd2;
 
     reg [1:0]  ts;
@@ -449,8 +460,9 @@ module natural35_ble_link #(
     reg        tx_wait_seen;
     reg [13:0] tx_wait_cnt;
 
-    wire tx_pending = req_pong | req_status | req_key | req_prog | req_spec | req_matrix | req_fx;
+    wire tx_pending = req_pong | req_status | req_key | req_prog | req_spec | req_matrix | req_fx | req_rv;
     reg[111:0]fx_snapshot;
+    reg[63:0]rv_snapshot;
     reg[175:0]matrix_snapshot;
 
     // 频谱帧第 i 个数据字节取自快照缓冲。
@@ -473,6 +485,7 @@ module natural35_ble_link #(
                 end else begin
                     case (tx_kind)
                         FK_FX:cur=fx_snapshot[(tx_idx-3)*8+:8];
+                        FK_RV:cur=rv_snapshot[(tx_idx-3)*8+:8];
                         FK_MATRIX:cur=matrix_snapshot[(tx_idx-3)*8+:8];
                         FK_PONG: case (tx_idx - 7'd3)
                             4'd0: cur = 8'h01;      // 协议版本
@@ -517,6 +530,7 @@ module natural35_ble_link #(
             ts <= TS_IDLE; tx_start <= 1'b0;
             take_matrix<=0;matrix_snapshot<=0;
             take_fx<=0;fx_snapshot<=0;
+            take_rv<=0;rv_snapshot<=0;
             tx_idx <= 7'd0; crc_acc <= 8'd0; tx_wait_seen <= 1'b0;
             tx_kind <= FK_STATUS; tx_cmd_r <= 8'h00; tx_len_r <= 8'd0;
             tx_wait_cnt <= 14'd0;
@@ -526,6 +540,7 @@ module natural35_ble_link #(
             tx_start <= 1'b0;
             take_matrix<=0;
             take_fx<=0;
+            take_rv<=0;
             take_pong <= 1'b0; take_status <= 1'b0;
             take_key <= 1'b0; take_prog <= 1'b0; take_spec <= 1'b0;
             case (ts)
@@ -542,6 +557,10 @@ module natural35_ble_link #(
                         tx_kind<=FK_FX;tx_cmd_r<=8'h87;tx_len_r<=14;take_fx<=1;
                         fx_snapshot<={stat_fx_wet,2'd0,stat_fx_delay,fx_wet,fx_feedback,2'd0,fx_delay,
                             6'd0,stat_fx_overrun,stat_fx_active,7'd0,fx_enable,8'h03,8'd1};
+                    end else if(req_rv)begin
+                        tx_kind<=FK_RV;tx_cmd_r<=8'h88;tx_len_r<=8;take_rv<=1;
+                        rv_snapshot<={stat_rv_wet,rv_wet,6'd0,stat_rv_overrun,stat_rv_active,
+                            7'd0,rv_enable,8'd1,8'd1};
                     end else if (req_status) begin
                         tx_kind <= FK_STATUS; tx_cmd_r <= 8'h81; tx_len_r <= 8'd8;
                         take_status <= 1'b1;

@@ -44,8 +44,9 @@
   }
   $('range').textContent=`左下 ${name(lo*7)} → 右上 ${name(hi*7+6)} · ${(hi-lo+1)}×7`;$('voiceLabel').textContent='当前按键 / 35声部';paint();
  }
- function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || Number($('timbre').value)>=2;$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();}
+ function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || Number($('timbre').value)>=2;$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();root.ReverbControls?.refresh?.();}
  function received(cmd,d){
+  if(cmd===0x88){root.ReverbControls?.received?.(d);return;}
   if(cmd===0x87){root.EffectsControls?.received?.(d);return;}
   if(cmd===134){
    matrixReplySeen=true;
@@ -58,7 +59,7 @@
   }
   if(cmd===129 && d.length===8){legacyStatus=d.slice();$('expression').checked=!!(d[5]&4);$('volume').value=d[1];$('volumeValue').textContent=d[1];if(actualLayout===0){$('timbre').value=String(d[0]);$('voices').textContent=d[2];}if(capable && !matrixCapable)controls();}
   if(cmd===130 && d.length===3 && actualLayout===0){actual=legacyMask(readMask(d),true);paint();}
-  if(cmd===134 && validMatrix(d)){capable=true;matrixCapable=true;const changed=actualLayout!==d[1];actualLayout=d[1];if(actualLayout!==0){actual=readMask(d,6);$('voices').textContent=d[4];}else if(changed)actual=0n;$('layout').value=String(actualLayout);$('timbre').value=String(d[3]);$('waiting').textContent=actualLayout===0?0:d[5];$('state').textContent=actualLayout===0?'原21键引擎：钢琴/拨弦保持原模型；也可选正弦/风琴。':!(d[2]&1)?'等待五八度引擎。':d[2]&2?'连续模式：横向滑音，上移升八度；高亮为目标音高最近的白键。':'自然音白键：四种音色；实体板及屏幕左下角最低音。';if(changed){requested=0n;pointers.clear();heldTests.clear();build(actualLayout);}controls();root.PerformanceControls?.received?.(d);if(timeout){clearTimeout(timeout);timeout=null;}}
+  if(cmd===134 && validMatrix(d)){capable=true;matrixCapable=true;const changed=actualLayout!==d[1];actualLayout=d[1];if(actualLayout!==0){actual=readMask(d,6);$('voices').textContent=d[4];}else if(changed)actual=0n;$('layout').value=String(actualLayout);$('timbre').value=String(d[3]);$('waiting').textContent=actualLayout===0?0:d[5];$('state').textContent=actualLayout===0?'原21键引擎：钢琴/拨弦保持原模型；也可选正弦/风琴。':!(d[2]&1)?'等待五八度引擎。':d[2]&2?'连续模式：横向连续滑音（含半音）；纵向锁定起音八度。高亮仅指示邻近白键。':'自然音白键：四种音色；实体板及屏幕左下角最低音。';if(changed){requested=0n;pointers.clear();heldTests.clear();build(actualLayout);}controls();root.PerformanceControls?.received?.(d);if(timeout){clearTimeout(timeout);timeout=null;}}
  }
  const parser=new Parser(received);
  function simulate(cmd,d){
@@ -76,14 +77,14 @@
  function publish(){paint();if(linked && capable){if(actualLayout===0)send(CMD.GATE21,maskBytes(legacyMask(requested)).slice(0,3));else send(CMD.GATE,maskBytes(requested));}}
  function updatePointers(){requested=0n;for(const n of pointers.values())requested|=1n<<BigInt(n);for(const mask of heldTests.values())requested|=mask;publish();}
  function release(){pointers.clear();heldTests.clear();requested=0n;publish();}
- function disconnected(reason){record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
+ function disconnected(reason){record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
  function connected(label){
   connectedAt=Date.now();lastRx=0;rxBytes=txBytes=0;record('connected',{label});
   root.PerformanceControls?.reset?.();
   linked=true;capable=false;matrixCapable=false;legacyStatus=null;matrixReplySeen=false;
   $('connection').textContent=label;$('state').textContent='链路已连通，等待固件能力确认…';controls();
-  root.EffectsControls?.reset?.();
-  send(CMD.STATUS);send(0x41);if(!mock)send(0x44);
+  root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();
+  send(CMD.STATUS);send(0x41);if(!mock){send(0x44);send(0x45);}
   timeout=setTimeout(()=>{
    if(!linked || matrixCapable)return;
    if(false){
@@ -139,5 +140,6 @@
  $('stopScore').onclick=()=>{release();send(5);};
  root.PerformanceControls.mount({send,release,hold,linked:()=>linked,mock:()=>mock,timbre:()=>Number($('timbre').value),expression:()=>$('expression').checked});
  root.EffectsControls.mount({send,linked:()=>linked,mock:()=>mock});
+ root.ReverbControls.mount({send,linked:()=>linked,mock:()=>mock});
  build(1);controls();
 })(typeof globalThis!=='undefined'?globalThis:this);

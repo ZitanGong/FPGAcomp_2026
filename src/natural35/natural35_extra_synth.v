@@ -3,7 +3,7 @@ module natural35_extra_synth #(
     parameter FILE = "rom/timbres4.hex",
     parameter NOTES = "rom/natural35_extra_fcw.hex",
     parameter SHIFT = 5, parameter GAIN=1, parameter VEL_EN=0, parameter WAVE_COMPACT=0,
-    parameter EXTERNAL_PIANO=0, parameter FCW_WRITABLE=21, parameter PIANO_FIXED_FCW=0
+    parameter EXTERNAL_PIANO=0, parameter FCW_WRITABLE=21, parameter PIANO_FIXED_FCW=0,parameter WAVE_SHARED=1
 )(
     input clk, input rst, input ce, input [2:0] keys,
     input [1:0] timbre, input [2:0] volume,
@@ -176,16 +176,25 @@ default:ks_blend=13'd2048;endcase end endfunction
     wire[559:0]all_quo,all_rem;
     assign div_quo=all_quo[47:0];assign div_rem=all_rem[47:0];
     natural35_divbank divs(clk,rst,{32'd0,div_req},{512'd0,div_num},{512'd0,div_den},all_quo,all_rem,div_overrun,ce);
+    wire[2:0]wave_en;wire[35:0]wave_addr;wire[47:0]wave_data;
+    generate if(WAVE_SHARED)begin: WAVE_PAIRS
+        natural35_wave_pair rom(.clk(clk),.en_a(wave_en[0]),.en_b(wave_en[1]),
+            .addr_a(wave_addr[11:0]),.addr_b(wave_addr[23:12]),.q_a(wave_data[15:0]),.q_b(wave_data[31:16]));
+        assign wave_data[47:32]=16'd0;
+    end else begin: SEPARATE_WAVES
+        assign wave_data=0;
+    end endgenerate
     genvar g;
     generate for(g=0;g<3;g=g+1) begin: V
-        natural35_voice #(.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(EXTERNAL_BEND),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
+        natural35_voice #(.EXTERNAL_WAVE(WAVE_SHARED && g<2),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(EXTERNAL_BEND),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
                 .KS_DELAY(ks_delay(g)),.KS_BLEND(ks_blend(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
             .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),
             .timbre(timbre),.pitch_bend(EXTERNAL_BEND?16'sd0:pitch_bend),.physical_adsr(physical_adsr),
             .fcw(EXTERNAL_BEND?tuned_fcw[g*32+:32]:fcw[g]),.piano_in(piano_pcm[g*16 +: 16]),
             .a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
-            .pcm(voices[g*16 +: 16]),.valid(vv[g]),.div_request(div_req[g]),.div_num(div_num[g*16+:16]),.div_den(div_den[g*16+:16]),.div_quo(div_quo[g*16+:16]),.div_rem(div_rem[g*16+:16]));
+            .pcm(voices[g*16 +: 16]),.valid(vv[g]),.div_request(div_req[g]),.div_num(div_num[g*16+:16]),.div_den(div_den[g*16+:16]),.div_quo(div_quo[g*16+:16]),.div_rem(div_rem[g*16+:16]),
+            .wave_en(wave_en[g]),.wave_addr(wave_addr[g*12+:12]),.wave_in(wave_data[g*16+:16]));
     end endgenerate
     assign samples=voices;assign sample_valid=vv[0];assign clip=div_overrun;
 endmodule

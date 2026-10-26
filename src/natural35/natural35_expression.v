@@ -7,19 +7,20 @@ module natural35_expression(
     input [209:0] points,input [79:0] track_velocity,
     output reg [3:0] gate,output reg [127:0] target,
     output reg [31:0] velocity,output reg busy,output reg done,
-    output reg overrun,input[1:0]layout,output reg[34:0]display_keys,output[23:0]voice_notes
+    output reg overrun,input[1:0]layout,output reg[34:0]display_keys,output[23:0]voice_notes,
+    output reg[83:0]voice_points
 );
     localparam IDLE=0,KEEP=1,ALLOC=2,READ_POINT=3,READ_POS=4,
-        PITCH=5,OCTAVE=6,READ_FCW=7,STORE=8,PUBLISH=9,SUM_PITCH=10,CLAMP_PITCH=11;
+        PITCH=5,OCTAVE=6,READ_FCW=7,STORE=8,PUBLISH=9,CLAMP_PITCH=11;
     reg [4:0] state;reg[3:0]scan;
-    reg [12:0] y_rom[0:1023] /* synthesis syn_romstyle="block_rom" */;
-    reg [12:0] y_q;
+    reg [1:0] slot;
+    wire [10:0] position;
     reg signed[14:0]filtered[0:3];
-    reg[12:0]start_x[0:3],start_y[0:3],centre_x[0:3],centre_y[0:3];
-    reg[8:0]before_x[0:3],after_x[0:3];reg[3:0]absolute_x,absolute_y;
-    reg axis;reg[12:0]a_coord,a_start,a_centre,interval_before,interval_after;
+    reg[12:0]start_x[0:3],centre_x[0:3],centre_y[0:3];
+    reg[8:0]before_x[0:3],after_x[0:3];reg[3:0]absolute_x;
+    reg[12:0]a_coord,a_start,a_centre,interval_before,interval_after;
     reg signed[14:0]lower_bound,upper_bound;reg direction;
-    reg[12:0]distance_q,denominator,remainder,axis_value,x_value;
+    reg[12:0]distance_q,denominator,remainder,axis_value;
     reg[23:0]numerator,quotient;reg[4:0]divide_bit;
     reg signed[14:0]desired_q;
     wire[12:0]x_pitch=position<128?13'd0:position>1536?13'd1408:{2'b0,position}-13'd128;
@@ -30,17 +31,11 @@ module natural35_expression(
         step_before=(col==0 || col==3)?9'd128:9'd256;end endfunction
     function[8:0]step_after;input[2:0]col;begin
         step_after=(col==2 || col==6)?9'd128:9'd256;end endfunction
-    reg [9:0] held_y[0:3];
-    wire signed[10:0] y_change=$signed({1'b0,point_q[9:0]})-$signed({1'b0,held_y[slot]});
-    wire[9:0] stable_y=(new_voice[slot] || point_q[9:0]==57 || point_q[9:0]==172 || point_q[9:0]==288 || point_q[9:0]==403 || point_q[9:0]==518 || y_change>1 || y_change< -1)?point_q[9:0]:held_y[slot];
-    initial $readmemh("rom/natural35_y_pitch.hex",y_rom);
-    always @(posedge clk) y_q<=y_rom[stable_y];
     wire signed [14:0] error_pitch=desired_q-filtered[slot];
     // <= 2.35 cents is held. Small motion gets half-error smoothing;
     // > 25 cents goes directly to the sample-rate interpolator.
     wire signed [14:0] filtered_next=(desired_q[6:0]==0 || error_pitch>32 || error_pitch< -32)?desired_q:
         (error_pitch>3 || error_pitch< -3)?filtered[slot]+(error_pitch>>>1):filtered[slot];
-    reg [1:0] slot;
     reg [209:0] snapshot;
     reg [79:0] velocity_snapshot;
     wire [20:0] point[0:9];
@@ -61,9 +56,6 @@ module natural35_expression(
     reg [3:0] track[0:3];
     reg [3:0] live,new_voice,reuse_ready;
     reg [9:0] used;
-    reg [12:0] anchor_pitch[0:3];
-    reg [10:0] anchor_position[0:3];
-    reg[10:0]held_position[0:3];reg[2:0]anchor_row[0:3],held_row[0:3];
     reg[1:0]last_layout;
     reg[5:0]note_index[0:3];integer dk;
     assign voice_notes={note_index[3],note_index[2],note_index[1],note_index[0]};
@@ -77,7 +69,7 @@ module natural35_expression(
     reg [31:0] octave_rom[0:2047] /* synthesis syn_romstyle="block_rom" */;
     reg [10:0] position_q,octave_address;
     reg [31:0] octave_q;
-    reg [12:0] pitch_q;reg signed[14:0]anchor_delta,row_delta,moving_q;reg[10:0]pos_delta;
+    reg [12:0] pitch_q;reg signed[14:0]moving_q;
     reg [2:0] octave_shift;
     initial begin
         $readmemh("rom/expression_position_v19.hex",position_rom);
@@ -98,26 +90,10 @@ module natural35_expression(
     wire[2:0]raw_row=layout==2 ? (point_q[9:0]<144?0:point_q[9:0]<288?1:point_q[9:0]<432?2:3) :
       layout==1 ? (point_q[9:0]<116?0:point_q[9:0]<231?1:point_q[9:0]<346?2:point_q[9:0]<461?3:4) :
       (point_q[9:0]<192?0:point_q[9:0]<384?1:2);
-    function[12:0]edge5;input[3:0]v;begin case(v)
-      0:edge5=0;1:edge5=115;2:edge5=230;3:edge5=345;4:edge5=460;default:edge5=576;endcase end endfunction
-    wire[12:0]rr={10'd0,held_row[slot]},rn=rr+13'd1;
-    wire[12:0]row_top=layout==2 ? (rr<<7)+(rr<<4) : layout==1 ? edge5({1'b0,held_row[slot]}) : (rr<<7)+(rr<<6);
-    wire[12:0]row_bottom=layout==2 ? (rn<<7)+(rn<<4) : layout==1 ? edge5({1'b0,held_row[slot]}+4'd1) : (rn<<7)+(rn<<6);
-    wire[2:0]row=point_q[9:0]+13'd6>=row_top && point_q[9:0]<row_bottom+6 ? held_row[slot] : raw_row;
     wire[5:0]row_note=layout==2?{raw_row,3'd0}:layout==1?(6'd48-({raw_row,3'd0}+{raw_row,2'd0})):({raw_row,3'd0}+{raw_row,2'd0});
     wire[5:0]onset_note=row_note+(layout==2?{1'b0,point_q[19:17]}:layout==1?semitone(x7[12:10]):semitone(x7[12:10]));
-    wire[12:0]gx=x7;
-    wire[10:0]position=layout==2 ? {1'b0,point_q[19:10]}+11'd128 : layout==1 ? position_q : position_q;
-    wire signed[12:0]position_change=$signed({2'b0,position})-$signed({2'b0,held_position[slot]});
-    // Schmitt deadband in logarithmic pitch units (~4.7 cents), followed by
-    // the existing sample-rate smoother. It does not continuously change gain.
-    wire[10:0]stable_position=(position_change>6 || position_change< -6)?position:held_position[slot];
-    wire signed[4:0]row_change=$signed({2'b0,row})-$signed({2'b0,anchor_row[slot]});
-    wire signed[14:0]row_ext={{10{row_change[4]}},row_change};
-    wire signed[14:0]row_pitch=layout==2?(row_ext<<<10):layout==1?-((row_ext<<<10)+(row_ext<<<9)):((row_ext<<<10)+(row_ext<<<9));
+    assign position=layout==2 ? {1'b0,point_q[19:10]}+11'd128 : position_q;
     wire[12:0]limit_pitch=layout==2?3968:layout==1?7552:4480;
-    wire signed [14:0] moving_pitch=$signed({2'b00,anchor_pitch[slot]})
-        +$signed({4'b0000,stable_position})-$signed({4'b0000,anchor_position[slot]})+row_pitch;
     wire [2:0] free_slot=!live[0] && reuse_ready[0] ? 0 :
         !live[1] && reuse_ready[1] ? 1 : !live[2] && reuse_ready[2] ? 2 :
         !live[3] && reuse_ready[3] ? 3 : 4;
@@ -188,14 +164,14 @@ default:white_index=34;endcase end endfunction
         if(rst || !enable || layout!=last_layout)begin
             last_layout<=layout;
             state<=IDLE;scan<=0;slot<=0;snapshot<=0;velocity_snapshot<=0;
-            gate<=0;target<=0;velocity<={4{8'd128}};busy<=0;done<=0;overrun<=0;
+            gate<=0;target<=0;velocity<={4{8'd128}};busy<=0;done<=0;overrun<=0;voice_points<=0;
             missing<=0;match_slot<=0;best_slot<=4;best_distance<=65;live<=0;new_voice<=0;reuse_ready<=4'hf;used<=0;
-            point_q<=0;gain_q<=128;anchor_delta<=0;row_delta<=0;moving_q<=0;pos_delta<=0;pitch_q<=0;octave_address<=0;octave_shift<=0;
-            absolute_x<=0;absolute_y<=0;axis<=0;a_coord<=0;a_start<=0;a_centre<=0;
+            point_q<=0;gain_q<=128;moving_q<=0;pitch_q<=0;octave_address<=0;octave_shift<=0;
+            absolute_x<=0;a_coord<=0;a_start<=0;a_centre<=0;
             interval_before<=0;interval_after<=0;lower_bound<=0;upper_bound<=0;direction<=0;
-            distance_q<=0;denominator<=1;remainder<=0;axis_value<=0;x_value<=0;
+            distance_q<=0;denominator<=1;remainder<=0;axis_value<=0;
             numerator<=0;quotient<=0;divide_bit<=0;desired_q<=0;
-            for(i=0;i<4;i=i+1)begin gap_age[i]<=0;last_point[i]<=0;held_y[i]<=0;start_x[i]<=0;start_y[i]<=0;centre_x[i]<=0;centre_y[i]<=0;before_x[i]<=128;after_x[i]<=128;filtered[i]<=0;track[i]<=0;anchor_pitch[i]<=0;anchor_position[i]<=0;held_position[i]<=0;anchor_row[i]<=0;held_row[i]<=0;note_index[i]<=0;end
+            for(i=0;i<4;i=i+1)begin gap_age[i]<=0;last_point[i]<=0;start_x[i]<=0;centre_x[i]<=0;centre_y[i]<=0;before_x[i]<=128;after_x[i]<=128;filtered[i]<=0;track[i]<=0;note_index[i]<=0;end
         end else begin
             done<=0;overrun<=update && busy;
             // A recycled slot must have presented gate=0 on a real audio CE.
@@ -242,24 +218,23 @@ default:white_index=34;endcase end endfunction
                 end
                 READ_POS:state<=PITCH;
                 PITCH:begin
-                    held_y[slot]<=stable_y;
                     if(live[slot] && new_voice[slot])begin
-                        start_x[slot]<=x_pitch;start_y[slot]<=y_q;
+                        start_x[slot]<=x_pitch;
                         centre_x[slot]<={2'd0,semitone(x7[12:10]),7'd0};
                         centre_y[slot]<={row_note,7'd0};
                         before_x[slot]<=step_before(x7[12:10]);after_x[slot]<=step_after(x7[12:10]);
-                        absolute_x[slot]<=0;absolute_y[slot]<=0;
+                        absolute_x[slot]<=0;
                         pitch_q<={onset_note,7'd0};filtered[slot]<=$signed({2'd0,onset_note,7'd0});
                         state<=OCTAVE;
-                    end else if(live[slot])begin axis<=0;state<=15;end
+                    end else if(live[slot])state<=15;
                     else state<=OCTAVE;
                 end
                 15:begin
-                    a_coord<=axis?y_q:x_pitch;
-                    a_start<=axis?start_y[slot]:start_x[slot];
-                    a_centre<=axis?centre_y[slot]:centre_x[slot];
-                    interval_before<=axis?13'd1536:{4'd0,before_x[slot]};
-                    interval_after<=axis?13'd1536:{4'd0,after_x[slot]};state<=16;
+                    a_coord<=x_pitch;
+                    a_start<=start_x[slot];
+                    a_centre<=centre_x[slot];
+                    interval_before<={4'd0,before_x[slot]};
+                    interval_after<={4'd0,after_x[slot]};state<=16;
                 end
                 16:begin
                     lower_bound<=$signed({2'd0,a_centre})-$signed({2'd0,interval_before});
@@ -268,15 +243,14 @@ default:white_index=34;endcase end endfunction
                     distance_q<=a_coord<a_start?a_start-a_coord:a_coord-a_start;state<=17;
                 end
                 17:begin
-                    if((axis?absolute_y[slot]:absolute_x[slot]) ||
+                    if(absolute_x[slot] ||
                         $signed({2'd0,a_coord})<=lower_bound || $signed({2'd0,a_coord})>=upper_bound)begin
                         axis_value<=a_coord;
-                        if(axis)absolute_y[slot]<=1;else absolute_x[slot]<=1;
+                        absolute_x[slot]<=1;
                         state<=20;
                     end else begin
                         denominator<=direction?$signed({2'd0,a_start})-lower_bound:upper_bound-$signed({2'd0,a_start});
-                        numerator<=axis?({11'd0,distance_q}<<10)+({11'd0,distance_q}<<9):
-                          (direction?interval_before:interval_after)==256?({11'd0,distance_q}<<8):({11'd0,distance_q}<<7);
+                        numerator<=(direction?interval_before:interval_after)==256?({11'd0,distance_q}<<8):({11'd0,distance_q}<<7);
                         remainder<=0;quotient<=0;divide_bit<=23;state<=18;
                     end
                 end
@@ -287,12 +261,10 @@ default:white_index=34;endcase end endfunction
                     if(divide_bit==0)state<=19;else divide_bit<=divide_bit-1'b1;
                 end
                 19:begin
-                    axis_value<=axis_result<0?13'd0:axis_result>(axis?15'sd6144:15'sd1408)?
-                        (axis?13'd6144:13'd1408):axis_result[12:0];state<=20;
+                    axis_value <= axis_result<0 ? 13'd0 : axis_result>15'sd1408 ? 13'd1408 : axis_result[12:0];state<=20;
                 end
                 20:begin
-                    if(!axis)begin x_value<=axis_value;axis<=1;state<=15;end
-                    else begin desired_q<=$signed({2'd0,x_value})+$signed({2'd0,axis_value});state<=12;end
+                    desired_q<=$signed({2'd0,axis_value})+$signed({2'd0,centre_y[slot]});state<=12;
                 end
                 12:begin moving_q<=filtered_next;filtered[slot]<=filtered_next;state<=CLAMP_PITCH;end
                 CLAMP_PITCH:begin pitch_q<=moving_q<0?13'd0:moving_q>$signed({2'b0,limit_pitch})?limit_pitch:moving_q[12:0];state<=OCTAVE;end
@@ -306,6 +278,7 @@ default:white_index=34;endcase end endfunction
                 end
                 READ_FCW:state<=STORE;
                 STORE:begin
+                    voice_points[slot*21+:21]<=point_q;
                     // Keep the last pitch on release so its envelope tail is not retuned.
                     if(live[slot])begin target[slot*32 +: 32]<=layout==1 ? ((octave_q>>1)<<octave_shift) : octave_q<<octave_shift;velocity[slot*8 +: 8]<=gain_q;note_index[slot]<=layout==1?white_index((pitch_q+13'd64)>>7):(pitch_q+13'd64)>>7;end
                     if(slot==3)state<=PUBLISH;else begin slot<=slot+1'b1;state<=READ_POINT;end

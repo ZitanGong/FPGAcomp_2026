@@ -20,6 +20,10 @@ module top #(
     output tmds_clk_n_0, output tmds_clk_p_0,
     output [2:0] tmds_d_n_0, output [2:0] tmds_d_p_0
 );
+    reg [1:0] timbre;
+    reg auto_mode=0;
+    wire [20:0] remote_gate;
+    reg expression_enabled=0;
     wire clk,ce,valid,fault;
     wire [20:0] keys;
     wire signed [15:0] pcm;
@@ -54,9 +58,8 @@ module top #(
     wire [2:0]  volume_val_w;
     wire [7:0]  ble_cmd;
     wire [15:0] ble_bad;
-    wire [20:0] remote_gate;
     wire set_expression_w,expression_val_w;
-    reg expression_enabled=0,expression_active_q=0,expression_chord_used=0;
+    reg expression_active_q=0,expression_chord_used=0;
     reg [2:0] expression_chord_release=0;
     wire key1_held,key2_held;
     reg [20:0] engine_gate=0;
@@ -65,7 +68,6 @@ module top #(
     wire        spec_req_w, spec_ack_w;
     wire [7:0]  spec_data_w;
     reg [9:0] ref_div=0;
-    reg [1:0] timbre;
     reg [2:0] volume;
     reg scope_toggle=0;
     reg [20:0] scope_keys=0;
@@ -75,7 +77,6 @@ module top #(
     reg [15:0] por=16'hffff;
     wire rst=|por;
     wire key0_short,key0_long,key1_short,key1_long,key2_short,key2_long;
-    reg auto_mode=0;
     reg song_sel=0;
     reg paused=0;
     wire [20:0] song_gate_raw;

@@ -10,7 +10,7 @@ crc=crc8(crc8(0,cmd),len);byte_tx(8'ha5);byte_tx(cmd);byte_tx(len);for(k=0;k<len
 task frames(input integer n);repeat(n)begin @(posedge dut.ce);@(negedge dut.ce);end endtask
 task commit;begin @(negedge dut.clk);update=1;@(negedge dut.clk);update=0;repeat(500)@(negedge dut.clk);end endtask
 always @(negedge dut.clk)if(!dut.rst && dut.valid)begin count=count+1;if(^dut.pcm===1'bx)$fatal(1,"unknown DAC sample");end
-reg[31:0]p;
+reg[31:0]p,sharp,octave[0:2047];
 wire rb,rw,rs,rc,ru,ro,eb,ew,es,em,ec,eu,eo;
 pt8211_tx reference_dac(dut.clk,dut.rst,dut.dry_pcm,dut.dry_valid,rb,rw,rs,rc,ru,ro);
 i2s_tx reference_ext(dut.clk,dut.rst,dut.dry_pcm,dut.dry_valid,ec,eb,ew,es,em,eu,eo);
@@ -23,17 +23,18 @@ always @(negedge dut.clk)if(!dut.rst)begin
  if(dut.valid)begin
   fx_count=fx_count+1;
   if(dut.pcm!==expected_pcm)$fatal(1,"FX bypass sample mismatch");
-  if(fx_age!=7)$fatal(1,"FX connection latency %0d",fx_age);
-  if(frame_age>=1024)$fatal(1,"FX deadline");
+  if(fx_age!=17)$fatal(1,"FX connection latency %0d",fx_age);
+  if(frame_age>=56)$fatal(1,"FX missed external DAC deadline");
   if(frame_age>max_fx_age)max_fx_age=frame_age;
  end
  if({rb,rw,rs}!=={dut.hp_bclk,dut.hp_ws,dut.hp_sd})$fatal(1,"onboard DAC frame changed");
  if({eb,ew,es,em}!=={dut.ext_i2s_bclk,dut.ext_i2s_lrck,dut.ext_i2s_din,dut.ext_i2s_mclk})$fatal(1,"external DAC frame changed");
- if(dut.u_fx.overrun)$fatal(1,"FX overrun");
+ if(dut.u_fx.overrun || dut.u_room.overrun)$fatal(1,"FX overrun");
 end
 initial begin
 force dut.display_points=points;force dut.patch_track_velocity={10{8'd128}};force dut.patch_done=update;
 $readmemh("rom/song_little_star.hex",dut.u_song0.mem);
+$readmemh("rom/expression_octave_v19.hex",octave);
 wait(!dut.rst);frames(3);
 if(dut.matrix_layout!=1)$fatal(1,"boot layout must be5x7");
 command(8'h02,1,2);
@@ -56,11 +57,18 @@ command(8'h20,1,1);
 command(8'h01,1,1);command(8'h0f,1,1);frames(3);
 points[0+:21]={1'b1,10'd73,10'd287};commit();frames(4);p=dut.expression_target[31:0];
 points[0+:21]={1'b1,10'd73,10'd403};commit();frames(4);
-if(dut.expression_target[31:0]<2*p-64 || dut.expression_target[31:0]>2*p+64)$fatal(1,"upward octave failed");
+if(dut.expression_target[31:0]!==p || dut.expression_gate!==1)$fatal(1,"vertical movement changed onset octave/gate");
+points[0+:21]={1'b1,10'd73,10'd0};commit();frames(4);
+if(dut.expression_target[31:0]!==p || dut.expression_gate!==1)$fatal(1,"vertical edge changed onset octave/gate");
+points[0+:21]={1'b1,10'd146,10'd575};repeat(16)commit();frames(4);
+sharp=(octave[128]>>1)<<2;
+if(dut.expression_target[31:0]!==sharp || dut.expression_gate!==1)$fatal(1,"horizontal C-to-D glide missed C-sharp target");
+if(dut.expression_target[31:0]<=p)$fatal(1,"horizontal glide did not raise pitch");
 // Scheduler event timing is checked separately against all1223 ROM records.
 // Here force its published gates to verify the actual song-to-DAC routing.
 points=0;commit();command(8'h06,1,1);command(8'h03,0,0);
-force dut.full_song_raw=38'h3800000001;
+// Force the source register; ModelSim folds bits of its output-net alias.
+force dut.u_song1.gate={3'b111,35'd1};
 for(t=0;t<4;t=t+1)begin
  command(8'h01,1,t);frames(24);
  if(!dut.auto_mode || dut.matrix_requests!=1 || dut.u_core.extra_gate!=7)$fatal(1,"score route timbre%0d",t);
@@ -68,12 +76,12 @@ for(t=0;t<4;t=t+1)begin
 end
 command(8'h04,0,0);frames(3);
 if(dut.u_core.extra_gate!=0 || dut.matrix_requests!=0)$fatal(1,"pause left score gates on");
-command(8'h05,0,0);frames(3);release dut.full_song_raw;
+command(8'h05,0,0);frames(3);release dut.u_song1.gate;
 if(dut.u_core.extra_gate!=0)$fatal(1,"stop left extra voice on");
 if(dut.fault)$fatal(1,"audio fault");
 if(fx_count<1000 || dry_count-fx_count>1)$fatal(1,"FX dropped samples");
 $display("PASS FX integrated bypass: samples=%0d latest_valid_after_CE=%0d, both DAC serial streams exact",fx_count,max_fx_age);
-$display("PASS natural35 whole: UART four timbres,35 gates, 3/4/5x7, physical upward octave,3 extra score voices,pause/stop,valid DAC samples; frames=%0d",count);$finish;
+$display("PASS natural35 whole: UART four timbres,35 gates,3/4/5x7,locked onset octave,horizontal C-sharp glide,3 extra score voices,pause/stop,valid DAC samples; frames=%0d",count);$finish;
 end
 initial begin #40000000;$fatal(1,"timeout");end
 endmodule

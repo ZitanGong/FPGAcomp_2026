@@ -1,5 +1,5 @@
 module natural35_voice #(
-    parameter OUTER_ADSR=0,parameter EXTERNAL_BEND=0,parameter ENV_CFG_REGISTERED=0,
+    parameter OUTER_ADSR=0,parameter EXTERNAL_BEND=0,parameter ENV_CFG_REGISTERED=0,parameter EXTERNAL_WAVE=0,
     parameter FILE = "rom/timbres4.hex",
     parameter PIANO_FILE = "rom/piano_modes.hex", parameter WAVE_COMPACT=0,
     parameter [15:0] NOTE_GAIN = 16'd32768,
@@ -18,7 +18,8 @@ module natural35_voice #(
     input [15:0] a_n, input [15:0] d_n,
     input [15:0] s_lv, input [15:0] r_n,
     output reg signed [15:0] pcm,
-    output reg valid,output div_request,output[15:0]div_num,div_den,input[15:0]div_quo,div_rem
+    output reg valid,output div_request,output[15:0]div_num,div_den,input[15:0]div_quo,div_rem,
+    output wave_en,output[11:0]wave_addr,input signed[15:0]wave_in
 );
     // 临时测试：D3 使用固定种子，其他音保持原种子
     wire [15:0] ks_seed =(KS_DELAY == 348) ? 16'hace1 : (16'hace1 ^ KS_DELAY);
@@ -67,14 +68,25 @@ module natural35_voice #(
     wire ks_feedback_bit=ks_lfsr[15]^ks_lfsr[13]^ks_lfsr[12]^ks_lfsr[10];
     wire signed [16:0] ks_noise_sum=$signed(ks_lfsr)+ks_noise_z1;
     wire signed [15:0] ks_excitation=ks_noise_sum>>>1;
-    // Explicitly pipeline the organ bend multiplier and FCW addition. The
-    // base and product are sampled together; other timbres retain direct FCW.
-    reg signed [48:0] pitch_product_q /* synthesis syn_preserve=1 */;
-    reg [31:0] pitch_base_q /* synthesis syn_preserve=1 */;
-    reg [31:0] organ_fcw_q /* synthesis syn_preserve=1 */;
-    wire signed [48:0] pitch_delta=pitch_product_q>>>15;
-    wire [31:0] fcw_eff=(!EXTERNAL_BEND && timbre<2) ?
-        organ_fcw_q : fcw;
+    wire [31:0] fcw_eff;
+    generate if(EXTERNAL_BEND)begin: SHARED_BEND
+        assign fcw_eff=fcw;
+    end else begin: LOCAL_BEND
+        reg signed [48:0] pitch_product_q /* synthesis syn_preserve=1 */;
+        reg [31:0] pitch_base_q /* synthesis syn_preserve=1 */;
+        reg [31:0] organ_fcw_q /* synthesis syn_preserve=1 */;
+        wire signed [48:0] pitch_delta=pitch_product_q>>>15;
+        assign fcw_eff=timbre<2 ? organ_fcw_q : fcw;
+        always @(posedge clk)begin
+            if(rst)begin
+                pitch_product_q<=0;pitch_base_q<=0;organ_fcw_q<=0;
+            end else begin
+                pitch_product_q<=$signed({1'b0,fcw})*$signed(pitch_bend);
+                pitch_base_q<=fcw;
+                organ_fcw_q<=pitch_base_q+pitch_delta[31:0];
+            end
+        end
+    end endgenerate
     wire signed [24:0] ks_pair_sum=ks_read+ks_z1;
     // Truncate symmetrically so the averaging filter does not inject a DC bias.
     wire signed [24:0] ks_pair_unbiased=ks_pair_sum + (ks_pair_sum[24] ? 25'sd1 : 25'sd0);
@@ -135,12 +147,16 @@ module natural35_voice #(
         else begin env_ce<=ce;if(ce)env_gate<=gate;end
     end
     natural35_adsr u_env(clk,rst,env_ce,env_gate,env_cfg[63:48],env_cfg[47:32],env_cfg[31:16],env_cfg[15:0],adsr_env,state,div_request,div_num,div_den,div_quo,div_rem);
-    natural35_wave_rom #(.FILE(FILE),.AW(12),.COMPACT(WAVE_COMPACT)) u_rom(
-        clk,v[0],{rom_bank,phase[31:22]},wave_attack,wave_body);
+    assign wave_en=v[0];assign wave_addr={rom_bank,phase[31:22]};
+    generate if(EXTERNAL_WAVE)begin: SHARED_WAVE
+        assign wave_attack=16'sd0;assign wave_body=wave_in;
+    end else begin: LOCAL_WAVE
+        natural35_wave_rom #(.FILE(FILE),.AW(12),.COMPACT(WAVE_COMPACT)) u_rom(
+            clk,wave_en,wave_addr,wave_attack,wave_body);
+    end endgenerate
 
     always @(posedge clk) begin
         if (rst) begin
-            pitch_product_q<=0; pitch_base_q<=0; organ_fcw_q<=0;
             phase<=0; amp<=0; amp_wide<=0;body_delay<=0;gain_q<=0;envelope_used_q<=0;
             old_gate<=0; old_timbre<=0;
             wave_mix<=0; prod<=0;
@@ -155,9 +171,6 @@ module natural35_voice #(
             pcm<=0; v<=0; valid<=0;
         end else begin
             ks_feedback_v<={ks_feedback_v[1:0],ks_pending};
-            pitch_product_q<=$signed({1'b0,fcw})*$signed(pitch_bend);
-            pitch_base_q<=fcw;
-            organ_fcw_q<=pitch_base_q+pitch_delta[31:0];
             v <= {v[3:0],ce};
             valid<=v[4];
             if (ce) begin

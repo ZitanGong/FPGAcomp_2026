@@ -7,12 +7,14 @@
     <FileList>
         <File path="src/natural35/natural35_activity.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/short_delay.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/room_reverb.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_adsr.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_audio_core.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_ble_link.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_config_rom.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_divbank.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_expression.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/organ_rub.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_extra_config_rom.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_extra_piano_bank.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_extra_synth.v" type="file.verilog" enable="1"/>
@@ -27,6 +29,7 @@
         <File path="src/natural35/natural35_score_player.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_synth.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_voice.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_wave_pair.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_wave_rom.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural38_mix.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/top_natural35.v" type="file.verilog" enable="1"/>
@@ -46,6 +49,8 @@
         <File path="src/touch/touch_glide.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_expression.v" type="file.verilog" enable="1"/>
         <File path="src/hdmi/touch_xy_view.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/pcm_capture.v" type="file.verilog" enable="1"/>
+        <File path="src/hdmi/pcm_wave_hdmi.v" type="file.verilog" enable="1"/>
         <File path="src/synth/strike_gain.v" type="file.verilog" enable="1"/>
         <File path="src/touch/mpr121_bus_scan.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_snapshot_cdc.v" type="file.verilog" enable="1"/>

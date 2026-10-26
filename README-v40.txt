@@ -1,3 +1,14 @@
+Latest source: room reverb is integrated; see REVERB.md for controls and validation.
+Rebuild fpga_v40.gprj before programming. No reverb bitstream/PnR was generated.
+Older APKs do not include the new web reverb controls; web sources are updated.
+The resource/timing reports below predate the reverb addition.
+Latest resource optimization: see RESOURCE_OPT.md for reports.
+The 2026-10-25 optimized isolated physical build passes setup/hold/pulse checks.
+Unit equivalence and final actual-UART whole regression pass (1115 samples).
+CLS61764/69120, BSRAM239/340, DSP164/298; setup +0.010ns; not hardware tested.
+Its FS is under sim_out/resource-audit/physical-20261025/impl/pnr, not impl/pnr.
+The notes below describe the historical v40 candidate and are not current results.
+
 v40 independent candidate: physical build completed, NOT timing qualified.
 Final result (2026-10-25 08:22 Beijing): setup -1.796ns, hold +0.181ns,
 pulse +3.833ns. CLS64282/69120, BSRAM251/340, DSP164/298.

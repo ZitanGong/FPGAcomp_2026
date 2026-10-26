@@ -20,18 +20,29 @@ module top_natural35 #(
     output tmds_clk_n_0, output tmds_clk_p_0,
     output [2:0] tmds_d_n_0, output [2:0] tmds_d_p_0
 );
+    wire [20:0] play_gate,remote_gate;
+    wire expression_mode;
+    reg auto_mode=0;
+    reg song_sel=0;
+    reg[37:0]full_song_gate=0;
     wire clk,ce,valid,fault,rst;
     wire [20:0] keys;
     wire signed [15:0] pcm;
     wire signed[15:0]dry_pcm;
-    wire dry_valid,fx_overrun;
+    wire dry_valid,fx_overrun,rv_overrun,gesture_overrun;
+    wire signed[15:0]delay_pcm;
+    wire delay_valid,rv_enable,rv_active;
+    wire[15:0]rv_wet,rv_current_wet;
     wire fx_enable,fx_active;
     wire[13:0]fx_delay,fx_active_delay;
     wire[15:0]fx_feedback,fx_wet,fx_current_wet;
     short_delay u_fx(.clk(clk),.rst(rst),.in_valid(dry_valid),.in_pcm(dry_pcm),
         .enable(fx_enable),.delay_samples(fx_delay),.feedback(fx_feedback),.wet(fx_wet),
-        .out_pcm(pcm),.out_valid(valid),.overrun(fx_overrun),
+        .out_pcm(delay_pcm),.out_valid(delay_valid),.overrun(fx_overrun),
         .active(fx_active),.active_delay(fx_active_delay),.wet_current(fx_current_wet));
+    room_reverb u_room(.clk(clk),.rst(rst),.in_valid(delay_valid),.in_pcm(delay_pcm),
+        .enable(rv_enable),.wet(rv_wet),.out_pcm(pcm),.out_valid(valid),
+        .busy(),.overrun(rv_overrun),.active(rv_active),.wet_current(rv_current_wet));
     wire signed[15:0]legacy_pcm,matrix_pcm;
     wire legacy_valid,matrix_valid,matrix_fault,legacy_fault;
     wire[1:0]matrix_layout;
@@ -113,7 +124,7 @@ assign legacy_natural_keys[34]=1'b0;
     end else begin: direct_audio_source
       assign dry_pcm=legacy_pcm;assign dry_valid=legacy_valid;
     end endgenerate
-    assign fault=legacy_fault | (MATRIX32 && matrix_fault) | fx_overrun;
+    assign fault=legacy_fault | (MATRIX32 && matrix_fault) | fx_overrun | rv_overrun | gesture_overrun;
     // 蓝牙/串口链路的命令与遥测连线
     wire        set_timbre_w, set_volume_w, set_song_w, song_val_w;
     wire        cmd_play_w, cmd_pause_w, cmd_stop_w;
@@ -121,7 +132,6 @@ assign legacy_natural_keys[34]=1'b0;
     wire [2:0]  volume_val_w;
     wire [7:0]  ble_cmd;
     wire [15:0] ble_bad;
-    wire [20:0] remote_gate;
     wire demo_enable;
     wire signed[15:0] demo_bend;
     wire[15:0] demo_a,demo_d,demo_s,demo_r;
@@ -145,8 +155,6 @@ assign legacy_natural_keys[34]=1'b0;
     reg [15:0] por=16'hffff;
     assign rst=|por;
     wire key0_short,key0_long,key1_short,key1_long,key2_short,key2_long;
-    reg auto_mode=0;
-    reg song_sel=0;
     reg paused=0;
     wire [20:0] song_gate_raw;
     wire [19:0] song_elapsed;
@@ -179,13 +187,16 @@ assign legacy_natural_keys[34]=1'b0;
     wire [3:0] expression_gate;
     reg [3:0] expression_sampled_gate=0;
     wire [127:0] expression_target,expression_fcw;
+    wire[127:0]expression_base;
+    wire[83:0]expression_points;
+    wire expression_done;
     wire [31:0] expression_velocity;
     localparam DISPLAY_TOUCHES=TOUCH_PATCH ? 10 : 4;
     wire [DISPLAY_TOUCHES*21-1:0] display_points;
     // Fixed-key performance uses the same physical voice and modal parameters
     // as the web keyboard. Legacy four-slot continuous FCWs remain isolated.
     wire touch_mode=(TOUCH_AUDIO || (!TOUCH_PATCH && timbre==2'd3)) && !auto_mode && !(|remote_gate);
-    wire expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && !timbre[1] && touch_mode;
+    assign expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && !timbre[1] && touch_mode;
     reg touch_active_q=0;
     reg owner_changed_q=0;
     reg [20:0] touch_gate_r=0;
@@ -194,7 +205,7 @@ assign legacy_natural_keys[34]=1'b0;
     initial $readmemh("rom/notes.hex",base_fcw);
     wire [31:0] live_fcw=expression_active_q && pitch_idx<4 ? expression_fcw[pitch_idx*32 +: 32] :
         !TOUCH_AUDIO && touch_active_q && pitch_idx<4 ? touch_fcw[pitch_idx*32 +: 32] : base_fcw[pitch_idx];
-    wire [20:0] play_gate = engine_gate;
+    assign play_gate = engine_gate;
     wire [20:0] all_keys = keys | song_gate | remote_gate | (touch_active_q ? (TOUCH_AUDIO ? patch_audio_gate : touch_notes) : 21'd0);
     // Existing strike_gain latches this relative touch intensity at note-on.
     // Remote/autoplay retain unity; capacitance is not calibrated physical force.
@@ -250,20 +261,29 @@ assign legacy_natural_keys[34]=1'b0;
       if(MATRIX32)begin: stable_mapping
         natural35_expression mapper(.clk(clk),.rst(rst || layout_changed),.enable(expression_mode),.ce(ce),.update(layout_done),
             .points(layout_points),.track_velocity(layout_velocity),.gate(expression_gate),
-            .target(expression_target),.velocity(expression_velocity),.busy(),.done(),.overrun(),
-            .layout(matrix_active?2'd1:2'd0),.display_keys(matrix_expr_keys),.voice_notes(expression_note_ids));
+            .target(expression_target),.velocity(expression_velocity),.busy(),.done(expression_done),.overrun(),
+            .layout(matrix_active?2'd1:2'd0),.display_keys(matrix_expr_keys),.voice_notes(expression_note_ids),
+            .voice_points(expression_points));
+        organ_rub gesture(.clk(clk),.rst(rst || layout_changed),.ce(ce),
+            .enable(matrix_expression_active && timbre==1),.update(expression_done),
+            .gate(expression_gate),.points(expression_points),.target(expression_target),
+            .base(expression_base),.overrun(gesture_overrun));
       end else begin: original_mapping
         touch_expression mapper(.clk(clk),.rst(rst),.enable(expression_mode),.ce(ce),.update(patch_done),
             .points(display_points),.track_velocity(patch_track_velocity),.gate(expression_gate),
             .target(expression_target),.velocity(expression_velocity),.busy(),.done(),.overrun());
         assign matrix_expr_keys=0;assign expression_note_ids=0;
+        assign expression_base=expression_target;
+        assign expression_points=0;assign expression_done=0;assign gesture_overrun=0;
       end
         touch_glide smoothing(.clk(clk),.rst(rst),.ce(ce),.gate(expression_gate),
-            .target(expression_target),.fcw(expression_fcw));
+            .target(expression_base),.fcw(expression_fcw));
     end else begin: no_continuous_touch
         assign expression_gate=0;assign expression_target=0;assign expression_fcw=0;
         assign expression_velocity={4{8'd128}};
         assign matrix_expr_keys=0;assign expression_note_ids=0;
+        assign expression_base=0;
+        assign expression_points=0;assign expression_done=0;assign gesture_overrun=0;
     end endgenerate
     generate if(MATRIX32)begin: matrix_performance
         natural35_keymap keymap(.clk(clk),.rst(rst || layout_changed),.layout(matrix_active?2'd1:2'd0),.update(layout_done),
@@ -306,7 +326,7 @@ assign legacy_natural_keys[34]=1'b0;
         .clk(clk),.rst(rst),.key_n(key2_n),.level(key2_held),.press(key2_short),.long_press(key2_long));
 
     // Offline score players: song 0 = little star, song 1 = normal no more.
-    wire[37:0]full_song_raw;reg[37:0]full_song_gate=0;
+    wire[37:0]full_song_raw;
     always @(posedge clk)full_song_gate<=(rst || paused || !auto_mode || !song_sel)?38'd0:full_song_raw;
     wire [20:0] gate_s0,gate_s1;
     wire [19:0] el_s0,el_s1;
@@ -479,6 +499,7 @@ assign legacy_natural_keys[34]=1'b0;
         .keys(scope_keys),
         .amp(scope_amp),.output_db(output_db),
         .sample_toggle(scope_toggle),
+        .audio_pcm(pcm),.audio_valid(valid),
         .timbre(timbre),
         .auto_mode(auto_mode),
         .song_sel(song_sel),
@@ -529,6 +550,7 @@ assign legacy_natural_keys[34]=1'b0;
         assign matrix_layout=0;assign matrix_remote=0;
         assign demo_enable=0;assign demo_bend=0;
         assign fx_enable=0;assign fx_delay=5127;assign fx_feedback=8192;assign fx_wet=8192;
+        assign rv_enable=0;assign rv_wet=8192;
         assign demo_a=0;assign demo_d=0;assign demo_s=0;assign demo_r=0;
         assign spec_idx_w=0;
         assign spec_req_w=0;
@@ -539,7 +561,9 @@ assign legacy_natural_keys[34]=1'b0;
             .reason(touch_reason),.fresh(touch_fresh),.points(touch_points),
             .raw_points(touch_raw_points),.notes(touch_notes),.mapping_update(touch_update));
     end else begin: performance_link
-    natural35_ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1)) u_ble(
+    natural35_ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
+        .rv_enable(rv_enable),.rv_wet(rv_wet),.stat_rv_active(rv_active),
+        .stat_rv_wet(rv_current_wet),.stat_rv_overrun(rv_overrun),
         .fx_enable(fx_enable),.fx_delay(fx_delay),.fx_feedback(fx_feedback),.fx_wet(fx_wet),
         .stat_fx_active(fx_active),.stat_fx_delay(fx_active_delay),.stat_fx_wet(fx_current_wet),.stat_fx_overrun(fx_overrun),
         .clk(clk), .rst(rst),

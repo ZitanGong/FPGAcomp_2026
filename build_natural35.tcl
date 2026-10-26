@@ -4,12 +4,14 @@ set_device -name GW5AST-138B GW5AST-LV138PG484AC1/I0
 
 add_file src/natural35/natural35_activity.v
 add_file src/natural35/short_delay.v
+add_file src/natural35/room_reverb.v
 add_file src/natural35/natural35_adsr.v
 add_file src/natural35/natural35_audio_core.v
 add_file src/natural35/natural35_ble_link.v
 add_file src/natural35/natural35_config_rom.v
 add_file src/natural35/natural35_divbank.v
 add_file src/natural35/natural35_expression.v
+add_file src/natural35/organ_rub.v
 add_file src/natural35/natural35_extra_config_rom.v
 add_file src/natural35/natural35_extra_piano_bank.v
 add_file src/natural35/natural35_extra_synth.v
@@ -24,6 +26,7 @@ add_file src/natural35/natural35_scope_hdmi.v
 add_file src/natural35/natural35_score_player.v
 add_file src/natural35/natural35_synth.v
 add_file src/natural35/natural35_voice.v
+add_file src/natural35/natural35_wave_pair.v
 add_file src/natural35/natural35_wave_rom.v
 add_file src/natural35/natural38_mix.v
 add_file src/natural35/top_natural35.v
@@ -43,6 +46,8 @@ add_file src/touch/touch_piano.v
 add_file src/touch/touch_glide.v
 add_file src/touch/touch_expression.v
 add_file src/hdmi/touch_xy_view.v
+add_file src/hdmi/pcm_capture.v
+add_file src/hdmi/pcm_wave_hdmi.v
 add_file src/synth/strike_gain.v
 add_file src/touch/mpr121_bus_scan.v
 add_file src/touch/touch_snapshot_cdc.v

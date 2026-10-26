@@ -1,6 +1,6 @@
 // Eight pixel clocks, matching the existing HDMI color and sync pipelines.
 // Numbers 01..35 are natural notes C2..B6. Lowest is bottom left.
-module natural35_grid_hdmi(input clk,rst,input[13:0]x,y,input[1:0]layout,
+module natural35_grid_hdmi #(parameter COMPACT=0)(input clk,rst,input[13:0]x,y,input[1:0]layout,
  input[34:0]keys,output[23:0]color,output region);
  reg[9:0]rx,ry;reg[7:0]vp;
  reg[3:0]col,row;reg[6:0]lx,ly;reg[5:0]note;
@@ -31,7 +31,7 @@ module natural35_grid_hdmi(input clk,rst,input[13:0]x,y,input[1:0]layout,
  wire[3:0]number_digit=lx3<18?tens:ones;
  wire[14:0]glyph=digit(number_digit);
  wire[3:0]gx=lx3<18?(lx3-10)>>1:(lx3-18)>>1;
- wire[3:0]gy=(ly3-18)>>1;
+ wire[3:0]gy=(ly3-18)>>(COMPACT?2:1);
  wire ink=ly3>=18 && ly3<28 && lx3>=10 && lx3<24 && gx<3 && glyph[14-(gy*3+gx)];
  always @(posedge clk)begin
   if(rst)begin
@@ -39,13 +39,14 @@ module natural35_grid_hdmi(input clk,rst,input[13:0]x,y,input[1:0]layout,
    edge3<=0;on3<=0;black3<=0;glyph4<=0;gx4<=0;gy4<=0;bounds4<=0;
    edge4<=0;on4<=0;black4<=0;ink5<=0;fg5<=0;bg5<=0;for(i=6;i<=8;i=i+1)colors[i]<=0;
   end else begin
-   rx<=x-660;ry<=y-64;vp<={vp[6:0],layout!=0 && x>=660 && x<1220 && y>=64 && y<344};
+   rx<=x-660;ry<=COMPACT ? ((y-14'd36)<<1):y-64;
+   vp<={vp[6:0],layout!=0 && x>=660 && x<1220 && (COMPACT ? (y>=36 && y<176):(y>=64 && y<344))};
    col<=cn;row<=rn;
    lx<=rx-xb;ly<=ry-yb;
    note<=n;lx3<=lx;ly3<=ly;edge3<=lx<2 || ly<2;
    on3<=n<35 && keys[n];black3<=0;
    glyph4<=glyph;gx4<=gx;gy4<=gy;
-   bounds4<=ly3>=18 && ly3<28 && lx3>=10 && lx3<24;
+   bounds4<=ly3>=18 && ly3<(COMPACT?38:28) && lx3>=10 && lx3<24;
    edge4<=edge3;on4<=on3;black4<=black3;
    ink5<=!edge4 && bounds4 && gx4<3 && glyph4[14-(({2'd0,gy4}<<1)+{2'd0,gy4}+{2'd0,gx4})];
    fg5<=black4?24'hc5dae8:24'h17252e;

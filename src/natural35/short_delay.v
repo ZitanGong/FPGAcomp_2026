@@ -1,4 +1,4 @@
-// Isolated research module. Not connected to the instrument.
+// Shared delay before the room reverb in top_natural35.
 // Signed 18-bit ring RAM; 16-bit PCM. Accept at t=0, output at t=6 clocks.
 // Controls are sampled only at accepted input. Length/mode changes fade wet
 // to zero, invalidate history, then fade in; old RAM is never emitted.

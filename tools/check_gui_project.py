@@ -1,5 +1,6 @@
 """Check v40 GUI project against the frozen build script (no FPGA build)."""
 from pathlib import Path
+import argparse
 import hashlib,json,re,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 tcl=(root/'build_natural35.tcl').read_text()
@@ -28,8 +29,20 @@ for opt,key,value in [('use_cpu_as_gpio','CPU',True),('use_sspi_as_gpio','SSPI',
  ('replicate_resources','Replicate_Resources',False)]:
     assert f'set_option -{opt} {int(value)}' in tcl and cfg[key] is value
 assert cfg['Verilog_Standard']=='Vlg_Std_2001' and 'set_option -verilog_std v2001' in tcl
-manifest=json.loads((root/'artifacts/v40/build-result.json').read_text())
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--manifest',type=Path,help='Compare GUI inputs with this synthesis/build manifest')
+parser.add_argument('--structure-only',action='store_true',help='Check current project files/options without comparing an older build')
+args=parser.parse_args()
+if args.structure_only:
+    print(f'PASS GUI project structure: {len(actual)} files, relative paths, device/top/options; no build hashes checked.')
+    raise SystemExit(0)
+current=root/'artifacts/organ-rub-20261026/validation.json'
+if not current.is_file():current=root/'artifacts/waveform-20261026/validation.json'
+if not current.is_file():current=root/'artifacts/reverb-20261026/validation.json'
+if not current.is_file():current=root/'artifacts/resource-opt-20261025/validation.json'
+manifest_path=args.manifest or (current if current.is_file() else root/'artifacts/v40/build-result.json')
+manifest=json.loads(manifest_path.read_text())
 for p,h in manifest['inputs'].items():
     assert hashlib.sha256((root/p).read_bytes()).hexdigest()==h,p
-print(f'PASS GUI project: {len(actual)} files, relative paths, device/top/options, frozen v40 input hashes')
+print(f'PASS GUI project: {len(actual)} files, relative paths, device/top/options, frozen input hashes: {manifest_path}')
 print('Static/native-load validation only; no new synthesis, timing or hardware qualification.')

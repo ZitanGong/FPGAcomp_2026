@@ -6,6 +6,7 @@ module shared_synth32 #(parameter INDEXED=0)(input clk,rst,ce,input[31:0]gate,in
  input[255:0]gain,input organ,input[2:0]volume,
  output reg signed[15:0]pcm,output reg valid,output reg overrun,
  output reg[31:0]active,input[191:0]note_ids,input expression_mode,input[127:0]expression_fcw);
+ reg[4:0]idx;reg[31:0]old_gate,gates;reg[255:0]velocities;
  reg signed[15:0]sine[0:1023] /* synthesis syn_romstyle="block_rom" */;
  initial $readmemh("rom/piano_sine.hex",sine);
  reg[55:0]ctx_mem[0:31] /* synthesis syn_ramstyle="block_ram" */;
@@ -19,10 +20,10 @@ module shared_synth32 #(parameter INDEXED=0)(input clk,rst,ce,input[31:0]gate,in
   assign phase[pi]=ctx_valid[pi]?ctx_mem[pi][31:0]:32'd0;
  end endgenerate
  // synthesis translate_on
- reg[31:0]old_gate,gates;reg[1023:0]pitches;reg[255:0]velocities;
+ reg[1023:0]pitches;
  reg[191:0]ids;reg expr;reg[127:0]expr_pitches;
  reg[31:0]notes[0:34];initial $readmemh("rom/matrix35_fcw.hex",notes);
- reg[4:0]idx;reg[3:0]state;reg[1:0]harmonic;reg organ_q;
+ reg[3:0]state;reg[1:0]harmonic;reg organ_q;
  reg[2:0]volume_q;reg[31:0]p;reg[15:0]e;reg[7:0]g;
  reg[9:0]address;reg signed[15:0]q;
  reg signed[20:0]wave;reg signed[37:0]envelope_product;

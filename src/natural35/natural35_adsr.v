@@ -7,7 +7,8 @@ module natural35_adsr(
 );
     localparam IDLE=0, ATT=1, DEC=2, SUS=3, REL=4;
     reg old_gate, go, up;
-    reg [15:0] span, den, left, target, err;
+    reg [15:0] span, den, left, err;
+    wire [15:0] target = state==ATT ? 16'hffff : state==DEC ? ~span : 16'd0;
     wire [15:0] quo, rem;
     wire busy, done;
     wire [16:0] err_sum = {1'b0,err} + {1'b0,rem};
@@ -20,7 +21,7 @@ module natural35_adsr(
     task ramp;
         input [15:0] from, dest, dur;
         begin
-            target <= dest; den <= dur; left <= dur; err <= 0;
+            den <= dur; left <= dur; err <= 0;
             up <= dest >= from;
             span <= dest >= from ? dest-from : from-dest;
             go <= dur != 0;
@@ -30,7 +31,7 @@ module natural35_adsr(
     always @(posedge clk) begin
         if (rst) begin
             env<=0; state<=IDLE; old_gate<=0; go<=0; up<=0;
-            span<=0; den<=1; left<=0; target<=0; err<=0;
+            span<=0; den<=1; left<=0; err<=0;
         end else begin
             go <= 0;
             if (ce) begin

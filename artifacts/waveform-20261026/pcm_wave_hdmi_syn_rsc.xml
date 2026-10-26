@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="pcm_wave_hdmi" Register="189" Alu="46" Lut="176" T_Register="269(189)" T_Alu="54(46)" T_Lut="274(176)" T_Bsram="1(0)">
+ <SubModule name="capture" Register="80" Alu="8" Lut="98" Bsram="1" T_Register="80(80)" T_Alu="8(8)" T_Lut="98(98)" T_Bsram="1(1)"/>
+</Module>

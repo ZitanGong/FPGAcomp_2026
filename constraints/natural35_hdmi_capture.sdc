@@ -5,6 +5,10 @@ create_clock -name pixel_clk_5x -period 2.6667 -waveform {0 1.3334} [get_nets {u
 set_false_path -from [get_regs {u_top/scope_toggle* u_top/scope_amp* u_top/timbre*}] -to [get_regs {u_top/u_scope/toggle_sync* u_top/u_scope/bar_level* u_top/u_scope/bar_top_r*}]
 set_false_path -to [get_regs {u_top/u_scope/u_touch_snapshot/req_sync_0*}]
 set_false_path -to [get_regs {u_top/u_scope/u_touch_snapshot/ack_sync_0*}]
+set_false_path -to [get_regs {u_top/u_scope/u_wave/capture/sync_0*}]
+# PCM is held for 1024 audio clocks. Capture follows the second toggle stage.
+# Bound the bundled data to less than its two-pixel-clock settling window.
+set_max_delay 20.000 -from [get_regs {u_top/u_scope/u_wave/capture/held*}] -to [get_regs {u_top/u_scope/u_wave/capture/samp*}]
 set_false_path -from [get_regs {u_top/u_scope/u_touch_snapshot/held*}] -to [get_regs {u_top/u_scope/u_touch_snapshot/back*}]
 
 # OSER10 RESET timing exception (2026-10-21 HDMI reset repair).

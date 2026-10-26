@@ -10,7 +10,7 @@ def main():
       'extra_config':['src/natural35/natural35_extra_config_rom.v'],
       'mix_extra':['src/natural35/natural38_mix.v','src/natural35/natural35_mix.v'],
       'score':['src/natural35/natural35_score_player.v'],
-      'extra':['src/natural35/natural35_extra_synth.v','src/natural35/natural35_extra_piano_bank.v','src/natural35/natural35_extra_config_rom.v','src/natural35/natural35_voice.v','src/natural35/natural35_wave_rom.v','src/natural35/natural35_adsr.v','src/natural35/natural35_divbank.v','src/synth/div16.v'],
+      'extra':['src/natural35/natural35_extra_synth.v','src/natural35/natural35_extra_piano_bank.v','src/natural35/natural35_extra_config_rom.v','src/natural35/natural35_voice.v','src/natural35/natural35_wave_pair.v','src/natural35/natural35_wave_rom.v','src/natural35/natural35_adsr.v','src/natural35/natural35_divbank.v','src/synth/div16.v'],
       'layout':['src/natural35/natural35_layout_adapter.v','src/natural35/natural35_keymap.v'],
       'hdmi':['src/natural35/natural35_grid_hdmi.v'],
       'meter':['src/natural35/natural35_peak_meter.v','src/natural35/natural35_meter_hdmi.v'],

@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 /sim_out/
+/transcript
 /impl/*
 !/impl/fpga_v40_process_config.json
 /android/build*/

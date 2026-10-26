@@ -19,8 +19,8 @@
   const $=id=>document.getElementById(id);let actual=null,dirty=false,pending=null,stamp=0,expired=false;
   const panel=document.createElement('section');panel.className='card';panel.style.marginTop='18px';
   panel.innerHTML=`<h2>05 / 混音后共享效果</h2><p id="fxStatus" role="status"></p>
-   <small>所有声部共用一套片上效果器，模式互斥，不串联。当前候选仅实现关闭／短延迟；尚未完成物理时序与实板试听验证。</small>
-   <div class="row"><label for="fxMode">模式</label><select id="fxMode"><option value="0">关闭</option><option value="1">短延迟</option><option disabled>小房间混响 · 未实现</option><option disabled>合唱 · 未实现</option></select>
+   <small>所有声部共用短延迟，可与下方小房间混响串联。</small>
+   <div class="row"><label for="fxMode">模式</label><select id="fxMode"><option value="0">关闭</option><option value="1">短延迟</option><option disabled>合唱 · 未实现</option></select>
    <label for="fxPreset">参数草稿</label><select id="fxPreset"><option value="">自定义</option><option value="slap">短回声 · 80ms</option><option value="echo">轻回声 · 180ms</option></select></div>
    <div id="fxFields"></div><div class="row"><button id="fxApply" disabled>应用并等待回读</button><button id="fxOff" disabled>关闭效果</button><button id="fxSync" disabled>用板卡参数覆盖草稿</button></div>
    <p id="fxEcho" style="overflow-wrap:anywhere" role="status">板卡回读：尚无</p><small>拖动只编辑草稿；点击应用才发送。切换长度会先淡出、填充缓冲再淡入，实际湿声电平可能暂时为零。预设是试音起点，不是声学测量结果。</small>`;

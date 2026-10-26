@@ -8,6 +8,7 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
     input [20:0] keys,
     input [7:0] amp,input [5:0] output_db,input[34:0]sounding_keys,
     input sample_toggle,
+    input signed[15:0]audio_pcm,input audio_valid,
     input [1:0] timbre,
     input auto_mode,
     input song_sel,
@@ -43,6 +44,9 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
     localparam [23:0] COL_TRACK  = 24'h152230;
     localparam [23:0] COL_BAR    = 24'h00D8FF;
     localparam [23:0] COL_LABEL  = 24'hC8D8E8;
+
+    localparam TOUCH_BASE=1020+MAX_TOUCH*21;
+    wire [TOUCH_BASE+78-1:0] touch_front;
 
     wire pixel_clk;
     wire pixel_clk_5x;
@@ -310,31 +314,21 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
         end
     end
 
-    // Split horizontal constant glyph lookup from vertical row selection.
-    // Unlike v39, pixel_y does not traverse a complete glyph decoder before
-    // the draw register boundary. Each column stores seven possible rows;
-    // draw_y selects the matching row on the original label_on_q cycle.
-    wire [34:0] label_columns;
-    genvar label_col, label_row, label_digit, label_bit;
-    generate for(label_col=0; label_col<35; label_col=label_col+1) begin: LABEL
-        localparam [13:0] LX = X_START + label_col * BAR_PITCH + 14'd3;
-        wire [6:0] selected_row;
-        for(label_row=0;label_row<7;label_row=label_row+1) begin: ROW
-            wire [19:0] horizontal_hits;
-            for(label_digit=0;label_digit<4;label_digit=label_digit+1) begin: DIGIT
-                localparam [4:0] BITS = digit_row(freq_digit(label_col,label_digit),label_row);
-                for(label_bit=0;label_bit<5;label_bit=label_bit+1) begin: BIT
-                    localparam [13:0] PX = LX + label_digit*6 + label_bit;
-                    assign horizontal_hits[label_digit*5+label_bit] = BITS[4-label_bit] && (pixel_x==PX);
-                end
-            end
-            reg horizontal_q;
-            always @(posedge pixel_clk) horizontal_q <= |horizontal_hits;
-            assign selected_row[label_row] = horizontal_q && (draw_y==LABEL_Y+label_row);
-        end
-        assign label_columns[label_col] = |selected_row;
+    // Static horizontal glyph rows share one synchronous ROM; latency is unchanged.
+    reg [6:0] label_rom [0:2047] /* synthesis syn_romstyle="block_rom" */;
+    reg [6:0] label_rows_q;
+    reg label_xvalid_q;
+    initial $readmemh("rom/natural35_labels.hex",label_rom);
+    always @(posedge pixel_clk) begin
+        label_rows_q <= label_rom[pixel_x[10:0]];
+        label_xvalid_q <= pixel_x[13:11]==3'd0;
+    end
+    wire [6:0] label_rows;
+    genvar label_row;
+    generate for(label_row=0;label_row<7;label_row=label_row+1) begin: LABEL_ROW
+        assign label_rows[label_row] = label_rows_q[label_row] && (draw_y==LABEL_Y+label_row);
     end endgenerate
-    wire label_on = |label_columns;
+    wire label_on = label_xvalid_q && |label_rows;
 
     wire in_panel = (draw_x >= PANEL_X0) && (draw_x < PANEL_X1) &&
                     (draw_y >= PANEL_Y0) && (draw_y < PANEL_Y1);
@@ -398,8 +392,6 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
     end
 
     reg video_vsync_last;
-    localparam TOUCH_BASE=1020+MAX_TOUCH*21;
-    wire [TOUCH_BASE+78-1:0] touch_front;
     always @(posedge pixel_clk) begin
         if(hdmi_rst) video_vsync_last<=0;
         else video_vsync_last<=video_vsync;
@@ -427,12 +419,17 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
         .color(xy_color),.region(xy_region));
     wire[23:0]matrix_color;wire matrix_region;
     generate if(MATRIX_EN)begin: matrix_view
-      natural35_grid_hdmi grid(.clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
+      natural35_grid_hdmi #(.COMPACT(1)) grid(.clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
         .layout(touch_front[TOUCH_BASE+35+:2]),.keys(touch_front[TOUCH_BASE+:35]),.color(matrix_color),.region(matrix_region));
     end else begin: no_matrix_view
       assign matrix_color=0;assign matrix_region=0;
     end endgenerate
-    wire [23:0] pixel_color = matrix_region?matrix_color:heat_region ? heat_color : xy_region ? xy_color : bar_delay[8];
+    wire[23:0]wave_color;wire wave_region;
+    pcm_wave_hdmi u_wave(.aclk(touch_clk),.arst(touch_rst),.pcm(audio_pcm),.valid(audio_valid),
+        .clk(pixel_clk),.rst(hdmi_rst),.commit(touch_frame_commit),.x(pixel_x),.y(pixel_y),
+        .color(wave_color),.region(wave_region));
+    wire [23:0] pixel_color = wave_region?wave_color:matrix_region?matrix_color:heat_region ? heat_color :
+        (!MATRIX_EN && xy_region) ? xy_color : bar_delay[8];
     reg [7:0] den_pipe,hsync_pipe,vsync_pipe;
     integer pipe_i;
     always @(posedge pixel_clk) begin
