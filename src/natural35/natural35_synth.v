@@ -3,7 +3,7 @@ module natural35_synth #(
     parameter FILE = "rom/timbres4.hex",
     parameter NOTES = "rom/natural35_fcw.hex",
     parameter SHIFT = 5, parameter GAIN=1, parameter VEL_EN=0, parameter WAVE_COMPACT=0,
-    parameter EXTRA_EN=0, parameter FCW_WRITABLE=21, parameter PIANO_FIXED_FCW=0,parameter WAVE_SHARED=1
+    parameter EXTRA_EN=0, parameter FCW_WRITABLE=21, parameter PIANO_FIXED_FCW=0,parameter WAVE_SHARED=1, parameter EXPRESSION=0
 )(
     input clk, input rst, input ce, input [34:0] keys,
     input [1:0] timbre, input [2:0] volume,
@@ -12,8 +12,15 @@ module natural35_synth #(
     input [15:0] a_n, input [15:0] d_n,
     input [15:0] s_lv, input [15:0] r_n,
     output signed [15:0] pcm, output valid, output clip,
-    input[2:0]extra_gate,input [279:0] key_vel,output[34:0]recent_activity
+    input[2:0]extra_gate,input [279:0] key_vel,output[34:0]recent_activity,
+    input expression_active,input[127:0]expression_fcw,input[23:0]expression_notes
 );
+    // A source switch used to select a separate engine. Clear this shared
+    // voice pool at that boundary so a releasing voice cannot jump to the
+    // restored fixed pitch or leak into the newly selected source.
+    reg expression_previous;
+    always @(posedge clk)if(rst)expression_previous<=0;else expression_previous<=expression_active;
+    wire synth_rst=rst || (EXPRESSION && expression_active!=expression_previous);
     function integer legacy_index;input integer n;begin case(n)
         0:legacy_index=4;
         1:legacy_index=5;
@@ -54,11 +61,18 @@ module natural35_synth #(
     reg [31:0] init_fcw [0:34];
     reg [31:0] fcw [0:34];
     wire [559:0] voices;
-    reg[63:0]env_cfg_q;
-    always @(posedge clk)if(rst)env_cfg_q<=0;else if(ce)env_cfg_q<={a_n,d_n,s_lv,r_n};
+    // Keep five identical CE-sampled copies local to groups of seven voices.
+    // No extra sampling stage: each copy captures the same original inputs.
+    wire[319:0]env_cfg_groups;
+    genvar env_group;
+    generate for(env_group=0;env_group<5;env_group=env_group+1)begin: ENV_GROUP
+        (* syn_preserve=1, syn_keep=1 *) reg[63:0]cfg_q;
+        always @(posedge clk)if(rst)cfg_q<=0;else if(ce)cfg_q<={a_n,d_n,s_lv,r_n};
+        assign env_cfg_groups[env_group*64+:64]=cfg_q;
+    end endgenerate
     wire[1215:0]tuned;wire bend_busy;
     generate if(FCW_WRITABLE==0)begin: SHARED_BEND
-      natural38_bend_bank bend_bank(clk,rst,ce,pitch_bend,tuned,bend_busy);
+      natural38_bend_bank bend_bank(clk,synth_rst,ce,pitch_bend,tuned,bend_busy);
     end else begin assign tuned=0;assign bend_busy=0;end endgenerate
     wire [34:0] vv;
     initial $readmemh(NOTES,init_fcw);
@@ -244,13 +258,13 @@ default:ks_blend=13'd2048;endcase end endfunction
         assign piano_fcw[pg*32 +: 32] = PIANO_FIXED_FCW ? init_fcw[pg] : fcw[pg];
     end endgenerate
     natural38_piano_bank u_piano_bank(
-        .clk(clk),.rst(rst),.ce(ce),
+        .clk(clk),.rst(synth_rst),.ce(ce),
         .v_gate({4'd0,EXTRA_EN?extra_gate:3'd0,keys}),
         .v_enable({4'd0,{3{EXTRA_EN && timbre==2'd3}},{35{timbre==2'd3}}}),
         .v_fcw(piano_fcw),
         .v_pcm(piano_pcm));
     wire[34:0]div_req;wire[559:0]div_num,div_den,div_quo,div_rem;wire div_overrun;
-    natural35_divbank divs(clk,rst,div_req,div_num,div_den,div_quo,div_rem,div_overrun,ce);
+    natural35_divbank divs(clk,synth_rst,div_req,div_num,div_den,div_quo,div_rem,div_overrun,ce);
     wire[34:0]wave_en;wire[419:0]wave_addr;wire[559:0]wave_data;
     genvar wp;
     generate if(WAVE_SHARED)begin: WAVE_PAIRS
@@ -265,27 +279,39 @@ default:ks_blend=13'd2048;endcase end endfunction
     end endgenerate
     genvar g;
     generate for(g=0;g<35;g=g+1) begin: V
-        natural35_voice #(.EXTERNAL_WAVE(WAVE_SHARED && g<34),.ENV_CFG_REGISTERED(1),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
+        wire[63:0]voice_cfg=env_cfg_groups[(g/7)*64+:64];
+        wire[31:0]voice_fcw;
+        wire[15:0]expression_gain;
+        if(EXPRESSION && g<4)begin: CONTINUOUS_PITCH
+            assign voice_fcw=expression_active && timbre<2 ? expression_fcw[g*32+:32] :
+                (FCW_WRITABLE==0?tuned[g*32+:32]:fcw[g]);
+            assign expression_gain=note_gain(expression_notes[g*6+:6]);
+        end else begin
+            assign voice_fcw=FCW_WRITABLE==0?tuned[g*32+:32]:fcw[g];
+            assign expression_gain=note_gain(g);
+        end
+        natural35_voice #(.EXPRESSION_GAIN(EXPRESSION && g<4),.EXTERNAL_WAVE(WAVE_SHARED && g<34),.ENV_CFG_REGISTERED(1),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
                 .KS_DELAY(ks_delay(g)),.KS_BLEND(ks_blend(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
-            .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),
+            .clk(clk),.rst(synth_rst),.ce(ce),.gate(keys[g]),
             .timbre(timbre),.pitch_bend(FCW_WRITABLE==0?16'sd0:pitch_bend),.physical_adsr(physical_adsr),
-            .fcw(FCW_WRITABLE==0?tuned[g*32+:32]:fcw[g]),.piano_in(piano_pcm[g*16 +: 16]),
-            .a_n(env_cfg_q[63:48]),.d_n(env_cfg_q[47:32]),.s_lv(env_cfg_q[31:16]),.r_n(env_cfg_q[15:0]),
+            .fcw(voice_fcw),.piano_in(piano_pcm[g*16 +: 16]),
+            .a_n(voice_cfg[63:48]),.d_n(voice_cfg[47:32]),.s_lv(voice_cfg[31:16]),.r_n(voice_cfg[15:0]),
             .pcm(voices[g*16 +: 16]),.valid(vv[g]),.div_request(div_req[g]),.div_num(div_num[g*16+:16]),.div_den(div_den[g*16+:16]),.div_quo(div_quo[g*16+:16]),.div_rem(div_rem[g*16+:16]),
-            .wave_en(wave_en[g]),.wave_addr(wave_addr[g*12+:12]),.wave_in(wave_data[g*16+:16]));
+            .wave_en(wave_en[g]),.wave_addr(wave_addr[g*12+:12]),.wave_in(wave_data[g*16+:16]),
+            .expression_active(expression_active),.expression_gain(expression_gain));
     end endgenerate
-    natural35_activity u_activity(.clk(clk),.rst(rst),.valid(vv[0]),.samples(voices),.volume(volume),.active(recent_activity));
+    natural35_activity u_activity(.clk(clk),.rst(synth_rst),.valid(vv[0]),.samples(voices),.volume(volume),.active(recent_activity));
     wire[47:0]extra_samples;wire extra_fault;
     generate if(EXTRA_EN)begin: score_voices
       natural35_extra_synth #(.WAVE_SHARED(WAVE_SHARED),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.EXTERNAL_PIANO(1),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(1),.WAVE_COMPACT(WAVE_COMPACT)) extra(
-       .clk(clk),.rst(rst),.ce(ce),.keys(extra_gate),.timbre(timbre),.volume(volume),.pitch_bend(pitch_bend),
+       .clk(clk),.rst(synth_rst),.ce(ce),.keys(extra_gate),.timbre(timbre),.volume(volume),.pitch_bend(pitch_bend),
        .cfg_we(1'b0),.cfg_idx(5'd0),.cfg_fcw(32'd0),.a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
        .physical_adsr(physical_adsr),.tuned_fcw(tuned[35*32+:96]),.external_piano(piano_pcm[35*16+:48]),.samples(extra_samples),.sample_valid(),.clip(extra_fault),.key_vel({3{8'd128}}));
     end else begin assign extra_samples=0;assign extra_fault=0;end endgenerate
     wire mix_clip;
     natural38_mix #(.SHIFT(SHIFT),.GAIN(GAIN),.VEL_EN(VEL_EN)) u_mix(
-      .clk(clk),.rst(rst),.valid(vv[0]),.pcm({extra_samples,voices}),.volume(volume),.out(pcm),.done(valid),.clip(mix_clip),
+      .clk(clk),.rst(synth_rst),.valid(vv[0]),.pcm({extra_samples,voices}),.volume(volume),.out(pcm),.done(valid),.clip(mix_clip),
       .ce(ce),.gates({EXTRA_EN?extra_gate:3'd0,keys}),.velocity({{3{8'd128}},key_vel}));
     assign clip=mix_clip|div_overrun|extra_fault;
 endmodule

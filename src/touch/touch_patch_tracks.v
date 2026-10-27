@@ -21,6 +21,7 @@ module touch_patch_tracks #(
     reg [4:0] state;
     reg [3:0] count_q,slot,ci,best_ci,best_slot;
     reg [6:0] ch;
+    reg [9:0] cell_owners_q;
     reg [863:0] delta_snapshot;
     reg [1079:0] patches_snapshot;
     wire [863:0] delta_q=SNAPSHOT ? delta_snapshot : delta;
@@ -87,7 +88,7 @@ module touch_patch_tracks #(
     always @*begin
         nowners=0;free_slot=10;
         for(j=0;j<10;j=j+1)begin
-            if(j<count_q && patch_mask[j][ch])nowners=nowners+1'b1;
+            if(j<count_q && cell_owners_q[j])nowners=nowners+1'b1;
             if(!next_points[j*21+20] && free_slot==10)free_slot=j;
         end
     end
@@ -149,7 +150,7 @@ module touch_patch_tracks #(
     always @(posedge clk)begin
         if(rst)begin
             state<=IDLE;busy<=0;done<=0;error<=0;points<=0;strength<=0;owners<=0;
-            notes<=0;note_on<=0;note_off<=0;cycles<=0;count_q<=0;slot<=0;ci<=0;ch<=0;
+            notes<=0;note_on<=0;note_off<=0;cycles<=0;count_q<=0;slot<=0;ci<=0;ch<=0;cell_owners_q<=0;
             delta_snapshot<=0;patches_snapshot<=0;share_q<=0;allocated<=0;share_r<=0;owner_count<=0;
             bitno<=0;qx<=0;qy<=0;rx<=0;ry<=0;cused<=0;tused<=0;nearest<=0;best_ci<=0;best_slot<=10;
             next_points<=0;next_strength<=0;next_owners<=0;next_notes<=0;
@@ -171,7 +172,10 @@ module touch_patch_tracks #(
                 INIT:begin
                     sx[slot]<=0;sy[slot]<=0;sw[slot]<=0;
                     if(VELOCITY_EN)for(i=0;i<10;i=i+1)if(slot==i)peak_levels[i*8 +: 8]<=0;
-                    if(slot==9)begin slot<=0;state<=CELL;end else slot<=slot+1'b1;
+                    if(slot==9)begin
+                        for(i=0;i<10;i=i+1)cell_owners_q[i]<=patch_mask[i][0];
+                        slot<=0;state<=CELL;
+                    end else slot<=slot+1'b1;
                 end
                 CELL:begin
                     if(PIPELINED)xy_q<=patch_xy(ch);
@@ -187,7 +191,7 @@ module touch_patch_tracks #(
                     if(bitno==0)begin slot<=0;state<=WALK;end else bitno<=bitno-1'b1;
                 end
                 WALK:begin
-                    if(slot<count_q && patch_mask[slot][ch])begin
+                    if(slot<count_q && cell_owners_q[slot])begin
                         allocated<=share_q+(share_r!=0);
                         if(share_r!=0)share_r<=share_r-1'b1;
                         state<=PIPELINED ? MULT : ACC;
@@ -206,7 +210,10 @@ module touch_patch_tracks #(
                 end
                 NEXT_CELL:begin
                     if(ch==107)begin ci<=0;state<=CENTRE_INIT;end
-                    else begin ch<=ch+1'b1;state<=CELL;end
+                    else begin
+                        for(i=0;i<10;i=i+1)cell_owners_q[i]<=patch_mask[i][ch+7'd1];
+                        ch<=ch+1'b1;state<=CELL;
+                    end
                 end
                 CENTRE_INIT:begin
                     if(ci==count_q)state<=MATCH_INIT;

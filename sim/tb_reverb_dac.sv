@@ -6,7 +6,7 @@ reg iv=0,en=0,den=0;reg signed[15:0]x=0;reg[15:0]wet=8192;
 wire signed[15:0]d,y;wire dv,yv,df,rf,act;wire[15:0]level;
 short_delay #(.AW(6)) echo(.clk(clk),.rst(rst),.in_valid(iv),.in_pcm(x),.enable(den),
  .delay_samples(6'd31),.feedback(16'd8192),.wet(16'd4096),.out_pcm(d),.out_valid(dv),.overrun(df));
-room_reverb room(clk,rst,dv,d,en,wet,y,yv,,rf,act,level);
+room_reverb room(clk,rst,dv,d,en,wet,y,yv,,rf,act,level,2'd2,2'd1,,);
 pt8211_tx pt(clk,rst,y,yv,bclk,ws,sd,ce,under,over);
 i2s_tx ext(clk,rst,y,yv,ec,eb,ew,es,em,eu,eo);
 integer age=0,n=0,got=0,latest=0,changed=0,k=0;

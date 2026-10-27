@@ -1,0 +1,2 @@
+PASS reverb UART: CRC, length, endian, range, unsupported modes, requested/actual serialized readback
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim\tb_reverb_ble.sv:84: $finish called at 3258660000 (1ps)

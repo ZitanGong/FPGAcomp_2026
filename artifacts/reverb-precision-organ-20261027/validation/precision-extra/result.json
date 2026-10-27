@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "inputs": {
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\src\\natural35\\room_reverb.v": "192ed8ec7534e0c659bf6436e7e900152d9d83037585312d2a91c80089824538",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\src\\natural35\\short_delay.v": "602c02b027e0475a3f25c8574b0d35f5792c4a8d9a65822c533a64d7433fc3b8",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\src\\audio\\i2s_tx.v": "76fa421318ed956144dd55e8df23c405d729e5df729b703f8e85dd312f7a01dd",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\src\\audio\\pt8211_tx.v": "8ac9eb319b016138a42dbec24002a7fd015c7ea979c2496db6050b80125169b0",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\src\\natural35\\natural35_ble_link.v": "345e62eb988ea9b094379cd50561d13a5f3e5d96006b50bf4fea731cb53069ad",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\src\\uart\\uart_rx.v": "38cc03d552b2c1ca8f83e66e24f48ea8905688dab87527681292c22f183a9592",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\src\\uart\\uart_tx.v": "20b08deee7bf9b295a1f8e44eb5391020fb7aa00242dd5be74ddf1984afa46e6",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_arithmetic.sv": "17159248c40aefb3c711bebf0dc0a87b5af89b296f88dd8bb1acca79b5b3c2c7",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_rounding.sv": "9edee6afd6b2c903fa32464f70721117f7f966e0b224ed1d84e8ef35f330ddc0",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_dac.sv": "8b26a29bb3943e7d08eff4d4a591502f7819432db74912f9864185c82deee212",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_ble.sv": "98bb0dbb596b872ebe4f5530bdbf4d19c9fe145521995dbbdaab3f645642a142"
+  },
+  "logs": {
+    "tb_reverb_arithmetic": "PASS reverb arithmetic: 16813216 comparisons, exhaustive signed22 feedback, damping rails, signed24 minimum, wide wet saturation\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_arithmetic.sv:29: $finish called at 0 (1ps)\n",
+    "tb_reverb_rounding": "PASS reverb rounding:12034336 comparisons,signed20 subrange of signed24 shifts0..10,signed39 scaling random/rails\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_rounding.sv:25: $finish called at 0 (1ps)\n",
+    "tb_reverb_dac": "PASS reverb DAC: samples=12000 changed=8411 latest_CE=34 PTwords=24001 I2Swords=24002\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_dac.sv:65: $finish called at 122889800000 (1ps)\n",
+    "tb_reverb_ble": "PASS reverb UART: CRC, length, endian, range, unsupported modes, requested/actual serialized readback\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_ble.sv:84: $finish called at 3258660000 (1ps)\n"
+  }
+}

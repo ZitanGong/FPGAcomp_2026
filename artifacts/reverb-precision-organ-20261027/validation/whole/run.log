@@ -1,0 +1,4 @@
+WARNING: D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\src\song\song_player.v:22: $readmemh's file name argument (vpiParameter) is not a valid string.
+PASS FX integrated bypass: samples=1442 latest_valid_after_CE=34, both DAC serial streams exact
+PASS natural35 whole: UART four timbres,35 gates,3/4/5x7,locked onset octave,horizontal C-sharp glide,3 extra score voices,pause/stop,valid DAC samples; frames=1442
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim\tb_natural35_whole.sv:93: $finish called at 29393321188 (1ps)

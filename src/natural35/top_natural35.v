@@ -33,6 +33,7 @@ module top_natural35 #(
     wire signed[15:0]delay_pcm;
     wire delay_valid,rv_enable,rv_active;
     wire[15:0]rv_wet,rv_current_wet;
+    wire[1:0]rv_decay,rv_damping,rv_current_decay,rv_current_damping;
     wire fx_enable,fx_active;
     wire[13:0]fx_delay,fx_active_delay;
     wire[15:0]fx_feedback,fx_wet,fx_current_wet;
@@ -42,7 +43,8 @@ module top_natural35 #(
         .active(fx_active),.active_delay(fx_active_delay),.wet_current(fx_current_wet));
     room_reverb u_room(.clk(clk),.rst(rst),.in_valid(delay_valid),.in_pcm(delay_pcm),
         .enable(rv_enable),.wet(rv_wet),.out_pcm(pcm),.out_valid(valid),
-        .busy(),.overrun(rv_overrun),.active(rv_active),.wet_current(rv_current_wet));
+        .busy(),.overrun(rv_overrun),.active(rv_active),.wet_current(rv_current_wet),
+        .decay(rv_decay),.damping(rv_damping),.decay_current(rv_current_decay),.damping_current(rv_current_damping));
     wire signed[15:0]legacy_pcm,matrix_pcm;
     wire legacy_valid,matrix_valid,matrix_fault,legacy_fault;
     wire[1:0]matrix_layout;
@@ -119,7 +121,7 @@ assign legacy_natural_keys[34]=1'b0;
     wire[5:0]matrix_voices=matrix_count_tree[1];
     reg[1:0]matrix_previous_layout=0;
     generate if(MATRIX32)begin: framed_audio_source
-      sample_source_mux mux(.clk(clk),.rst(rst),.ce(ce),.select_matrix(matrix_expression_active),
+      sample_source_mux mux(.clk(clk),.rst(rst),.ce(ce),.select_matrix(1'b0),
         .legacy_pcm(legacy_pcm),.legacy_valid(legacy_valid),.matrix_pcm(matrix_pcm),.matrix_valid(matrix_valid),.pcm(dry_pcm),.valid(dry_valid));
     end else begin: direct_audio_source
       assign dry_pcm=legacy_pcm;assign dry_valid=legacy_valid;
@@ -293,9 +295,10 @@ assign legacy_natural_keys[34]=1'b0;
         assign matrix_gate=matrix_active?(matrix_expression_active?{28'd0,expression_gate & expression_sampled_gate}:matrix_alloc_gate):32'd0;
         assign matrix_pitch=matrix_expression_active?{896'd0,expression_fcw}:matrix_alloc_fcw;
         assign matrix_gain=matrix_expression_active?{{28{8'd128}},expression_velocity}:matrix_alloc_gain;
-        shared_synth32 #(.INDEXED(1)) synth(.clk(clk),.rst(rst),.ce(ce),.gate(matrix_gate),.fcw(matrix_pitch),.gain(matrix_gain),
-            .organ(timbre==1),.volume(volume),.pcm(matrix_pcm),.valid(matrix_valid),.overrun(matrix_fault),.active(matrix_audible),
-            .note_ids(matrix_note_ids),.expression_mode(matrix_expression_active),.expression_fcw(expression_fcw));
+        // Continuous pitch uses the same voice ROM, ADSR and mixer as fixed keys.
+        // The first four voice slots receive the four existing legato FCWs.
+        assign matrix_pcm=0;assign matrix_valid=0;assign matrix_fault=0;
+        assign matrix_audible=matrix_expression_active?{28'd0,recent_activity[3:0]}:32'd0;
     end else begin: no_matrix
         assign matrix_touch_keys=0;assign matrix_touch_gain=0;assign matrix_playing_keys=0;
         assign matrix_alloc_gate=0;assign matrix_alloc_fcw=0;assign matrix_alloc_gain=0;
@@ -427,10 +430,13 @@ assign legacy_natural_keys[34]=1'b0;
         end
     end
     natural35_audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/natural35_fcw.hex"),.VEL_EN(1),.WAVE_COMPACT(TOUCH_AUDIO),
-        .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(TOUCH_AUDIO),.TX_OVERRIDE(1),
+        .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(TOUCH_AUDIO),.TX_OVERRIDE(1),.EXPRESSION(MATRIX32),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
         .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
-        .extra_gate(full_song_gate[37:35]),.ext_gate(matrix_requests),.key_vel((|matrix_remote || auto_mode || |remote_gate)?{35{8'd128}}:matrix_touch_gain),
+        .extra_gate(full_song_gate[37:35]),.ext_gate(matrix_expression_active?{31'd0,expression_gate & expression_sampled_gate}:matrix_requests),
+        .key_vel(matrix_expression_active?{{31{8'd128}},expression_velocity}:
+            (|matrix_remote || auto_mode || |remote_gate)?{35{8'd128}}:matrix_touch_gain),
+        .expression_active(matrix_expression_active),.expression_fcw(expression_fcw),.expression_notes(expression_note_ids),
         .pitch_bend(demo_enable && timbre<2 ? demo_bend : 16'sd0),
         .demo_enable(demo_enable),.demo_a(demo_a),.demo_d(demo_d),.demo_s(demo_s),.demo_r(demo_r),
         .cfg_we(pitch_idx<(TOUCH_AUDIO ? 4 : 21)),.cfg_idx(pitch_idx),.cfg_fcw(live_fcw),
@@ -551,6 +557,7 @@ assign legacy_natural_keys[34]=1'b0;
         assign demo_enable=0;assign demo_bend=0;
         assign fx_enable=0;assign fx_delay=5127;assign fx_feedback=8192;assign fx_wet=8192;
         assign rv_enable=0;assign rv_wet=8192;
+        assign rv_decay=2;assign rv_damping=1;
         assign demo_a=0;assign demo_d=0;assign demo_s=0;assign demo_r=0;
         assign spec_idx_w=0;
         assign spec_req_w=0;
@@ -563,6 +570,7 @@ assign legacy_natural_keys[34]=1'b0;
     end else begin: performance_link
     natural35_ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
         .rv_enable(rv_enable),.rv_wet(rv_wet),.stat_rv_active(rv_active),
+        .rv_decay(rv_decay),.rv_damping(rv_damping),.stat_rv_decay(rv_current_decay),.stat_rv_damping(rv_current_damping),
         .stat_rv_wet(rv_current_wet),.stat_rv_overrun(rv_overrun),
         .fx_enable(fx_enable),.fx_delay(fx_delay),.fx_feedback(fx_feedback),.fx_wet(fx_wet),
         .stat_fx_active(fx_active),.stat_fx_delay(fx_active_delay),.stat_fx_wet(fx_current_wet),.stat_fx_overrun(fx_overrun),

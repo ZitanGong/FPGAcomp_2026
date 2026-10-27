@@ -5,7 +5,7 @@ reg signed[15:0]x=0;
 reg[15:0]wet=0;
 always #5 clk=~clk;
 wire signed[15:0]y;wire ov,busy,over,active;wire[15:0]level;
-room_reverb dut(clk,rst,iv,x,en,wet,y,ov,busy,over,active,level);
+room_reverb dut(clk,rst,iv,x,en,wet,y,ov,busy,over,active,level,2'd0,2'd1,,);
 integer f,rc,r,e,w,v,expected,al,wl,n=0,k;
 task reset_dut;begin rst=1;repeat(2)@(negedge clk);rst=0;end endtask
 initial begin

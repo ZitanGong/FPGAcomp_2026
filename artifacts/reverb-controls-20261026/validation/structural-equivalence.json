@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "baseline_commit": "d1030dd17efc9f7eb883c0d74e46ccbfffadb84e",
+  "inputs": {
+    "src/natural35/natural38_mix.v": "2ed8fe0e4dacaaeaf63346cb3888672656c0f1b9f58b633bcdf349eedf45d157",
+    "src/touch/touch_glide.v": "aea6b261af12a51f5b855a9aab8c74ac90cca2ce4a5c9234ea269952e8707491",
+    "src/touch/touch_patch_detector.v": "e40b022569404298d67881b51c32d6129a7cd8d4d6edc31046e9407437e47f15",
+    "src/touch/touch_patch_tracks.v": "de08da12665950090166d5e5ee5e18f987de200702cea534d4c4c821b7a7f044",
+    "src/hdmi/dvi-tx/dvi_tx_tmds_enc.v": "d8ac4b773b0ffa7a5abd88493fb40a6c290ea1104e614d46b211e3797c3f815a",
+    "src/natural35/natural35_voice.v": "a0a0ddb415997fe5a0ff3b476d2396f5906024e56d7b09ecba3d0e3e2c84f342",
+    "src/touch/touch_patch_cover.v": "ed73265f014dc1aa164534f0b803ca4416a9c998d1f0478a9f1edb726809f0d9",
+    "src/touch/touch_patch_tables.vh": "30a5813708d0c76ffd5b84899fc6ab03722bd76dcf4b493850e65b3862f8f0c2",
+    "sim/tb_reverb_pipeline_arithmetic.sv": "c57b8e20e98f082f91a3cab6af0fdd164bac10a5a9fb2b77902310af3799a6e2",
+    "sim/tb_reverb_detector_pipeline.sv": "9c083013f511f5c8b8ed2abd8a79d132970b1c8ff21b4fe0a1ee33dd1bb0d2fe",
+    "sim/tb_reverb_track_cache.sv": "1cfabb97c8e157aeec8b2568c34ff55e7e85c1b3beb0b2a3aafc7e5418886198",
+    "sim/tb_reverb_tmds_equivalence.sv": "ed52533a1d58adfc6ac29e4f4a6c4987ac0acde3d5ef59aa1614b259660d46ee"
+  },
+  "voice_synthesis_attributes_only": true,
+  "logs": {
+    "tb_pipeline_arithmetic": "PASS pipeline arithmetic:1000000 cycle comparisons,4 mixer configurations,arbitrary changing operands/gates/CE/reset,full32 glide,unchanged done/clip/product\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_pipeline_arithmetic.sv:30: $finish called at 2000006000 (1ps)\n",
+    "tb_detector_pipeline": "PASS detector pipeline:736130 cycle comparisons,64 physical1..6-patch/threshold/dense/empty frames,SNAPSHOT0/1,all external outputs and energy at core start unchanged\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_detector_pipeline.sv:41: $finish called at 3683240000 (1ps)\n",
+    "tb_tracks_cache": "PASS tracker cache:173670 cycle comparisons,48 zero..10-touch/overlap/shared-charge/dense/release/reset frames,production SNAP0 PIPE1 velocity and two legacy/snapshot variants,all points/strength/owners/notes/velocity/done unchanged\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_track_cache.sv:44: $finish called at 580910000 (1ps)\n",
+    "tb_tmds_equivalence": "PASS TMDS:331072 comparisons,all256 bytes x512 disparity states,control symbols,200000 clocked pixels/reset,identical output cycle\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim\\tb_reverb_tmds_equivalence.sv:28: $finish called at 2131106000 (1ps)\n"
+  }
+}

@@ -1,0 +1,2 @@
+PASS expression engine: 776 frames, four voices, all35 note gains, sine/organ, ADSR and legato, source handoff
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim\tb_expression_engine.sv:70: $finish called at 7946350000 (1ps)

@@ -1,0 +1,2 @@
+PASS room reverb: 857454 reference samples, latency9, collision/reset
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim_out\reverb-organ-fix\precision\tb.sv:36: $finish called at 94320220000 (1ps)

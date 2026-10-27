@@ -33,6 +33,10 @@ module touch_patch_detector #(parameter SNAPSHOT=1,OUTPUT_SNAPSHOT=1,PRENORMALIZ
     // reconstruction bank itself remains the published result until restart.
     assign patches=OUTPUT_SNAPSHOT ? patches_snapshot : error==0 ? work_patches : 1080'd0;
     reg [191:0] energy;
+    reg [7:0] square_level_q;
+    reg [3:0] square_index_q;
+    reg square_valid_q;
+    wire [15:0] square_value=square_level_q*square_level_q;
     reg [719:0] masks;
     reg [59:0] valid;
     reg core_start;
@@ -104,12 +108,15 @@ module touch_patch_detector #(parameter SNAPSHOT=1,OUTPUT_SNAPSHOT=1,PRENORMALIZ
             return_state<=0;descriptor<=0;edges<=0;member<=0;member_ch<=0;
             member_level<=0;member_local<=0;member_component<=0;member_valid<=0;
             group_mask<=0;local_mask<=0;group_strong<=0;active_cells<=0;present_cells<=0;
-            energy<=0;masks<=0;valid<=0;core_start<=0;
+            energy<=0;masks<=0;valid<=0;core_start<=0;square_level_q<=0;square_index_q<=0;square_valid_q<=0;
             copy_id<=0;work_count<=0;work_patches<=0;global_mask<=0;
             for(k=0;k<108;k=k+1)begin level_snapshot[k]<=0;local_index[k]<=15;end
             for(k=0;k<12;k=k+1)global_index[k]<=0;
         end else begin
             done<=0;core_start<=0;
+            square_valid_q<=0;
+            // Commit in the following existing MAP/OPT_INIT slot. No new state.
+            if(square_valid_q)for(k=0;k<12;k=k+1)if(square_index_q==k)energy[k*16+:16]<=square_value;
             if(busy)cycles<=cycles+1'b1;
             // Bound malformed/broad input work instead of stalling acquisition.
             if(busy && cycles==20'd249999)begin error<=3;state<=FINISH;end
@@ -178,13 +185,13 @@ module touch_patch_detector #(parameter SNAPSHOT=1,OUTPUT_SNAPSHOT=1,PRENORMALIZ
                         else state<=MAP_INIT;
                     end else begin gid<=gid+1'b1;state<=EXPAND;end
                 end
-                MAP_INIT:begin idx<=0;n<=0;energy<=0;state<=MAP;end
+                MAP_INIT:begin idx<=0;n<=0;energy<=0;square_valid_q<=0;state<=MAP;end
                 MAP:begin
                     if(component[idx])begin
                         if(n==12)begin error<=1;state<=FINISH;end
                         else begin
                             global_index[n]<=idx;local_index[idx]<=n;
-                            for(k=0;k<12;k=k+1)if(n==k)energy[k*16 +: 16]<=level[idx]*level[idx];
+                            square_level_q<=level[idx];square_index_q<=n;square_valid_q<=1;
                             n<=n+1'b1;
                         end
                     end
@@ -224,8 +231,9 @@ module touch_patch_detector #(parameter SNAPSHOT=1,OUTPUT_SNAPSHOT=1,PRENORMALIZ
                 end
                 NEXT_COMP:begin
                     remaining<=remaining&~component;
+                    component<=first_mask(remaining&~component);
                     if((remaining&~component)==0)state<=FINISH;
-                    else begin component<=first_mask(remaining&~component);gid<=0;changed<=0;state<=EXPAND;end
+                    else begin gid<=0;changed<=0;state<=EXPAND;end
                 end
                 FINISH:begin
                     count<=error==0 ? work_count : 4'd0;

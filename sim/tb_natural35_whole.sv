@@ -55,7 +55,12 @@ for(t=2;t<=3;t=t+1)begin
 end
 command(8'h20,1,1);
 command(8'h01,1,1);command(8'h0f,1,1);frames(3);
+// Apply ADSR through the real UART while continuous pitch is enabled.
+command(8'h24,2,8);command(8'h25,2,12);command(8'h26,2,16384);command(8'h27,2,10);
+command(8'h22,1,1);
 points[0+:21]={1'b1,10'd73,10'd287};commit();frames(4);p=dut.expression_target[31:0];
+frames(30);
+if(dut.u_core.u_synth.V[0].u_voice.adsr_env!==16'd16384)$fatal(1,"continuous organ ignored BLE ADSR sustain");
 points[0+:21]={1'b1,10'd73,10'd403};commit();frames(4);
 if(dut.expression_target[31:0]!==p || dut.expression_gate!==1)$fatal(1,"vertical movement changed onset octave/gate");
 points[0+:21]={1'b1,10'd73,10'd0};commit();frames(4);
@@ -64,6 +69,10 @@ points[0+:21]={1'b1,10'd146,10'd575};repeat(16)commit();frames(4);
 sharp=(octave[128]>>1)<<2;
 if(dut.expression_target[31:0]!==sharp || dut.expression_gate!==1)$fatal(1,"horizontal C-to-D glide missed C-sharp target");
 if(dut.expression_target[31:0]<=p)$fatal(1,"horizontal glide did not raise pitch");
+if(dut.u_core.u_synth.V[0].u_voice.adsr_env!==16'd16384)$fatal(1,"continuous glide retriggered ADSR");
+points=0;commit();frames(145); // Existing mapper bridges 128 audio frames of contact loss.
+if(dut.u_core.u_synth.V[0].u_voice.adsr_env!==0)$fatal(1,"continuous organ ignored BLE ADSR release");
+command(8'h22,1,0);
 // Scheduler event timing is checked separately against all1223 ROM records.
 // Here force its published gates to verify the actual song-to-DAC routing.
 points=0;commit();command(8'h06,1,1);command(8'h03,0,0);

@@ -1,0 +1,980 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//ENhttp://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+<head>
+<title>Power Analysis Report</title>
+<style type="text/css">
+body { font-family: Verdana, Arial, sans-serif; font-size: 12px; }
+div#main_wrapper { width: 100%; }
+div#content { margin-left: 350px; margin-right: 30px; }
+div#catalog_wrapper {position: fixed; top: 30px; width: 350px; float: left; }
+div#catalog ul { list-style-type: none; }
+div#catalog li { text-align: left; list-style-type:circle; color: #0084ff; margin-top: 3px; margin-bottom: 3px; }
+div#catalog a { display:inline-block; text-decoration: none; color: #0084ff; font-weight: bold; padding: 3px; }
+div#catalog a:visited { color: #0084ff; }
+div#catalog a:hover { color: #fff; background: #0084ff; }
+hr { margin-top: 30px; margin-bottom: 30px; }
+h1, h3 { text-align: center; }
+h1 {margin-top: 50px; }
+table, th, td {white-space:pre;  border: 1px solid #aaa; }
+table { border-collapse:collapse; margin-top: 10px; margin-bottom: 20px; width: 100%; }
+th, td { padding: 5px 5px 5px 5px; }
+th { color: #fff; font-weight: bold; background-color: #0084ff; }
+table.summary_table td.label { width: 24%; min-width: 200px; background-color: #dee8f4; }
+table.thermal_table td.label { width: 24%; min-width: 200px; background-color: #dee8f4; }
+table.Configure_table td.label { width: 24%; min-width: 200px; background-color: #dee8f4; }
+table.detail_table th.label {  min-width: 8%; width: 8%; }
+</style>
+</head>
+<body>
+<div id="main_wrapper">
+<div id="catalog_wrapper">
+<div id="catalog">
+<ul>
+<li><a href="#Message" style=" font-size: 16px;">Power Messages</a>
+<ul>
+<li><a href="#Configure_Info" style=" font-size: 14px;">Configure Information</a></li>
+</ul>
+</li>
+<li><a href="#Summary" style=" font-size: 16px;">Power Summary</a>
+<ul>
+<li><a href="#Power_Info" style=" font-size: 14px;">Power Information</a></li>
+<li><a href="#Thermal_Info" style=" font-size: 14px;">Thermal Information</a></li>
+<li><a href="#Supply_Summary" style=" font-size: 14px;">Supply Information</a></li>
+</ul>
+</li>
+<li><a href="#Detail" style=" font-size: 16px;">Power Details</a>
+<ul>
+<li><a href="#By_Block_Type" style=" font-size: 14px;">Power By Block Type</a></li>
+<li><a href="#By_Hierarchy" style=" font-size: 14px;">Power By Hierarchy</a></li>
+<li><a href="#By_Clock_Domain" style=" font-size: 14px;">Power By Clock Domain</a></li>
+</ul>
+</li>
+</ul>
+</div><!-- catalog -->
+</div><!-- catalog_wrapper -->
+<div id="content">
+<h1><a name="Message">Power Messages</a></h1>
+<table class="summary_table">
+<tr>
+<td class="label">Report Title</td>
+<td>Power Analysis Report</td>
+</tr>
+<tr>
+<td class="label">Design File</td>
+<td>D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim_out\reverb-organ-fix\build-final\impl\gwsynthesis\synth_natural35_v40.vg</td>
+</tr>
+<tr>
+<td class="label">Physical Constraints File</td>
+<td>D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim_out\reverb-organ-fix\build-final\constraints\neo31005.cst</td>
+</tr>
+<tr>
+<td class="label">Timing Constraints File</td>
+<td>D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim_out\reverb-organ-fix\build-final\constraints\natural35_hdmi_capture.sdc</td>
+</tr>
+<tr>
+<td class="label">Tool Version</td>
+<td>V1.9.12.03 (64-bit)</td>
+</tr>
+<tr>
+<td class="label">Part Number</td>
+<td>GW5AST-LV138PG484AC1/I0</td>
+</tr>
+<tr>
+<td class="label">Device</td>
+<td>GW5AST-138</td>
+</tr>
+<tr>
+<td class="label">Device Version</td>
+<td>B</td>
+</tr>
+<tr>
+<td class="label">Created Time</td>
+<td>Tue Oct 27 12:03:50 2026
+</td>
+</tr>
+<tr>
+<td class="label">Legal Announcement</td>
+<td>Copyright (C)2014-2026 Gowin Semiconductor Corporation. All rights reserved.</td>
+</tr>
+</table>
+<h2><a name="Configure_Info">Configure Information:</a></h2>
+<table class="summary_table">
+<tr>
+<td class="label">Grade</td>
+<td>Commercial</td>
+</tr>
+<tr>
+<td class="label">Process</td>
+<td>Typical</td>
+</tr>
+<tr>
+<td class="label">Ambient Temperature</td>
+<td>25.000
+</tr>
+<tr>
+<td class="label">Use Custom Theta JA</td>
+<td>false</td>
+</tr>
+<tr>
+<td class="label">Heat Sink</td>
+<td>None</td>
+</tr>
+<tr>
+<td class="label">Air Flow</td>
+<td>LFM_0</td>
+</tr>
+<tr>
+<td class="label">Use Custom Theta SA</td>
+<td>false</td>
+</tr>
+<tr>
+<td class="label">Board Thermal Model</td>
+<td>None</td>
+</tr>
+<tr>
+<td class="label">Use Custom Theta JB</td>
+<td>false</td>
+</tr>
+<tr>
+<td class="label">Related Vcd File</td>
+<td></td>
+</tr>
+<tr>
+<td class="label">Related Saif File</td>
+<td></td>
+</tr>
+<tr>
+<td class="label">Filter Glitches</td>
+<td>false</td>
+</tr>
+<tr>
+<td class="label">Default IO Toggle Rate</td>
+<td>0.125</td>
+</tr>
+<tr>
+<td class="label">Default Remain Toggle Rate</td>
+<td>0.125</td>
+</tr>
+</table>
+<h1><a name="Summary">Power Summary</a></h1>
+<h2><a name="Power_Info">Power Information:</a></h2>
+<table class="summary_table">
+<tr>
+<td class="label">Total Power (mW)</td>
+<td>866.201</td>
+</tr>
+<tr>
+<td class="label">Quiescent Power (mW)</td>
+<td>100.778</td>
+</tr>
+<tr>
+<td class="label">Dynamic Power (mW)</td>
+<td>765.423</td>
+</tr>
+</table>
+<h2><a name="Thermal_Info">Thermal Information:</a></h2>
+<table class="summary_table">
+<tr>
+<td class="label">Junction Temperature</td>
+<td>39.858</td>
+</tr>
+<tr>
+<td class="label">Theta JA</td>
+<td>17.153</td>
+</tr>
+<tr>
+<td class="label">Max Allowed Ambient Temperature</td>
+<td>70.142</td>
+</tr>
+</table>
+<h2><a name="Supply_Summary">Supply Information:</a></h2>
+<table class="summary_table">
+<tr>
+<th class="label">Voltage Source</th>
+<th class="label">Voltage</th>
+<th class="label">Dynamic Current(mA)</th>
+<th class="label">Quiescent Current(mA)</th>
+<th class="label">Power(mW)</th>
+</tr>
+<tr>
+<td>VCC</td>
+<td>0.900</td>
+<td>843.105</td>
+<td>80.034</td>
+<td>830.825</td>
+</tr>
+<tr>
+<td>VCCX</td>
+<td>1.800</td>
+<td>1.298</td>
+<td>7.200</td>
+<td>15.296</td>
+</tr>
+<tr>
+<td>VCCIO33</td>
+<td>3.300</td>
+<td>1.301</td>
+<td>3.038</td>
+<td>14.319</td>
+</tr>
+<tr>
+<td>VCCLDO</td>
+<td>1.200</td>
+<td>0.000</td>
+<td>4.800</td>
+<td>5.760</td>
+</tr>
+</table>
+<h1><a name="Detail">Power Details</a></h1>
+<h2><a name="By_Block_Type">Power By Block Type:</a></h2>
+<table class="detail_table">
+<tr>
+<th class="label">Block Type</th>
+<th class="label">Total Power(mW)</th>
+<th class="label">Static Power(mW)</th>
+<th class="label">Average Toggle Rate(millions of transitions/sec)</th>
+</tr>
+<tr>
+<td>Logic</td>
+<td>40.491</td>
+<td>NA</td>
+<td>6.699</td>
+</tr>
+<tr>
+<td>IO</td>
+<td>21.445
+<td>13.596
+<td>8.654
+</tr>
+<tr>
+<td>BSRAM</td>
+<td>524.819
+<td>NA</td>
+<td>NA</td>
+</tr>
+<tr>
+<td>PLL</td>
+<td>9.045
+<td>NA</td>
+<td>NA</td>
+</tr>
+<tr>
+<td>DSP</td>
+<td>183.197
+<td>NA</td>
+<td>6.512
+</tr>
+</table>
+<h2><a name="By_Hierarchy">Power By Hierarchy:</a></h2>
+<table class="detail_table">
+<tr>
+<th class="label">Hierarchy Entity</th>
+<th class="label">Total Power(mW)</th>
+<th class="label">Block Dynamic Power(mW)</th>
+</tr>
+<tr>
+<td>top_natural35_board</td>
+<td>757.553</td>
+<td>757.553(757.553)</td>
+<tr>
+<td>top_natural35_board/u_top/</td>
+<td>757.553</td>
+<td>757.553(757.425)</td>
+<tr>
+<td>top_natural35_board/u_top/continuous_touch.smoothing/</td>
+<td>0.662</td>
+<td>0.662(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/continuous_touch.stable_mapping.gesture/</td>
+<td>3.073</td>
+<td>3.073(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/continuous_touch.stable_mapping.mapper/</td>
+<td>1.701</td>
+<td>1.701(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/framed_audio_source.mux/</td>
+<td>0.012</td>
+<td>0.012(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/matrix_performance.keymap/</td>
+<td>0.296</td>
+<td>0.296(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/patch_visual.frontend/</td>
+<td>21.213</td>
+<td>21.213(21.211)</td>
+<tr>
+<td>top_natural35_board/u_top/patch_visual.frontend/detector/</td>
+<td>16.073</td>
+<td>16.073(13.330)</td>
+<tr>
+<td>top_natural35_board/u_top/patch_visual.frontend/detector/core/</td>
+<td>13.330</td>
+<td>13.330(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/patch_visual.frontend/input_stage/</td>
+<td>1.548</td>
+<td>1.548(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/patch_visual.frontend/tracks/</td>
+<td>3.590</td>
+<td>3.590(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/performance_link.u_ble/</td>
+<td>0.569</td>
+<td>0.569(0.017)</td>
+<tr>
+<td>top_natural35_board/u_top/performance_link.u_ble/u_rx/</td>
+<td>0.008</td>
+<td>0.008(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/performance_link.u_ble/u_tx/</td>
+<td>0.009</td>
+<td>0.009(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/touch_bus[0].scanner/</td>
+<td>0.943</td>
+<td>0.943(0.146)</td>
+<tr>
+<td>top_natural35_board/u_top/touch_bus[0].scanner/master/</td>
+<td>0.146</td>
+<td>0.146(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/touch_bus[1].scanner/</td>
+<td>0.943</td>
+<td>0.943(0.146)</td>
+<tr>
+<td>top_natural35_board/u_top/touch_bus[1].scanner/master/</td>
+<td>0.146</td>
+<td>0.146(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/touch_bus[2].scanner/</td>
+<td>0.944</td>
+<td>0.944(0.146)</td>
+<tr>
+<td>top_natural35_board/u_top/touch_bus[2].scanner/master/</td>
+<td>0.146</td>
+<td>0.146(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/</td>
+<td>609.750</td>
+<td>609.750(609.737)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/PT.u_tx/</td>
+<td>0.024</td>
+<td>0.024(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_filter/</td>
+<td>0.022</td>
+<td>0.022(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_scan/</td>
+<td>0.036</td>
+<td>0.036(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/</td>
+<td>609.655</td>
+<td>609.655(609.520)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/SHARED_BEND.bend_bank/</td>
+<td>3.094</td>
+<td>3.094(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[0].u_voice/</td>
+<td>8.511</td>
+<td>8.511(0.143)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[0].u_voice/u_env/</td>
+<td>0.143</td>
+<td>0.143(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[10].u_voice/</td>
+<td>8.492</td>
+<td>8.492(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[10].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[11].u_voice/</td>
+<td>8.492</td>
+<td>8.492(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[11].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[12].u_voice/</td>
+<td>8.491</td>
+<td>8.491(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[12].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[13].u_voice/</td>
+<td>8.493</td>
+<td>8.493(0.135)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[13].u_voice/u_env/</td>
+<td>0.135</td>
+<td>0.135(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[14].u_voice/</td>
+<td>8.502</td>
+<td>8.502(0.143)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[14].u_voice/u_env/</td>
+<td>0.143</td>
+<td>0.143(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[15].u_voice/</td>
+<td>8.493</td>
+<td>8.493(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[15].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[16].u_voice/</td>
+<td>8.494</td>
+<td>8.494(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[16].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[17].u_voice/</td>
+<td>8.493</td>
+<td>8.493(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[17].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[18].u_voice/</td>
+<td>8.491</td>
+<td>8.491(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[18].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[19].u_voice/</td>
+<td>8.493</td>
+<td>8.493(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[19].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[1].u_voice/</td>
+<td>8.503</td>
+<td>8.503(0.135)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[1].u_voice/u_env/</td>
+<td>0.135</td>
+<td>0.135(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[20].u_voice/</td>
+<td>8.493</td>
+<td>8.493(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[20].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[21].u_voice/</td>
+<td>8.501</td>
+<td>8.501(0.144)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[21].u_voice/u_env/</td>
+<td>0.144</td>
+<td>0.144(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[22].u_voice/</td>
+<td>8.490</td>
+<td>8.490(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[22].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[23].u_voice/</td>
+<td>8.492</td>
+<td>8.492(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[23].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[24].u_voice/</td>
+<td>8.489</td>
+<td>8.489(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[24].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[25].u_voice/</td>
+<td>8.491</td>
+<td>8.491(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[25].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[26].u_voice/</td>
+<td>8.492</td>
+<td>8.492(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[26].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[27].u_voice/</td>
+<td>8.496</td>
+<td>8.496(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[27].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[28].u_voice/</td>
+<td>9.942</td>
+<td>9.942(0.144)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[28].u_voice/u_env/</td>
+<td>0.144</td>
+<td>0.144(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[29].u_voice/</td>
+<td>9.934</td>
+<td>9.934(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[29].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[2].u_voice/</td>
+<td>8.503</td>
+<td>8.503(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[2].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[30].u_voice/</td>
+<td>9.933</td>
+<td>9.933(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[30].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[31].u_voice/</td>
+<td>9.933</td>
+<td>9.933(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[31].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[32].u_voice/</td>
+<td>9.933</td>
+<td>9.933(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[32].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[33].u_voice/</td>
+<td>9.933</td>
+<td>9.933(0.135)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[33].u_voice/u_env/</td>
+<td>0.135</td>
+<td>0.135(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[34].u_voice/</td>
+<td>10.212</td>
+<td>10.212(0.407)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[34].u_voice/LOCAL_WAVE.u_rom/</td>
+<td>0.272</td>
+<td>0.272(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[34].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[3].u_voice/</td>
+<td>8.503</td>
+<td>8.503(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[3].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[4].u_voice/</td>
+<td>8.502</td>
+<td>8.502(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[4].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[5].u_voice/</td>
+<td>8.491</td>
+<td>8.491(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[5].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[6].u_voice/</td>
+<td>8.492</td>
+<td>8.492(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[6].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[7].u_voice/</td>
+<td>8.501</td>
+<td>8.501(0.143)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[7].u_voice/u_env/</td>
+<td>0.143</td>
+<td>0.143(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[8].u_voice/</td>
+<td>8.492</td>
+<td>8.492(0.135)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[8].u_voice/u_env/</td>
+<td>0.135</td>
+<td>0.135(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[9].u_voice/</td>
+<td>8.492</td>
+<td>8.492(0.134)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/V[9].u_voice/u_env/</td>
+<td>0.134</td>
+<td>0.134(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[0].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[10].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[11].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[12].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[13].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[14].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[15].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[16].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[1].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[2].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[3].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[4].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[5].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[6].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[7].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[8].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/WAVE_PAIRS.P[9].rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/divs/</td>
+<td>0.349</td>
+<td>0.349(0.053)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/divs/divider/</td>
+<td>0.053</td>
+<td>0.053(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/</td>
+<td>27.303</td>
+<td>27.303(27.303)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/V[0].u_voice/</td>
+<td>8.508</td>
+<td>8.508(0.142)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/V[0].u_voice/u_env/</td>
+<td>0.142</td>
+<td>0.142(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/V[1].u_voice/</td>
+<td>8.494</td>
+<td>8.494(0.136)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/V[1].u_voice/u_env/</td>
+<td>0.136</td>
+<td>0.136(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/V[2].u_voice/</td>
+<td>8.767</td>
+<td>8.767(0.409)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/V[2].u_voice/LOCAL_WAVE.u_rom/</td>
+<td>0.272</td>
+<td>0.272(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/V[2].u_voice/u_env/</td>
+<td>0.137</td>
+<td>0.137(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/WAVE_PAIRS.rom/</td>
+<td>1.432</td>
+<td>1.432(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/divs/</td>
+<td>0.101</td>
+<td>0.101(0.053)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/score_voices.extra/divs/divider/</td>
+<td>0.053</td>
+<td>0.053(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_mix/</td>
+<td>2.822</td>
+<td>2.822(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_piano_bank/</td>
+<td>243.914</td>
+<td>243.914(48.232)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_piano_bank/ENG[0].config_rom/</td>
+<td>7.093</td>
+<td>7.093(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_piano_bank/ENG[1].config_rom/</td>
+<td>7.093</td>
+<td>7.093(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_piano_bank/ENG[2].config_rom/</td>
+<td>7.093</td>
+<td>7.093(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_piano_bank/ENG[3].config_rom/</td>
+<td>7.093</td>
+<td>7.093(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_piano_bank/ENG[4].config_rom/</td>
+<td>5.674</td>
+<td>5.674(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_piano_bank/ENG[5].config_rom/</td>
+<td>7.093</td>
+<td>7.093(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_core/u_synth/u_piano_bank/ENG[6].config_rom/</td>
+<td>7.093</td>
+<td>7.093(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_ext_i2s/</td>
+<td>0.022</td>
+<td>0.022(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_fx/</td>
+<td>47.816</td>
+<td>47.816(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_key0/</td>
+<td>0.053</td>
+<td>0.053(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_key1/</td>
+<td>0.053</td>
+<td>0.053(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_key2/</td>
+<td>0.053</td>
+<td>0.053(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_layout/</td>
+<td>0.991</td>
+<td>0.991(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_room/</td>
+<td>46.322</td>
+<td>46.322(43.801)</td>
+<tr>
+<td>top_natural35_board/u_top/u_room/C[0].mem/</td>
+<td>8.116</td>
+<td>8.116(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_room/C[1].mem/</td>
+<td>8.115</td>
+<td>8.115(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_room/C[2].mem/</td>
+<td>8.115</td>
+<td>8.115(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_room/C[3].mem/</td>
+<td>8.115</td>
+<td>8.115(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_room/ap0/</td>
+<td>5.670</td>
+<td>5.670(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_room/ap1/</td>
+<td>5.670</td>
+<td>5.670(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/</td>
+<td>20.164</td>
+<td>20.164(17.243)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/dvi_tx_top_inst/</td>
+<td>0.346</td>
+<td>0.346(0.346)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_enc_inst/</td>
+<td>0.117</td>
+<td>0.117(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_enc_inst/</td>
+<td>0.115</td>
+<td>0.115(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_enc_inst/</td>
+<td>0.115</td>
+<td>0.115(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/</td>
+<td>0.000</td>
+<td>0.000(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/matrix_view.grid/</td>
+<td>0.120</td>
+<td>0.120(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/pll_inst/</td>
+<td>9.045</td>
+<td>9.045(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/reset_inst/</td>
+<td>0.001</td>
+<td>0.001(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/u_spec_snapshot/</td>
+<td>0.029</td>
+<td>0.029(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/u_touch_heatmap/</td>
+<td>3.213</td>
+<td>3.213(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/u_touch_snapshot/</td>
+<td>0.258</td>
+<td>0.258(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/u_wave/</td>
+<td>4.195</td>
+<td>4.195(4.087)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/u_wave/capture/</td>
+<td>4.087</td>
+<td>4.087(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_scope/video_timing_inst/</td>
+<td>0.036</td>
+<td>0.036(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_song0/</td>
+<td>0.286</td>
+<td>0.286(0.000)</td>
+<tr>
+<td>top_natural35_board/u_top/u_song1/</td>
+<td>1.560</td>
+<td>1.560(0.000)</td>
+</table>
+<h2><a name="By_Clock_Domain">Power By Clock Domain:</a></h2>
+<table class="detail_table">
+<tr>
+<th class="label">Clock Domain</th>
+<th class="label">Clock Frequency(Mhz)</th>
+<th class="label">Total Dynamic Power(mW)</th>
+</tr>
+<tr>
+<td>u_top/u_osc/OSCOUT.default_clk</td>
+<td>52.500</td>
+<td>737.885</td>
+</tr>
+<tr>
+<td>pixel_clk</td>
+<td>75.002</td>
+<td>10.635</td>
+</tr>
+<tr>
+<td>NO CLOCK DOMAIN</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>pixel_clk_5x</td>
+<td>374.995</td>
+<td>0.009</td>
+</tr>
+<tr>
+<td>hdmi_clk</td>
+<td>50.000</td>
+<td>9.045</td>
+</tr>
+</table>
+</div><!-- content -->
+</div><!-- main_wrapper -->
+</body>
+</html>

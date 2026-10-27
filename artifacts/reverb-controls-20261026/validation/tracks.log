@@ -1,0 +1,2 @@
+PASS tracker cache:173670 cycle comparisons,48 zero..10-touch/overlap/shared-charge/dense/release/reset frames,production SNAP0 PIPE1 velocity and two legacy/snapshot variants,all points/strength/owners/notes/velocity/done unchanged
+sim_out/pipeline-equivalence/tb_tracks.sv:44: $finish called at 580910000 (1ps)

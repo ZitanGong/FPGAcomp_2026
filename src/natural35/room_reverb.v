@@ -5,8 +5,11 @@ module room_reverb #(
     input enable,input[15:0]wet,
     output reg signed[15:0]out_pcm,output reg out_valid,
     output busy,output reg overrun,active,
-    output reg[15:0]wet_current
+    output reg[15:0]wet_current,
+    input [1:0]decay,damping,
+    output reg[1:0]decay_current,damping_current
 );
+    // Comb/allpass state is Q18.4: four fractional bits, unchanged headroom.
     reg[3:0]state;
     reg signed[15:0]dry;
     reg[15:0]wet_q;
@@ -16,31 +19,62 @@ module room_reverb #(
     wire[15:0]next_wet=wet_current<target ?
         (target-wet_current>SLEW ? wet_current+SLEW:target):
         (wet_current-target>SLEW ? wet_current-SLEW:target);
-    wire signed[17:0]tap[0:5];
-    reg signed[17:0]lp[0:3],cb[0:3];
-    reg signed[18:0]s0,s1;
-    reg signed[17:0]avg,v0,y0,v1,y1;
-    reg signed[34:0]product;
-    reg signed[19:0]mix;
+    wire signed[21:0]tap[0:5];
+    reg signed[21:0]lp[0:3],cb[0:3];
+    reg signed[22:0]s0,s1;
+    reg signed[21:0]avg,v0,y0,v1,y1;
+    reg signed[38:0]product;
+    reg signed[22:0]mix;
+    wire signed[21:0]wet_sample=scale(product);
     integer i;
     assign busy=state!=0;
 
     // Truncate toward zero so feedback eventually reaches exact silence.
-    function signed[19:0]shr;
-        input signed[19:0]v;input integer n;
-        begin shr=v<0 ? -((-v)>>>n):v>>>n;end
+    function signed[23:0]shr;
+        input signed[23:0]v;input integer n;
+        begin shr=(v>>>n)+((v[23] && |(v & ((24'd1<<n)-1'b1))) ? 24'sd1:24'sd0);end
     endfunction
-    function signed[17:0]sat18;
-        input signed[19:0]v;
-        begin sat18=v>131071 ? 18'sd131071:v< -131072 ? -18'sd131072:v[17:0];end
+    function signed[21:0]sat22;
+        input signed[23:0]v;
+        begin sat22=v>2097151 ? 22'sd2097151:v< -2097152 ? -22'sd2097152:v[21:0];end
     endfunction
     function signed[15:0]sat16;
-        input signed[19:0]v;
+        input signed[22:0]v;
         begin sat16=v>32767 ? 16'sd32767:v< -32768 ? -16'sd32768:v[15:0];end
     endfunction
-    function signed[19:0]scale;
-        input signed[34:0]v;
-        begin scale=v<0 ? -((-v)>>>15):v>>>15;end
+
+    // Shift/add feedback gains: 3/4, 7/8, 29/32, 15/16.
+    // Round the loss away from zero so even a quiet feedback loop drains.
+    function signed[23:0]feedback;
+        input signed[21:0]v;input[1:0]setting;
+        reg[21:0]mag,leftover;
+        reg[23:0]loss_sum,loss;
+        begin
+            mag=v[21] ? -v:v;
+            case(setting)
+                0:begin loss_sum={2'b0,mag}+24'd3;loss=loss_sum>>2;end
+                1:begin loss_sum={2'b0,mag}+24'd7;loss=loss_sum>>3;end
+                2:begin loss_sum=({2'b0,mag}<<1)+{2'b0,mag}+24'd31;loss=loss_sum>>5;end
+                default:begin loss_sum={2'b0,mag}+24'd15;loss=loss_sum>>4;end
+            endcase
+            leftover=mag-loss;
+            feedback=v[21] ? -$signed({2'b0,leftover}):$signed({2'b0,leftover});
+        end
+    endfunction
+
+    function signed[21:0]damp_sample;
+        input signed[21:0]tap_value,previous;input[1:0]setting;
+        reg signed[23:0]t,p,sum,weighted;
+        begin
+            t={{2{tap_value[21]}},tap_value};p={{2{previous[21]}},previous};
+            sum=t+p;
+            weighted=sum+(setting==0 ? (t<<<1):setting==2 ? (p<<<1):sum);
+            damp_sample=shr(weighted,2);
+        end
+    endfunction
+    function signed[21:0]scale;
+        input signed[38:0]v;
+        begin scale=$signed(v[38:17])+((v[38] && |v[16:0]) ? 24'sd1:24'sd0);end
     endfunction
 
     genvar g;
@@ -60,6 +94,7 @@ module room_reverb #(
     always @(posedge clk)begin
         if(rst)begin
             state<=0;dry<=0;wet_q<=0;wet_current<=0;active<=0;
+            decay_current<=2;damping_current<=1;
             s0<=0;s1<=0;avg<=0;v0<=0;y0<=0;v1<=0;y1<=0;
             product<=0;mix<=0;out_pcm<=0;out_valid<=0;overrun<=0;
             for(i=0;i<4;i=i+1)begin lp[i]<=0;cb[i]<=0;end
@@ -73,41 +108,42 @@ module room_reverb #(
             case(state)
                 0:if(in_valid)begin
                     dry<=in_pcm;wet_q<=next_wet;wet_current<=next_wet;state<=1;
+                    decay_current<=decay;damping_current<=damping;
                 end
                 1:begin
                     for(i=0;i<4;i=i+1)
-                        lp[i]<=shr($signed({{2{tap[i][17]}},tap[i]})+
-                                   $signed({{2{lp[i][17]}},lp[i]}),1);
-                    s0<=$signed({tap[0][17],tap[0]})+$signed({tap[1][17],tap[1]});
-                    s1<=$signed({tap[2][17],tap[2]})+$signed({tap[3][17],tap[3]});
+                        lp[i]<=damp_sample(tap[i],lp[i],damping_current);
+                    s0<=$signed({tap[0][21],tap[0]})+$signed({tap[1][21],tap[1]});
+                    s1<=$signed({tap[2][21],tap[2]})+$signed({tap[3][21],tap[3]});
                     state<=2;
                 end
                 2:begin
                     for(i=0;i<4;i=i+1)
-                        cb[i]<=sat18(shr($signed({{4{dry[15]}},dry}),2)+
-                            shr(($signed({{2{lp[i][17]}},lp[i]})<<<1)+
-                                 $signed({{2{lp[i][17]}},lp[i]}),2));
-                    avg<=shr($signed({s0[18],s0})+$signed({s1[18],s1}),2);
+                        cb[i]<=sat22(($signed({{8{dry[15]}},dry})<<<2)+
+                            feedback(lp[i],decay_current));
+                    avg<=shr($signed({s0[22],s0})+$signed({s1[22],s1}),2);
                     state<=3;
                 end
                 3:begin
-                    v0<=sat18($signed({{2{avg[17]}},avg})+shr($signed({{2{tap[4][17]}},tap[4]}),1));
+                    v0<=sat22($signed({{2{avg[21]}},avg})+shr($signed({{2{tap[4][21]}},tap[4]}),1));
                     state<=4;
                 end
                 4:begin
-                    y0<=sat18($signed({{2{tap[4][17]}},tap[4]})-shr($signed({{2{v0[17]}},v0}),1));
+                    y0<=sat22($signed({{2{tap[4][21]}},tap[4]})-shr($signed({{2{v0[21]}},v0}),1));
                     state<=5;
                 end
                 5:begin
-                    v1<=sat18($signed({{2{y0[17]}},y0})+shr($signed({{2{tap[5][17]}},tap[5]}),1));
+                    v1<=sat22($signed({{2{y0[21]}},y0})+shr($signed({{2{tap[5][21]}},tap[5]}),1));
                     state<=6;
                 end
                 6:begin
-                    y1<=sat18($signed({{2{tap[5][17]}},tap[5]})-shr($signed({{2{v1[17]}},v1}),1));
+                    y1<=sat22($signed({{2{tap[5][21]}},tap[5]})-shr($signed({{2{v1[21]}},v1}),1));
                     state<=7;
                 end
                 7:begin product<=y1*$signed({1'b0,wet_q});state<=8;end
-                8:begin mix<=$signed({{4{dry[15]}},dry})+scale(product);state<=9;end
+                // Four internal fractional bits avoid amplifying repeated truncation noise.
+                // Return scaling preserves the existing +12 dB wet normalization.
+                8:begin mix<=$signed({{7{dry[15]}},dry})+$signed({wet_sample[21],wet_sample});state<=9;end
                 9:begin out_pcm<=sat16(mix);out_valid<=1;state<=0;end
                 default:state<=0;
             endcase
@@ -116,14 +152,14 @@ module room_reverb #(
 endmodule
 
 module room_reverb_ram #(parameter AW=11,N=1559)(
-    input clk,rst,rd,wr,input signed[17:0]d,output signed[17:0]q
+    input clk,rst,rd,wr,input signed[21:0]d,output signed[21:0]q
 );
-    reg signed[17:0]mem[0:(1<<AW)-1] /* synthesis syn_ramstyle="block_ram" */;
-    reg signed[17:0]data;
+    reg signed[21:0]mem[0:(1<<AW)-1] /* synthesis syn_ramstyle="block_ram" */;
+    reg signed[21:0]data;
     reg[AW-1:0]ptr;
     reg[AW:0]filled;
     reg good;
-    assign q=good ? data:18'sd0;
+    assign q=good ? data:22'sd0;
     // RAM has no reset; valid depth hides old contents after every restart.
     always @(posedge clk)begin
         if(rd)data<=mem[ptr];

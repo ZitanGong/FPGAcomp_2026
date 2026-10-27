@@ -294,22 +294,30 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
 
     reg [13:0] draw_x,draw_y;
     always @(posedge pixel_clk) begin draw_x<=pixel_x; draw_y<=pixel_y; end
+    // Decode X alongside draw_x, then reduce seven bars per group at the
+    // existing class-register stage. The color and sync latency stays eight.
+    reg [34:0] bar_hit_x_q;
+    genvar bar_hit;
+    generate for(bar_hit=0;bar_hit<35;bar_hit=bar_hit+1)begin: BAR_HIT
+        always @(posedge pixel_clk)
+            bar_hit_x_q[bar_hit] <= (pixel_x >= X_START+bar_hit*BAR_PITCH) &&
+                (pixel_x < X_START+bar_hit*BAR_PITCH+BAR_W);
+    end endgenerate
     integer draw_i;
-    reg [13:0] bar_x;
     reg bar_track_on;
-    reg bar_fill_on;
+    reg [4:0] bar_fill_groups;
+    reg [4:0] bar_fill_groups_q;
+    wire bar_fill_on_q=|bar_fill_groups_q;
 
     always @* begin
         bar_track_on = 1'b0;
-        bar_fill_on = 1'b0;
-        bar_x = X_START;
+        bar_fill_groups = 5'd0;
         for(draw_i=0; draw_i<35; draw_i=draw_i+1) begin
-            bar_x = X_START + draw_i * BAR_PITCH;
-            if((draw_x >= bar_x) && (draw_x < (bar_x + BAR_W)) &&
+            if(bar_hit_x_q[draw_i] &&
                (draw_y >= Y_TOP) && (draw_y < Y_BOT)) begin
                 bar_track_on = 1'b1;
                 if(draw_y >= bar_top_r[draw_i])
-                    bar_fill_on = 1'b1;
+                    bar_fill_groups[draw_i/7] = 1'b1;
             end
         end
     end
@@ -351,14 +359,14 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
     // 字模查表才能定出颜色，实测在 75 MHz 的 pixel_clk 域里差 0.79 ns。
     // 这里切成两级流水：先寄存每个像素的“类别”，再由类别译码颜色。
     // All color paths and video sync signals have eight matching stages.
-    reg in_panel_q, grid_h_q, grid_v_q, bar_track_on_q, bar_fill_on_q;
+    reg in_panel_q, grid_h_q, grid_v_q, bar_track_on_q;
     reg label_on_q, prog_bg_q, prog_fill_q, song_digit_on_q, auto_strip_q;
     always @(posedge pixel_clk) begin
         in_panel_q      <= in_panel;
         grid_h_q        <= grid_h;
         grid_v_q        <= grid_v;
         bar_track_on_q  <= bar_track_on;
-        bar_fill_on_q   <= bar_fill_on;
+        bar_fill_groups_q <= bar_fill_groups;
         label_on_q      <= label_on;
         prog_bg_q       <= prog_bg;
         prog_fill_q     <= prog_fill;

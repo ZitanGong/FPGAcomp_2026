@@ -1,0 +1,2 @@
+PASS expression legacy: 262144 cycle comparisons, all35 gates, four timbres, eight volumes, release/retrigger
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim\tb_expression_legacy.sv:34: $finish called at 2621490000 (1ps)

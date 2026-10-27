@@ -22,18 +22,18 @@ module dvi_tx_tmds_enc(
 	
 	
 	/////////////////////////////////////////////////////////////
-	function [3 : 0] count_ones;
-		input [7 : 0] data_in;
-		integer loop;
-	begin
-	
-		count_ones = 0;
-		
-		for(loop = 0; loop < 8; loop = loop + 1)begin : cnt_o
-			count_ones = count_ones + data_in[loop];
-		end
-	end
-	endfunction
+    function [3:0] count_ones;
+        input [7:0] data_in;
+        reg[1:0]p0,p1,p2,p3;reg[2:0]s0,s1;
+        begin
+            p0={1'b0,data_in[0]}+{1'b0,data_in[1]};
+            p1={1'b0,data_in[2]}+{1'b0,data_in[3]};
+            p2={1'b0,data_in[4]}+{1'b0,data_in[5]};
+            p3={1'b0,data_in[6]}+{1'b0,data_in[7]};
+            s0={1'b0,p0}+{1'b0,p1};s1={1'b0,p2}+{1'b0,p3};
+            count_ones={1'b0,s0}+{1'b0,s1};
+        end
+    endfunction
 	/////////////////////////////////////////////////////////////
 	
 	
@@ -63,13 +63,13 @@ module dvi_tx_tmds_enc(
 	assign qm_flip = (count_ones(data_reg) > 4) | ((count_ones(data_reg) == 4) & (!data_reg[0])) ? 1'b1 : 1'b0;
 	
 	assign q_m_temp[0] = data_reg[0];
-	assign q_m_temp[1] = (qm_flip) ? ~(q_m_temp[0] ^ data_reg[1]) : (q_m_temp[0] ^ data_reg[1]);
-	assign q_m_temp[2] = (qm_flip) ? ~(q_m_temp[1] ^ data_reg[2]) : (q_m_temp[1] ^ data_reg[2]);
-	assign q_m_temp[3] = (qm_flip) ? ~(q_m_temp[2] ^ data_reg[3]) : (q_m_temp[2] ^ data_reg[3]);
-	assign q_m_temp[4] = (qm_flip) ? ~(q_m_temp[3] ^ data_reg[4]) : (q_m_temp[3] ^ data_reg[4]);
-	assign q_m_temp[5] = (qm_flip) ? ~(q_m_temp[4] ^ data_reg[5]) : (q_m_temp[4] ^ data_reg[5]);
-	assign q_m_temp[6] = (qm_flip) ? ~(q_m_temp[5] ^ data_reg[6]) : (q_m_temp[5] ^ data_reg[6]);
-	assign q_m_temp[7] = (qm_flip) ? ~(q_m_temp[6] ^ data_reg[7]) : (q_m_temp[6] ^ data_reg[7]);
+    assign q_m_temp[1] = (^data_reg[1:0]) ^ qm_flip;
+    assign q_m_temp[2] = (^data_reg[2:0]);
+    assign q_m_temp[3] = (^data_reg[3:0]) ^ qm_flip;
+    assign q_m_temp[4] = (^data_reg[4:0]);
+    assign q_m_temp[5] = (^data_reg[5:0]) ^ qm_flip;
+    assign q_m_temp[6] = (^data_reg[6:0]);
+    assign q_m_temp[7] = (^data_reg[7:0]) ^ qm_flip;
 	assign q_m_temp[8] = (qm_flip) ? 1'b0 : 1'b1;
 	
 	always@(*)begin

@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "samples": 857454,
+  "decay_measurements": [
+    {
+      "decay": 0,
+      "estimated_t60_from_t20": 0.511,
+      "first_reflection_ms": 30.40792380952381,
+      "tail_peak": 844
+    },
+    {
+      "decay": 1,
+      "estimated_t60_from_t20": 1.023,
+      "first_reflection_ms": 30.40792380952381,
+      "tail_peak": 844
+    },
+    {
+      "decay": 2,
+      "estimated_t60_from_t20": 1.33,
+      "first_reflection_ms": 30.40792380952381,
+      "tail_peak": 844
+    },
+    {
+      "decay": 3,
+      "estimated_t60_from_t20": 1.961,
+      "first_reflection_ms": 30.40792380952381,
+      "tail_peak": 844
+    }
+  ],
+  "t20_method": "Schroeder energy decay -5 to -25 dB, extrapolated x3; mono broadband integer impulse response",
+  "inputs": {
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim_out\\reverb-area-candidate\\room_reverb.v": "a38e111b57279d6984fd883f036bca95f228651b88e1ae02bce571306af51381",
+    "D:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim_out\\reverb-area-candidate\\check\\tb.sv": "d0509edc2f6a2a2b7278232287db3e090b61b0f842ffc77b461b8b9c39aa20f8"
+  },
+  "log": "PASS room reverb: 857454 reference samples, latency9, collision/reset\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim_out\\reverb-area-candidate\\check\\tb.sv:36: $finish called at 94320220000 (1ps)\n"
+}

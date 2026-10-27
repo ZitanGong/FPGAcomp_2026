@@ -18,30 +18,37 @@ def sat(x,b):
     return max(-(1<<(b-1)),min((1<<(b-1))-1,x))
 
 class Room:
-    def __init__(self):
+    def __init__(self, fraction=4):
+        self.fraction=fraction
         self.active=False
         self.wet=0
         self.clear()
     def clear(self):
         self.buf=[deque([0]*n,maxlen=n) for n in (1559,1619,1747,1861,257,389)]
         self.lp=[0]*4
-    def step(self,x,en,wet):
+    def step(self,x,en,wet,decay=0,damping=1):
         if en!=self.active and self.wet==0:
             self.active=bool(en)
             self.clear()
         target=min(wet,32768) if en else 0
         self.wet+=max(-64,min(64,target-self.wet))
         q=[b[0] for b in self.buf]
-        self.lp=[trunc(q[i]+self.lp[i],1) for i in range(4)]
-        write=[sat(trunc(x,2)+trunc(3*p,2),18) for p in self.lp]
+        self.lp=[trunc((3*q[i]+self.lp[i]) if damping==0 else
+                       (q[i]+3*self.lp[i]) if damping==2 else
+                       2*(q[i]+self.lp[i]),2) for i in range(4)]
+        numerator,shift=((3,2),(7,3),(29,5),(15,4))[decay]
+        injected=trunc(x,2) if not self.fraction else x << (self.fraction-2)
+        write=[sat(injected+trunc(numerator*p,shift),18+self.fraction) for p in self.lp]
         a=trunc(sum(q[:4]),2)
         for j in (4,5):
-            w=sat(a+trunc(q[j],1),18)
-            a=sat(q[j]-trunc(w,1),18)
+            w=sat(a+trunc(q[j],1),18+self.fraction)
+            a=sat(q[j]-trunc(w,1),18+self.fraction)
             write.append(w)
         if self.active:
             for b,v in zip(self.buf,write): b.append(v)
-        return sat(x+trunc(a*self.wet,15),16)
+        returned=(4*trunc(a*self.wet,15) if not self.fraction else
+                  trunc(a*self.wet,15+self.fraction-2))
+        return sat(x+returned,16)
 
 def vectors():
     rng=random.Random(20261026)

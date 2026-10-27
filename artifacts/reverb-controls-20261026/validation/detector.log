@@ -1,0 +1,2 @@
+PASS detector pipeline:736130 cycle comparisons,64 physical1..6-patch/threshold/dense/empty frames,SNAPSHOT0/1,all external outputs and energy at core start unchanged
+sim_out/pipeline-equivalence/tb_detector.sv:41: $finish called at 3683240000 (1ps)

@@ -1,0 +1,2 @@
+PASS reverb web: CRC, fragmented frames, bounds, actual/requested status.
+PASS advanced reverb: decay/damping ranges, independent actual settings, gain capability.

@@ -14,7 +14,7 @@
   const panel=document.createElement('section');panel.id='performancePanel';panel.className='card';panel.style.marginTop='18px';
   panel.innerHTML=`<h2>04 / 实时变调与 ADSR 实验台</h2>
    <p id="demoStatus" role="status">连接后读取能力；需要 v31／v32 参数协议。v30 及以前不会执行这些控制。</p>
-   <small>v32支持四种音色的白键ADSR。钢琴／拨弦采用外层包络，保留琴弦自然衰减；释放时间不能延长已消失的尾音。四指连续模式不接入此面板。</small>
+   <small>v32支持四种音色的白键ADSR。钢琴／拨弦采用外层包络，保留琴弦自然衰减；释放时间不能延长已消失的尾音。连续正弦／风琴的ADSR需要2026-10-27修复版或更新固件；请松手后重新按下触摸板试听。</small>
    <div class="row"><button id="demoApply" disabled>应用 ADSR 并开启演示</button><button id="demoOff" disabled>关闭演示 · 恢复音色默认包络</button></div>
    <div id="adsrFields"></div>
    <p id="envState" role="status"></p>
@@ -50,14 +50,15 @@
   $('envEditor').onpointermove=e=>{if(!dragging)return;e.preventDefault();const svg=$('envEditor'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),q=clamp((p.x-8)/624,0.001,0.999),a=+$('demoA').value,d=+$('demoD').value,r=+$('demoR').value;const value=dragging==='A'?q*(d+r+500)/(1-q):dragging==='D'?(q*(a+r+500)-a)/(1-q):(a+d+500)/q-a-d-500;$('demo'+dragging).value=Math.round(clamp(value,0,1200));if(dragging==='D')$('demoS').value=Math.round(clamp((140-p.y)/120*100,0,100));dirty=true;defaultView=false;draw();api.refresh();};
   for(const event of ['onpointerup','onpointercancel','onlostpointercapture'])$('envEditor')[event]=()=>{dragging=null;};
   $('curveLinear').onclick=()=>{for(const k of ['A','D','R'])curves[k]=0;dirty=true;defaultView=false;draw();api.refresh();};
-  function usable(){return ctx.linked()&&[4,5].includes(version)&&(version===5||ctx.timbre()<2)&&!ctx.expression();}
-  api.refresh=()=>{if(lastTimbre!==ctx.timbre()){lastTimbre=ctx.timbre();if(!actual?.enabled&&!dirty)defaults();}const ok=usable();for(const id of ['demoApply'])$(id).disabled=!ok||nonlinear();for(const id of ['demoBend','bendZero'])$(id).disabled=!ok||!actual?.enabled||ctx.timbre()>=2;$('demoHold').disabled=!ok||!actual?.enabled;$('demoOff').disabled=!ctx.linked()||![4,5].includes(version);
-   $('demoStatus').textContent=!ctx.linked()?'未连接：参数仅供预览。':![4,5].includes(version)?'当前固件无参数能力：可预览曲线，不发送无效命令。':version===4&&ctx.timbre()>=2?'旧v31固件仅支持正弦/风琴；钢琴/拨弦ADSR需要v32。':ctx.expression()?'请先关闭四指滑音模式，再使用白键引擎演示。':actual?.enabled?(ctx.timbre()<2?'演示已回读确认：可按住C4变调。':'外层ADSR已回读确认：按住C4、松开试听；变调不适用于此音色。'):'参数通道可用：点击应用开启演示。';};
+  function continuous(){return ctx.expression()&&ctx.timbre()<2;}
+  function usable(){return ctx.linked()&&[4,5].includes(version)&&(version===5||ctx.timbre()<2)&&(!continuous()||version===5);}
+  api.refresh=()=>{if(lastTimbre!==ctx.timbre()){lastTimbre=ctx.timbre();if(!actual?.enabled&&!dirty)defaults();}const ok=usable();for(const id of ['demoApply'])$(id).disabled=!ok||nonlinear();for(const id of ['demoBend','bendZero'])$(id).disabled=!ok||!actual?.enabled||ctx.timbre()>=2||continuous();$('demoHold').disabled=!ok||!actual?.enabled||continuous();$('demoOff').disabled=!ctx.linked()||![4,5].includes(version);
+   $('demoStatus').textContent=!ctx.linked()?'未连接：参数仅供预览。':![4,5].includes(version)?'当前固件无参数能力：可预览曲线，不发送无效命令。':version===4&&ctx.timbre()>=2?'旧v31固件仅支持正弦/风琴；钢琴/拨弦ADSR需要v32。':continuous()?(version===4?'旧版连续引擎不支持ADSR，请更新修复版固件。':actual?.enabled?'连续表情ADSR已回读确认：松手后重新按下触摸板试听；滑音不重新起音。':'连续表情：点击应用ADSR后在触摸板上试听；需2026-10-27修复版固件。'):actual?.enabled?(ctx.timbre()<2?'演示已回读确认：可按住C4变调。':'外层ADSR已回读确认：按住C4、松开试听；变调不适用于此音色。'):'参数通道可用：点击应用开启演示。';};
   api.received=d=>{version=d[0];actual=decode(d);if(actual){if(!sending){if(pendingOff&&!actual.enabled){pendingOff=false;dirty=false;defaults();}else if(!dirty&&!actual.enabled)defaults();else if(!dirty&&actual.enabled){defaultView=false;setFields({A:actual.a/FS*1000,D:actual.d/FS*1000,S:actual.s/65535*100,R:actual.r/FS*1000});draw();}}$('demoEcho').textContent=(ctx.mock()?'模拟回读（非硬件）':'板卡参数回读')+`：启用=${+actual.enabled}，变调Q15=${actual.bend}，A=${(actual.a/FS*1000).toFixed(1)}ms，D=${(actual.d/FS*1000).toFixed(1)}ms，S=${(actual.s/65535*100).toFixed(1)}%，R=${(actual.r/FS*1000).toFixed(1)}ms`+(!actual.enabled?'（以上是已存储的实验参数，当前未使用；发声已恢复音色默认包络）':'');}api.refresh();};
   api.reset=()=>{version=0;actual=null;pendingOff=false;clearTimeout(timer);timer=null;$('demoEcho').textContent='板卡回读：尚无';api.refresh();};
   $('demoApply').onclick=()=>{if(!usable()||nonlinear())return;const values=['A','D','S','R'].map(id=>id==='S'?Math.round(+$('demoS').value/100*65535):samples(+$('demo'+id).value));sending=true;pendingOff=false;try{ctx.release();ctx.send(34,[0]);for(const [i,cmd] of [36,37,38,39].entries())ctx.send(cmd,word(values[i]));ctx.send(35,word(0));desiredBend=0;$('demoBend').value=0;$('bendValue').textContent='0 音分';ctx.send(34,[1]);}finally{sending=false;}dirty=false;defaultView=false;ctx.send(67);};
   $('demoOff').onclick=()=>{pendingOff=true;dirty=false;ctx.release();clearTimeout(timer);timer=null;ctx.send(34,[0]);ctx.send(67);draw();};
-  function sendBend(){timer=null;if(usable()&&actual?.enabled&&ctx.timbre()<2)ctx.send(35,word(bend(desiredBend)));}
+  function sendBend(){timer=null;if(usable()&&actual?.enabled&&ctx.timbre()<2&&!continuous())ctx.send(35,word(bend(desiredBend)));}
   $('demoBend').oninput=()=>{desiredBend=+$('demoBend').value;$('bendValue').textContent=desiredBend+' 音分';if(!timer)timer=setTimeout(sendBend,50);};
   $('bendZero').onclick=()=>{desiredBend=0;$('demoBend').value=0;$('bendValue').textContent='0 音分';clearTimeout(timer);sendBend();};
   ctx.hold('demoHold',1n<<14n);draw();api.refresh();

@@ -1,0 +1,2 @@
+PASS reverb rounding:12034336 comparisons,signed20 subrange of signed24 shifts0..10,signed39 scaling random/rails
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim\tb_reverb_rounding.sv:25: $finish called at 0 (1ps)

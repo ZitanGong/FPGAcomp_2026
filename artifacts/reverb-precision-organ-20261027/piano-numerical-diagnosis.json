@@ -1,0 +1,36 @@
+{
+  "kind": "numerical preview, not hardware proof",
+  "sample_rate": 51269.53125,
+  "noise_envelope_time_constant_ms": 79.99895223614442,
+  "clipped_samples": 0,
+  "ranges": {
+    "0-0.05s": {
+      "total_rms_dbfs": -37.9019380077793,
+      "transient_difference_dbfs": -68.09514637608734,
+      "transient_relative_db": -30.19320836830804,
+      "old_arithmetic_error_dbfs": -84.47134174160885,
+      "precise_arithmetic_error_dbfs": -99.11149681391544
+    },
+    "0.1-0.3s": {
+      "total_rms_dbfs": -37.7681048545123,
+      "transient_difference_dbfs": -77.92262197837007,
+      "transient_relative_db": -40.15451712385777,
+      "old_arithmetic_error_dbfs": -73.11037704013663,
+      "precise_arithmetic_error_dbfs": -92.57280699444993
+    },
+    "0.4-0.8s": {
+      "total_rms_dbfs": -42.93309078210419,
+      "transient_difference_dbfs": -82.67732648742327,
+      "transient_relative_db": -39.744235705319085,
+      "old_arithmetic_error_dbfs": -68.41302342271182,
+      "precise_arithmetic_error_dbfs": -89.76797334073376
+    },
+    "0.8-1.2s": {
+      "total_rms_dbfs": -49.62458088453317,
+      "transient_difference_dbfs": -85.75438317542603,
+      "transient_relative_db": -36.12980229089287,
+      "old_arithmetic_error_dbfs": -65.23261613307385,
+      "precise_arithmetic_error_dbfs": -87.06651707039983
+    }
+  }
+}

@@ -46,6 +46,7 @@
  }
  function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || Number($('timbre').value)>=2;$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();root.ReverbControls?.refresh?.();}
  function received(cmd,d){
+  if(cmd===0x89){root.ReverbControls?.receivedExtra?.(d);return;}
   if(cmd===0x88){root.ReverbControls?.received?.(d);return;}
   if(cmd===0x87){root.EffectsControls?.received?.(d);return;}
   if(cmd===134){
@@ -57,7 +58,7 @@
     $('state').textContent=`未知矩阵协议：收到版本 ${d[0]??'空'}、长度 ${d.length}、布局 ${d[1]??'空'}；本网页支持 v3/11字节、v4或v5/22字节，布局1–3。演奏已禁用，请检查网页/APK与固件是否配套。`;controls();return;
    }
   }
-  if(cmd===129 && d.length===8){legacyStatus=d.slice();$('expression').checked=!!(d[5]&4);$('volume').value=d[1];$('volumeValue').textContent=d[1];if(actualLayout===0){$('timbre').value=String(d[0]);$('voices').textContent=d[2];}if(capable && !matrixCapable)controls();}
+  if(cmd===129 && d.length===8){legacyStatus=d.slice();$('expression').checked=!!(d[5]&4);$('volume').value=d[1];$('volumeValue').textContent=d[1];if(actualLayout===0){$('timbre').value=String(d[0]);$('voices').textContent=d[2];}if(capable && !matrixCapable)controls();else root.PerformanceControls?.refresh?.();}
   if(cmd===130 && d.length===3 && actualLayout===0){actual=legacyMask(readMask(d),true);paint();}
   if(cmd===134 && validMatrix(d)){capable=true;matrixCapable=true;const changed=actualLayout!==d[1];actualLayout=d[1];if(actualLayout!==0){actual=readMask(d,6);$('voices').textContent=d[4];}else if(changed)actual=0n;$('layout').value=String(actualLayout);$('timbre').value=String(d[3]);$('waiting').textContent=actualLayout===0?0:d[5];$('state').textContent=actualLayout===0?'原21键引擎：钢琴/拨弦保持原模型；也可选正弦/风琴。':!(d[2]&1)?'等待五八度引擎。':d[2]&2?'连续模式：横向连续滑音（含半音）；纵向锁定起音八度。高亮仅指示邻近白键。':'自然音白键：四种音色；实体板及屏幕左下角最低音。';if(changed){requested=0n;pointers.clear();heldTests.clear();build(actualLayout);}controls();root.PerformanceControls?.received?.(d);if(timeout){clearTimeout(timeout);timeout=null;}}
  }
@@ -84,7 +85,7 @@
   linked=true;capable=false;matrixCapable=false;legacyStatus=null;matrixReplySeen=false;
   $('connection').textContent=label;$('state').textContent='链路已连通，等待固件能力确认…';controls();
   root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();
-  send(CMD.STATUS);send(0x41);if(!mock){send(0x44);send(0x45);}
+  send(CMD.STATUS);send(0x41);if(!mock){send(0x44);send(0x45);send(0x46);}
   timeout=setTimeout(()=>{
    if(!linked || matrixCapable)return;
    if(false){
@@ -129,7 +130,7 @@
  $('layout').onchange=()=>{const choice=Number($('layout').value);release();send(CMD.LAYOUT,[choice]);};
  $('timbre').onchange=()=>{const t=Number($('timbre').value);release();send(CMD.TIMBRE,[t]);};
  $('volume').oninput=()=>{$('volumeValue').textContent=$('volume').value;if(linked&&capable)send(CMD.VOLUME,[Number($('volume').value)]);};
- $('expression').onchange=()=>{release();send(CMD.EXPRESSION,[$('expression').checked?1:0]);};
+ $('expression').onchange=()=>{release();send(CMD.EXPRESSION,[$('expression').checked?1:0]);controls();};
  function hold(id,mask){const b=$(id);b.onpointerdown=e=>{if(!linked||!capable || (id==='test32' && (!matrixCapable || actualLayout===0)))return;e.preventDefault();b.setPointerCapture(e.pointerId);heldTests.set(e.pointerId,typeof mask==='function'?mask():mask);updatePointers();};const up=e=>{heldTests.delete(e.pointerId);updatePointers();};b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up;}
  hold('test32',()=>{if(Number($('volume').value)>2){$('volume').value='2';$('volumeValue').textContent='2';send(CMD.VOLUME,[2]);log('32音验证先降音量至2；松开后不自动恢复。');}return (1n<<32n)-1n;});hold('testC',()=>1n<<BigInt(14));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});root.addEventListener('blur',release);root.addEventListener('pagehide',release);

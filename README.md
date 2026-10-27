@@ -1,8 +1,12 @@
-# 当前主工程：资源优化、小房间混响及 HDMI 实时波形
+# 当前主工程：混响精度修复、连续风琴 ADSR 与 HDMI 实时波形
+
+2026-10-27 后续修复：混响内部增加四位小数精度，减小低电平尾音的截断误差；连续正弦／风琴复用原有引擎、包络和音区增益，网页允许应用连续模式 ADSR。[最新位流](artifacts/reverb-precision-organ-20261027/synth_natural35_reverb_precision_organ_adsr_20261027.fs)、[修复说明及试听步骤](REVERB_ORGAN_FIX.md)、[验证记录](artifacts/reverb-precision-organ-20261027/validation.json)。完整时序通过：Setup +0.008 ns、Hold +0.181 ns，违规端点 0/0；Logic 97626、BSRAM 249、DSP 160.5。仿真通过，尚待本轮上板试听；引脚和音频输出拍数保持不变。
+
+前一版可调混响保留为[回退流 3dff1874](artifacts/reverb-controls-20261026/synth_natural35_reverb_controls_20261027.fs)，其衰减／阻尼及湿声增益标定的发布记录见 [REVERB_CONTROLS.md](REVERB_CONTROLS.md)。
 
 2026-10-26：风琴连续表情改为跟随手指的揉弦，小幅左右位移决定变调方向、深度和节奏。
 加入中心防抖、逐样本平滑及与横向滑音的连续衔接。启用方式、验证和试听见 [ORGAN_RUB.md](ORGAN_RUB.md)。
-当前使用 `fpga_v40.gprj`。**最新可下载位流已补充：[artifacts/10.26/synth_natural35_v40.fs](artifacts/10.26/synth_natural35_v40.fs)**，为用户 10 月 26 日 16:22 生成；[下载和烧录说明](artifacts/10.26/README.md)。
+当前使用 `fpga_v40.gprj`。原 10 月 26 日 f55b4911 位流保留为[更早回退版本](artifacts/10.26/synth_natural35_v40.fs)；当前交付请使用上方混响精度／风琴 ADSR 修复位流。
 
 2026-10-26：HDMI 右上按键区压缩至上半部，下半部加入最终 PCM 实时波形。
 左侧触摸热力图、底部原音符电平柱保留。使用与仿真说明见 [WAVEFORM.md](WAVEFORM.md)。
@@ -51,7 +55,7 @@
 ## 文件与启动
 
 - **Gowin 图形界面工程：仓库根目录 `fpga_v40.gprj`。下载/解压整个仓库后，用 Gowin IDE 的 File → Open 打开此文件。**
-- 配套配置：`impl/fpga_v40_process_config.json` 必须一起保留，不能仅复制 `.gprj`。其顶层为 `top_natural35_board`，器件为 `GW5AST-LV138PG484AC1/I0`，布局/布线选项为 4/0、Route_Maxfan=25。
+- 配套配置：`impl/fpga_v40_process_config.json` 必须一起保留。顶层为 `top_natural35_board`，器件为 `GW5AST-LV138PG484AC1/I0`，当前交付布局/布线为 4/0、Route_Maxfan=25、资源复制关闭。
 - 工程使用相对路径，包含 v40 的全部 92 个 HDL/约束条目；不使用旧工程的 `top` 顶层和旧 HDMI 约束。ROM 保持在根目录 `rom/`。
 - 已用本机 Gowin V1.9.12.03 原生 `open_project` 读取成功，并通过 `python tools/check_gui_project.py` 静态核对。未重新综合/布局布线、未进行图形界面点击验收，随附 v40 位流仍然时序不合格。
 - 固件：`artifacts/v40/synth_natural35_v40.fs`（未通过时序的研究位流）。

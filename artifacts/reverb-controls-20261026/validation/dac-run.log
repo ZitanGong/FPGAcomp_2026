@@ -1,0 +1,2 @@
+PASS reverb DAC: samples=12000 changed=8382 latest_CE=34 PTwords=24001 I2Swords=24002
+sim/tb_reverb_dac.sv:65: $finish called at 122889800000 (1ps)

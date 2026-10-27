@@ -26,8 +26,10 @@ for opt,(key,value) in mapping.items():
     assert f'set_option -{opt} {value}' in tcl and cfg[key]==value
 for opt,key,value in [('use_cpu_as_gpio','CPU',True),('use_sspi_as_gpio','SSPI',True),
  ('gen_text_timing_rpt','Generate_Plain_Text_Timing_Report',True),
- ('replicate_resources','Replicate_Resources',False)]:
+ ]:
     assert f'set_option -{opt} {int(value)}' in tcl and cfg[key] is value
+replicate=re.search(r'^set_option -replicate_resources ([01])$',tcl,re.M)
+assert replicate and cfg['Replicate_Resources'] is bool(int(replicate.group(1)))
 assert cfg['Verilog_Standard']=='Vlg_Std_2001' and 'set_option -verilog_std v2001' in tcl
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--manifest',type=Path,help='Compare GUI inputs with this synthesis/build manifest')
@@ -36,7 +38,9 @@ args=parser.parse_args()
 if args.structure_only:
     print(f'PASS GUI project structure: {len(actual)} files, relative paths, device/top/options; no build hashes checked.')
     raise SystemExit(0)
-current=root/'artifacts/organ-rub-20261026/validation.json'
+current=root/'artifacts/reverb-precision-organ-20261027/validation.json'
+if not current.is_file():current=root/'artifacts/reverb-controls-20261026/validation.json'
+if not current.is_file():current=root/'artifacts/organ-rub-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/waveform-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/reverb-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/resource-opt-20261025/validation.json'

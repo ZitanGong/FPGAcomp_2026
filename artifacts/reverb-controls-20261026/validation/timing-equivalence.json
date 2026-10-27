@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "baseline_commit": "d1030dd17efc9f7eb883c0d74e46ccbfffadb84e",
+  "inputs": {
+    "src/touch/touch_patch_cover.v": "ed73265f014dc1aa164534f0b803ca4416a9c998d1f0478a9f1edb726809f0d9",
+    "src/natural35/natural35_synth.v": "8befce1ecb7565e983fe224f66648aa3b700a47385651b1ca91fc8dddbc4dcac",
+    "src/natural35/natural35_scope_hdmi.v": "30a26851267df7d5c19c6cbf2ffbc140372cab6ae624396b6eaa1ad29ae94761"
+  },
+  "logs": [
+    "PASS five ADSR config copies:50000 cycle comparisons,random CE/parameters/reset\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim_out\\reverb-timing-equivalence\\tb_cfg_equivalence.sv:22: $finish called at 100006000 (1ps)\n",
+    "PASS touch cover: 1706688 per-cycle comparisons,180 transactions,SNAPSHOT0/1,0..15 cells,overflow,mid-transaction reset\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim_out\\reverb-timing-equivalence\\tb_cover_equivalence.sv:51: $finish called at 8539070000 (1ps)\n",
+    "PASS bars:931600 pixels,1280x720 raster,changing heights,14-bit random/X coordinates,identical cycle\nD:\\Users\\new\\Desktop\\fpga\\FPGAcomp_2026-10.26\\sim_out\\reverb-timing-equivalence\\tb_bars_equivalence.sv:18: $finish called at 9316040000 (1ps)\n"
+  ]
+}

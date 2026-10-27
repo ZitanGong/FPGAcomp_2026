@@ -1,0 +1,2 @@
+PASS reverb arithmetic: 16813216 comparisons, exhaustive signed22 feedback, damping rails, signed24 minimum, wide wet saturation
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim\tb_reverb_arithmetic.sv:29: $finish called at 0 (1ps)

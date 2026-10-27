@@ -2,11 +2,13 @@
 module tb_reverb_ble;
 reg clk=0,rst=1,rx=1;always #5 clk=~clk;
 wire ren,ractive;wire[15:0]rwet;integer rreplies=0;
+wire[1:0]rdecay,rdamping;integer extra_replies=0;
 wire tx,en;wire[13:0]delay;wire[15:0]fb,wet,bad;
 wire[7:0]b;wire bv;integer replies=0;reg check_final=0;
 natural35_ble_link #(.CLK_HZ(1000000),.BAUD(10000),.FX_EN(1),.REVERB_EN(1)) dut(
 .clk(clk),.rst(rst),.uart_rx_i(rx),.uart_tx_o(tx),
 .rv_enable(ren),.rv_wet(rwet),.stat_rv_active(1'b0),.stat_rv_overrun(1'b1),.stat_rv_wet(16'd123),
+.rv_decay(rdecay),.rv_damping(rdamping),.stat_rv_decay(2'd3),.stat_rv_damping(2'd2),
 .fx_enable(en),.fx_delay(delay),.fx_feedback(fb),.fx_wet(wet),.dbg_bad_frames(bad),
 .stat_fx_active(1'b0),.stat_fx_overrun(1'b1),.stat_fx_delay(14'd7),.stat_fx_wet(16'd321),
 .stat_timbre(2'd0),.stat_volume(3'd0),.stat_auto(1'b0),.stat_paused(1'b0),.stat_song(1'b0),
@@ -33,6 +35,10 @@ case(state)
   if(len!=8 || data[0]!=1 || data[1]!=1 || data[3]!=2 || {data[7],data[6]}!=123)$fatal(1,"reverb readback format");
   if(check_final && data[2]==1 && {data[5],data[4]}==32768)rreplies=rreplies+1;
  end
+ if(cmd==8'h89)begin
+  if(len!=8 || data[0]!=1 || data[1]!=1 || data[4]!=3 || data[5]!=2 || data[6]!=4 || data[7]!=0)$fatal(1,"extra readback format");
+  if(check_final && data[2]==3 && data[3]==2)extra_replies=extra_replies+1;
+ end
  if(cmd==8'h87)begin
   if(len!=14 || data[0]!=1 || data[1]!=3)$fatal(1,"FX capability/version");
   // Hardware-status inputs deliberately differ from requested values.
@@ -47,6 +53,11 @@ initial begin
  repeat(6)@(negedge clk);rst=0;
  if(en!==0 || delay!=5127 || fb!=8192 || wet!=8192)$fatal(1,"reset defaults");
  if(ren!==0 || rwet!=8192)$fatal(1,"room defaults");
+ if(rdecay!=2 || rdamping!=1)$fatal(1,"room decay/damping defaults");
+ command('h2e,1,3,0);command('h2f,1,2,0);
+ command('h2e,1,4,0);command('h2e,0,0,0);command('h2e,2,0,0);
+ command('h2f,1,3,0);command('h2f,0,0,0);command('h2f,2,0,0);
+ if(rdecay!=3 || rdamping!=2)$fatal(1,"room extra commands/range/length");
  command('h2c,1,1,0);if(!ren)$fatal(1,"room enable");
  command('h2c,1,2,0);command('h2c,0,0,0);command('h2c,2,0,0);if(!ren)$fatal(1,"room invalid mode/length");
  command('h2d,2,0,0);if(rwet!=0)$fatal(1,"room minimum");
@@ -65,8 +76,9 @@ initial begin
  command('h2b,2,32768,0);command('h2b,2,32769,0);if(wet!=32768)$fatal(1,"wet boundary");
  command('h28,1,0,1);if(!en||bad!=1)$fatal(1,"bad CRC mutated state");
  command('h2c,1,0,1);if(!ren||bad!=2)$fatal(1,"room CRC");
- check_final=1;command('h45,0,0,0);command('h44,0,0,0);repeat(100000)@(negedge clk);
- if(replies==0 || rreplies==0)$fatal(1,"no complete requested/actual readback");
+ command('h2e,1,0,1);command('h2f,1,0,1);if(rdecay!=3 || rdamping!=2 || bad!=4)$fatal(1,"extra CRC");
+ check_final=1;command('h45,0,0,0);command('h46,0,0,0);command('h44,0,0,0);repeat(100000)@(negedge clk);
+ if(replies==0 || rreplies==0 || extra_replies==0)$fatal(1,"no complete requested/actual readback");
  command('h28,1,0,0);if(en)$fatal(1,"disable");
  command('h2c,1,0,0);if(ren)$fatal(1,"room disable");
  $display("PASS reverb UART: CRC, length, endian, range, unsupported modes, requested/actual serialized readback");$finish;

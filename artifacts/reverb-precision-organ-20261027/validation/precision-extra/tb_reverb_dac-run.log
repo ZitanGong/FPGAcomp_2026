@@ -1,0 +1,2 @@
+PASS reverb DAC: samples=12000 changed=8411 latest_CE=34 PTwords=24001 I2Swords=24002
+D:\Users\new\Desktop\fpga\FPGAcomp_2026-10.26\sim\tb_reverb_dac.sv:65: $finish called at 122889800000 (1ps)

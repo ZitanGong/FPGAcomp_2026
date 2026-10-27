@@ -1,0 +1,2 @@
+PASS pipeline arithmetic:1000000 cycle comparisons,4 mixer configurations,arbitrary changing operands/gates/CE/reset,full32 glide,unchanged done/clip/product
+sim_out/pipeline-equivalence/tb_arithmetic.sv:30: $finish called at 2000006000 (1ps)

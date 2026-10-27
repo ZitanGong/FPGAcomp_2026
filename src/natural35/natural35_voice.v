@@ -8,7 +8,7 @@ module natural35_voice #(
     parameter [4:0] KS_LOSS_SHIFT = 5'd8,
     parameter [15:0] KS_NOTE_GAIN = 16'd32768,
     // One shift gives 2x held loss after note-off; v6 used two (4x).
-    parameter integer KS_RELEASE_DROP = 1
+    parameter integer KS_RELEASE_DROP = 1, parameter EXPRESSION_GAIN=0
 )(
     input clk, input rst, input ce, input gate,
     input [1:0] timbre,
@@ -19,7 +19,8 @@ module natural35_voice #(
     input [15:0] s_lv, input [15:0] r_n,
     output reg signed [15:0] pcm,
     output reg valid,output div_request,output[15:0]div_num,div_den,input[15:0]div_quo,div_rem,
-    output wave_en,output[11:0]wave_addr,input signed[15:0]wave_in
+    output wave_en,output[11:0]wave_addr,input signed[15:0]wave_in,
+    input expression_active,input[15:0]expression_gain
 );
     // 临时测试：D3 使用固定种子，其他音保持原种子
     wire [15:0] ks_seed =(KS_DELAY == 348) ? 16'hace1 : (16'hace1 ^ KS_DELAY);
@@ -119,9 +120,10 @@ module natural35_voice #(
     localparam [32:0] PIANO_TRACKED_AMP = 33'd65535 * NOTE_GAIN + 33'd16384;
     wire [32:0] envelope_amp = {1'b0,adsr_env} * NOTE_GAIN + 33'd16384;
     wire use_outer=OUTER_ADSR && physical_adsr;
-    wire[15:0]gain_sel=timbre==2 ? KS_NOTE_GAIN : NOTE_GAIN;
+    wire[15:0]gain_sel=timbre==2 ? KS_NOTE_GAIN :
+        (EXPRESSION_GAIN && expression_active && timbre<2 ? expression_gain:NOTE_GAIN);
     wire[15:0]env_sel=(timbre<2 || use_outer) ? adsr_env : 16'hffff;
-    reg[15:0]gain_q;reg envelope_used_q;
+    reg[15:0]gain_q;(* syn_preserve=1,syn_keep=1 *) reg envelope_used_q;
     wire[15:0]env_retimed=envelope_used_q ? adsr_env : 16'hffff;
     wire[32:0]tracked_amp={1'b0,env_retimed}*gain_q+33'd16384;
     reg[32:0]amp_wide;

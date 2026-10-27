@@ -1,5 +1,7 @@
 # 小房间混响（2026-10-26）
 
+本文记录初版固定参数混响。当前可调衰减、阻尼、湿声增益与验证状态见 [REVERB_CONTROLS.md](REVERB_CONTROLS.md)，以下初版参数不代表新版本。
+
 主工程仍为 `fpga_v40.gprj`，顶层仍为 `top_natural35_board`。
 本次增加 `src/natural35/room_reverb.v`，GPRJ 与 Tcl 文件列表同步。
 没有修改时钟、外部管脚、复音数或音色引擎。没有运行布局布线、生成新位流或上板。
