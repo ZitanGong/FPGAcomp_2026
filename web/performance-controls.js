@@ -18,7 +18,7 @@
    <div class="row"><button id="demoApply" disabled>应用 ADSR 并开启演示</button><button id="demoOff" disabled>关闭演示 · 恢复音色默认包络</button></div>
    <div id="adsrFields"></div>
    <p id="envState" role="status"></p>
-   <svg id="envEditor" viewBox="0 0 640 180" style="width:100%;min-height:150px;touch-action:none;background:#10201b" aria-label="线性ADSR示意，圆点可拖动，曲率由下方滑块编辑"><path id="envPath" fill="none" stroke="#c7f177" stroke-width="3"/><g id="envHandles"></g><text x="8" y="170" fill="#a0b2a7" font-size="12">A → D → S → 松键 → R；时间按比例绘制，非实测。</text></svg>
+   <svg id="envEditor" viewBox="0 0 640 180" style="width:100%;min-height:150px;touch-action:none;background:#10201b" aria-label="线性ADSR示意，圆点可拖动，曲率由下方滑块编辑"><path id="envPath" fill="none" stroke="#c7f177" stroke-width="3"/><g id="envHandles"></g><text x="8" y="170" fill="#a0b2a7" font-size="12">A → D → S → 松键 → R；各阶段独立刻度，非实测。</text></svg>
    <div id="curveFields"></div><button id="curveLinear">恢复线性曲线（可发送至当前固件）</button>
    <small>图形固定使用线性示意；曲率编辑功能保留在下方滑块。当前协议4/5只有线性包络，非零曲率不能发送，也不会改变板卡声音。</small>
    <div class="row"><label for="demoBend">实时变调</label><input id="demoBend" type="range" min="-200" max="200" step="1" value="0" disabled><output id="bendValue">0 音分</output><button id="bendZero" disabled>归零</button></div>
@@ -35,19 +35,19 @@
   function draw(){
    for(const [id,,, ,unit] of fields)$('value'+id).textContent=$('demo'+id).value+' '+unit;
    const a=+$('demoA').value,d=+$('demoD').value,r=+$('demoR').value,s=+$('demoS').value/100;
-   const total=a+d+r+500,x=t=>8+624*t/total;
-   const pts=[[8,140],[x(a),20],[x(a+d),140-120*s],[x(a+d+500),140-120*s],[632,140]];
+   const ax=40+140*a/1200,dx=210+140*d/1200,rx=460+140*r/1200;
+   const pts=[[8,140],[ax,20],[dx,140-120*s],[430,140-120*s],[rx,140]];
    let path=`M${pts[0].join(' ')}`,handles=[];
    for(const p of pts.slice(1))path+=` L${p.join(' ')}`;
    for(const id of ['A','D','R']){$('curve'+id).value=curves[id];$('curveValue'+id).textContent=curves[id].toFixed(2);}
-   for(const [id,i] of [['A',1],['D',2],['R',3]]){const p=pts[i],overlap=id==='D'&&Math.hypot(p[0]-pts[1][0],p[1]-pts[1][1])<20,hy=p[1]+(overlap?22:0);handles.push(`<circle data-handle="${id}" cx="${p[0]}" cy="${hy}" r="7" fill="#c7f177" stroke="#10201b"/><text x="${Math.max(18,Math.min(608,p[0]))}" y="${hy+(overlap?22:-16)}" text-anchor="middle" fill="white">${id==='D'?'D / S':id==='R'?'松键 / R':id}</text>`);}
+   for(const [id,i] of [['A',1],['D',2],['R',4]]){const p=pts[i],overlap=id==='D'&&Math.hypot(p[0]-pts[1][0],p[1]-pts[1][1])<20,hy=p[1]+(overlap?22:0);handles.push(`<circle data-handle="${id}" cx="${p[0]}" cy="${hy}" r="22" fill="transparent"/><circle data-handle="${id}" cx="${p[0]}" cy="${hy}" r="7" fill="#c7f177" stroke="#10201b"/><text x="${Math.max(18,Math.min(608,p[0]))}" y="${hy+(overlap?22:-16)}" text-anchor="middle" fill="white">${id==='D'?'D / S':id==='R'?'R':id}</text>`);}
    $('envPath').setAttribute('d',path);$('envHandles').innerHTML=handles.join('');
    $('envState').textContent=pendingOff?'正在恢复：等待板卡关闭演示的回读。':nonlinear()?'非线性曲线草稿 · 仅预览，当前固件不支持发送。':dirty?'线性参数草稿 · 尚未应用到板卡。':defaultView?(ctx.timbre()>=2?'默认自然包络：外层ADSR已旁路；图中全幅仅表示旁路，不代表琴弦实际衰减。':'默认包络参数示意；以板卡回读的启用状态为准。'):'已同步板卡线性ADSR参数。';
    return pts;
   }
   let dragging=null;
   $('envEditor').onpointerdown=e=>{const h=e.target.dataset.handle;if(!h)return;e.preventDefault();dragging=h;$('envEditor').setPointerCapture(e.pointerId);};
-  $('envEditor').onpointermove=e=>{if(!dragging)return;e.preventDefault();const svg=$('envEditor'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),q=clamp((p.x-8)/624,0.001,0.999),a=+$('demoA').value,d=+$('demoD').value,r=+$('demoR').value;const value=dragging==='A'?q*(d+r+500)/(1-q):dragging==='D'?(q*(a+r+500)-a)/(1-q):(a+d+500)/q-a-d-500;$('demo'+dragging).value=Math.round(clamp(value,0,1200));if(dragging==='D')$('demoS').value=Math.round(clamp((140-p.y)/120*100,0,100));dirty=true;defaultView=false;draw();api.refresh();};
+  $('envEditor').onpointermove=e=>{if(!dragging)return;e.preventDefault();const svg=$('envEditor'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),q=clamp((p.x-8)/624,0.001,0.999),a=+$('demoA').value,d=+$('demoD').value,r=+$('demoR').value;const value=(p.x-(dragging==='A'?40:dragging==='D'?210:460))/140*1200;$('demo'+dragging).value=Math.round(clamp(value,0,1200));if(dragging==='D')$('demoS').value=Math.round(clamp((140-p.y)/120*100,0,100));dirty=true;defaultView=false;draw();api.refresh();};
   for(const event of ['onpointerup','onpointercancel','onlostpointercapture'])$('envEditor')[event]=()=>{dragging=null;};
   $('curveLinear').onclick=()=>{for(const k of ['A','D','R'])curves[k]=0;dirty=true;defaultView=false;draw();api.refresh();};
   function continuous(){return ctx.expression();}

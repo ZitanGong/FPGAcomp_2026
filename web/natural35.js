@@ -25,6 +25,7 @@
  const $=id=>document.getElementById(id);
  let linked=false,capable=false,matrixCapable=false,physicalSemitones=false,legacyStatus=null,matrixReplySeen=false,mock=false,actualLayout=1,requested=0n,actual=0n,device=null,writer=null;
  let refresh=null,pointers=new Map(),heldTests=new Map(),timeout=null,pending=[],draining=null,linkEpoch=0;
+ let matrixAt=0,statusAt=0,matrixFlags=0;
  let connecting=false,connectToken=0,notifyChar=null,notifyHandler=null,disconnectHandler=null;
  const history=[];let connectedAt=0,lastRx=0,rxBytes=0,txBytes=0;
  function record(type,data={}){history.push({at:new Date().toISOString(),type,...data});if(history.length>300)history.shift();}
@@ -46,6 +47,7 @@
  }
  function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || (Number($('timbre').value)>=2&&!physicalSemitones);$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();root.ReverbControls?.refresh?.();}
  function received(cmd,d){
+  if(cmd===134){matrixAt=validMatrix(d)?performance.now():0;matrixFlags=validMatrix(d)?d[2]:0;}if(cmd===129&&d.length===8)statusAt=performance.now();
   if(cmd===0x89){root.ReverbControls?.receivedExtra?.(d);return;}
   if(cmd===0x88){root.ReverbControls?.received?.(d);return;}
   if(cmd===0x87){root.EffectsControls?.received?.(d);return;}
@@ -79,7 +81,7 @@
  function publish(){paint();if(linked && capable){if(actualLayout===0)send(CMD.GATE21,maskBytes(legacyMask(requested)).slice(0,3));else send(CMD.GATE,maskBytes(requested));}}
  function updatePointers(){requested=0n;for(const n of pointers.values())requested|=1n<<BigInt(n);for(const mask of heldTests.values())requested|=mask;publish();}
  function release(){pointers.clear();heldTests.clear();requested=0n;publish();}
- function disconnected(reason){record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
+ function disconnected(reason){matrixAt=statusAt=0;record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
  function connected(label){
   connectedAt=Date.now();lastRx=0;rxBytes=txBytes=0;record('connected',{label});
   root.PerformanceControls?.reset?.();
@@ -144,4 +146,6 @@
  root.EffectsControls.mount({send,linked:()=>linked,mock:()=>mock});
  root.ReverbControls.mount({send,linked:()=>linked,mock:()=>mock});
  build(1);controls();
+ root.V40.mount({connected:()=>linked&&!mock,ready:after=>linked&&!mock&&matrixCapable&&matrixAt>=after&&statusAt>=after&&performance.now()-matrixAt<3000&&performance.now()-statusAt<3000&&actualLayout===1&&(matrixFlags&1)&&!(matrixFlags&2)&&legacyStatus&&!(legacyStatus[5]&5),keys:()=>actual,
+ prepare:()=>{release();send(5);send(15,[0]);send(32,[1]);send(65);send(67);},query:()=>{if(linked&&!mock){send(65);send(67);}},release,gate:mask=>{if(linked&&capable){requested=mask;publish();}}});
 })(typeof globalThis!=='undefined'?globalThis:this);

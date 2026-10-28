@@ -1,5 +1,23 @@
 # FPGA 合成器控制台（网页端）
 
+## v40 网页更新（2026-10-28）
+
+入口：启动 `serve.ps1` 后打开 **http://localhost:8123/natural35.html**。`index.html` 是历史页面，不是当前 v40 入口。
+
+- 演奏、音色、曲谱、设备四页导航；点击顶部连接状态或「设备」连接板卡。
+- 竖屏七列键盘，横屏收起顶部并使用侧边导航，35 键完整显示。
+- 包络 A、D/S、R 使用独立时间刻度与 44 单位触摸命中区；拖动只修改草稿，点击应用才发送。
+- 深色音游舞台、发光音符、判定线、连击、倒计时、暂停与结算；触屏七轨或 A/S/D/F/G/H/J，入门/标准与 50%–125% 速度。
+- 五首曲谱与 Android v1.4 相同（`rhythm-library.json` 字节一致），含 One Last Kiss 和 Jacoo 的 Towards the Light。DAMIDAMI 仍缺 MIDI。本版未添加网页 MIDI 导入或实体琴评分。
+- 每首支持蓝牙合成播放、暂停、继续、停止。浏览器按绝对时间发送 35 位门控，同音重奏提前 50ms 松键；声音在 FPGA 合成。需保持页面前台，断连/状态失效自动暂停。原板载 Normal No More 播放入口仍保留在设备页。
+- 离线音游不发声；当前评分在浏览器完成，非 FPGA 本地判定。长条仅提示音长。曲目移调/黑键近似说明位于曲库「曲谱与播放说明」。
+
+部署时复制整个 `web/` 目录，包括新增 `v40.css`、`v40.js`、`rhythm-core.js`、`rhythm-library.json`，不要只复制 HTML。无需 npm 安装或联网字体。使用 HTTPS 或 localhost；本机 SDK/APK 不受此次网页更新影响。
+
+验证：`node web/rhythm-core.test.cjs`、`node web/effects-controls.test.cjs`、`node web/reverb-controls.test.cjs`。浏览器实际检查 360×800 音游、800×360 音游和完整 35 键布局，测试开始/暂停/继续及曲库读取；截图位于 `review/`。实板 BLE 与音频仍需硬件验证。
+
+## 历史说明
+
 当前主工程使用 `natural35.html`。2026-10-26 新增“小房间混响”面板，
 收到新固件 0x88 状态帧后可开启混响及调整混响量；建议先用 25%。
 需要连同 `reverb-controls.js` 一起使用，说明见 [混响接入](../REVERB.md)。
