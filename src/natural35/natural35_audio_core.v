@@ -18,7 +18,7 @@ module natural35_audio_core #(
     output signed [15:0] pcm, output valid, output ce,
     output reg fault,
     input [279:0] key_vel,input tx_override,input signed[15:0]tx_pcm,input tx_valid,output[34:0]recent_activity,
-    input expression_active,input[127:0]expression_fcw,input[23:0]expression_notes
+    input expression_active,input[127:0]expression_fcw,input[23:0]expression_notes,input[23:0]expression_chromatic
 );
     wire [20:0] raw;
     wire done, good, clip, under, over;
@@ -56,7 +56,7 @@ module natural35_audio_core #(
         .cfg_we(cfg_we),.cfg_idx(cfg_idx),.cfg_fcw(cfg_fcw),
         .a_n(a_cfg),.d_n(d_cfg),.s_lv(s_cfg),.r_n(r_cfg),
         .pcm(pcm),.valid(valid),.clip(clip),.key_vel(key_vel),.recent_activity(recent_activity),
-        .expression_active(expression_active),.expression_fcw(expression_fcw),.expression_notes(expression_notes));
+        .expression_active(expression_active),.expression_fcw(expression_fcw),.expression_notes(expression_notes),.expression_chromatic(expression_chromatic));
     generate if (PT_MODE) begin: PT
         pt8211_tx u_tx(clk,rst,TX_OVERRIDE && tx_override?tx_pcm:pcm,TX_OVERRIDE && tx_override?tx_valid:valid,bclk,lrck,sd,ce,under,over);
         assign mclk=1'b0;

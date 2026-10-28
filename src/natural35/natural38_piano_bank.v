@@ -12,13 +12,14 @@ module natural38_piano_bank #(
     parameter integer VPV  = 6,
     parameter SINE_FILE = "rom/piano_sine.hex",
     parameter integer RELEASE_SAMPLES = 31232,
-    parameter TRANSIENT_ENABLE = 1
+    parameter TRANSIENT_ENABLE = 1, parameter EXPRESSION=0
 )(
     input clk, input rst, input ce,
     input [NVOX-1:0] v_gate,
     input [NVOX-1:0] v_enable,
     input [NVOX*32-1:0] v_fcw,
-    output [NVOX*16-1:0] v_pcm
+    output [NVOX*16-1:0] v_pcm,
+    input expression_active,input[23:0]expression_notes
 );
 function integer reference_index;input integer n;begin case(n)
 0:reference_index=4;
@@ -181,9 +182,43 @@ default:reference_index=3;endcase end endfunction
         reg [103:0] ctx_wd;
         reg [15:0] pcm_hold[0:VPV-1];
 
+        wire expression_slot;
+        wire[31:0]expression_pitch;
+        wire expression_retrigger;
+        wire[15:0]expression_seed;
+        if(EXPRESSION && e==0)begin: PHYSICAL_EXPRESSION
+            reg[23:0]notes_q;
+            reg[127:0]pitch_q;
+            reg[3:0]retrigger_q;
+            reg active_q;
+            integer pn;
+            always @(posedge clk)begin
+                if(rst)begin notes_q<=0;pitch_q<=0;retrigger_q<=0;active_q<=0;end
+                else if(ce)begin
+                    notes_q<=expression_notes;pitch_q<=v_fcw[127:0];active_q<=expression_active;
+                    for(pn=0;pn<4;pn=pn+1)retrigger_q[pn]<=v_fcw[pn*32+:32]!=pitch_q[pn*32+:32];
+                end
+            end
+            assign expression_slot=active_q && slot<4;
+            assign expression_pitch=pitch_q[slot*32+:32];
+            assign expression_retrigger=expression_slot && retrigger_q[slot];
+            wire[5:0]note_id=expression_slot?notes_q[slot*6+:6]:{3'd0,slot};
+            assign expression_seed=ks_delay(note_id);
+            wire[4:0]reference_id=reference_index(note_id);
+            reg[207:0]model[0:511] /* synthesis syn_romstyle="block_rom" */;
+            reg[207:0]model_q;
+            initial $readmemh("rom/expression_piano_models.hex",model);
+            always @(posedge clk)begin
+                if(rst)model_q<=0;
+                else if(ephase==E_RUN && state==1)model_q<=model[{reference_id,index}];
+            end
+            assign cfg=model_q;
+        end else begin: FIXED_CONFIG
+        assign expression_slot=0;assign expression_pitch=0;assign expression_retrigger=0;assign expression_seed=0;
         natural38_config_rom #(.ENGINE(e)) config_rom(
             .clk(clk),.rst(rst),.en(ephase==E_RUN && state==1),
             .addr({slot,index}),.q(cfg));
+        end
 
         wire [6:0] caddr = slot*NWORD + widx;
         wire [5:0] actv  = VPV*e + slot;
@@ -194,11 +229,11 @@ default:reference_index=3;endcase end endfunction
         wire [VPV*32-1:0] local_fcw=v_fcw[e*VPV*32+:VPV*32];
         localparam [15:0] S0=ks_delay(e*VPV),S1=ks_delay(e*VPV+1),S2=ks_delay(e*VPV+2),S3=ks_delay(e*VPV+3),S4=ks_delay(e*VPV+4),S5=ks_delay(e*VPV+5);
         localparam [95:0] LOCAL_SEEDS={S5,S4,S3,S2,S1,S0};
-        wire [15:0] act_seed_delay=LOCAL_SEEDS[slot*16+:16];
+        wire [15:0] act_seed_delay=expression_slot?expression_seed:LOCAL_SEEDS[slot*16+:16];
         wire act_gate = local_gates[slot];
         wire act_enable  = local_enables[slot];
-        wire [31:0] act_fcw = local_fcw[slot*32 +: 32];
-        wire new_note = act_enable && act_gate && (!old_gate || !old_enable);
+        wire [31:0] act_fcw = expression_slot?expression_pitch:local_fcw[slot*32 +: 32];
+        wire new_note = act_enable && act_gate && (!old_gate || !old_enable || expression_retrigger);
 
         // context RAM ports: one synchronous read, one synchronous write
         wire[6:0]read_addr=ephase==E_RUN ? slot*NWORD+index : ((ephase==E_SWIN && sub && widx<NWORD-1)?caddr+7'd1:caddr);

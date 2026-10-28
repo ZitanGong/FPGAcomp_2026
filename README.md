@@ -1,5 +1,9 @@
 # 当前主工程：混响精度修复、连续风琴 ADSR 与 HDMI 实时波形
 
+2026-10-27 音准／物理音色半音工作候选：音频改用板载 50 MHz 晶振参考，
+拨弦和钢琴增加四指逐半音换音。候选尚在时序验证中，下面原版位流不包含这些修改。
+开发状态、可重跑测试和限制见 [PITCH-FIX-20261027.md](PITCH-FIX-20261027.md)。
+
 2026-10-27 后续修复：混响内部增加四位小数精度，减小低电平尾音的截断误差；连续正弦／风琴复用原有引擎、包络和音区增益，网页允许应用连续模式 ADSR。[最新位流](artifacts/reverb-precision-organ-20261027/synth_natural35_reverb_precision_organ_adsr_20261027.fs)、[修复说明及试听步骤](REVERB_ORGAN_FIX.md)、[验证记录](artifacts/reverb-precision-organ-20261027/validation.json)。完整时序通过：Setup +0.008 ns、Hold +0.181 ns，违规端点 0/0；Logic 97626、BSRAM 249、DSP 160.5。仿真通过，尚待本轮上板试听；引脚和音频输出拍数保持不变。
 
 前一版可调混响保留为[回退流 3dff1874](artifacts/reverb-controls-20261026/synth_natural35_reverb_controls_20261027.fs)，其衰减／阻尼及湿声增益标定的发布记录见 [REVERB_CONTROLS.md](REVERB_CONTROLS.md)。

@@ -20,7 +20,7 @@ module natural35_voice #(
     output reg signed [15:0] pcm,
     output reg valid,output div_request,output[15:0]div_num,div_den,input[15:0]div_quo,div_rem,
     output wave_en,output[11:0]wave_addr,input signed[15:0]wave_in,
-    input expression_active,input[15:0]expression_gain
+    input expression_active,input[15:0]expression_gain,input[43:0]pluck_params
 );
     // 临时测试：D3 使用固定种子，其他音保持原种子
     wire [15:0] ks_seed =(KS_DELAY == 348) ? 16'hace1 : (16'hace1 ^ KS_DELAY);
@@ -55,6 +55,14 @@ module natural35_voice #(
     reg signed [23:0] ks_read, ks_z1;
     reg signed [15:0] ks_out;
     reg ks_filling, ks_active, ks_pending;
+    wire physical_expression=EXPRESSION_GAIN && expression_active;
+    reg[31:0]last_fcw;
+    reg[9:0]dynamic_delay;
+    reg[12:0]dynamic_blend;
+    reg[4:0]dynamic_loss;
+    wire[9:0]loop_delay=physical_expression?dynamic_delay:KS_DELAY;
+    wire[12:0]loop_blend=physical_expression?dynamic_blend:KS_BLEND;
+    wire[4:0]loop_loss=physical_expression?dynamic_loss:KS_LOSS_SHIFT;
     // Read -> average -> magnitude -> rounded loss -> RAM write.
     // These stages finish before the next sample (1024 fabric clocks apart).
     // Output/z1/quiet tracking stay at read+1, preserving PCM sample timing.
@@ -92,14 +100,16 @@ module natural35_voice #(
     // Truncate symmetrically so the averaging filter does not inject a DC bias.
     wire signed [24:0] ks_pair_unbiased=ks_pair_sum + (ks_pair_sum[24] ? 25'sd1 : 25'sd0);
     wire signed[24:0]ks_difference=$signed({ks_z1[23],ks_z1})-$signed({ks_read[23],ks_read});
-    wire signed[38:0]weighted_difference=ks_difference*$signed({1'b0,KS_BLEND});
+    wire signed[38:0]weighted_difference=ks_difference*$signed({1'b0,loop_blend});
     wire signed[38:0]ks_read_ext={{15{ks_read[23]}},ks_read};
     wire signed[38:0]weighted_sum=(ks_read_ext<<<12)+weighted_difference;
     wire signed[38:0]weighted_truncated=weighted_sum+(weighted_sum[38]?39'sd4095:39'sd0);
-    wire signed [23:0] ks_average=KS_BLEND==2048 ? ks_pair_unbiased>>>1 : weighted_truncated>>>12;
+    wire signed [23:0] ks_average=loop_blend==2048 ? ks_pair_unbiased>>>1 : weighted_truncated>>>12;
     localparam [4:0] KS_RELEASE_SHIFT =
         (KS_LOSS_SHIFT > KS_RELEASE_DROP+2) ? KS_LOSS_SHIFT-KS_RELEASE_DROP : 2;
-    wire [4:0] ks_loss_shift = gate ? KS_LOSS_SHIFT : KS_RELEASE_SHIFT;
+    wire [4:0] ks_loss_shift = physical_expression ?
+        (gate ? loop_loss : (loop_loss>KS_RELEASE_DROP+2?loop_loss-KS_RELEASE_DROP:5'd2)) :
+        (gate ? KS_LOSS_SHIFT : KS_RELEASE_SHIFT);
     // Round the loss away from zero: even a sub-LSB loss must eventually
     // discharge the string, rather than leaving a fixed-point DC limit cycle.
     wire [23:0] ks_avg_abs=ks_average_q[23] ? (~ks_average_q+1'b1) : ks_average_q;
@@ -111,7 +121,7 @@ module natural35_voice #(
     wire [23:0] ks_abs=ks_read[23] ? (~ks_read+1'b1) : ks_read;
     wire [23:0] ks_cycle_peak_next=(ks_abs>ks_cycle_peak) ? ks_abs : ks_cycle_peak;
 
-    wire note_trigger = gate && (!old_gate || timbre != old_timbre);
+    wire note_trigger = gate && (!old_gate || timbre != old_timbre || (physical_expression && timbre==2 && last_fcw!=fcw));
     wire [15:0] selected_env = (timbre==2'd2 || timbre==2'd3) ? 16'hffff : adsr_env;
     // Fold the full-envelope timbres before runtime selection. Preserve the
     // original 33-bit multiply/add and [30:15] slice (including rounding).
@@ -120,8 +130,8 @@ module natural35_voice #(
     localparam [32:0] PIANO_TRACKED_AMP = 33'd65535 * NOTE_GAIN + 33'd16384;
     wire [32:0] envelope_amp = {1'b0,adsr_env} * NOTE_GAIN + 33'd16384;
     wire use_outer=OUTER_ADSR && physical_adsr;
-    wire[15:0]gain_sel=timbre==2 ? KS_NOTE_GAIN :
-        (EXPRESSION_GAIN && expression_active && timbre<2 ? expression_gain:NOTE_GAIN);
+    wire[15:0]gain_sel=timbre==2 ? (physical_expression?pluck_params[15:0]:KS_NOTE_GAIN) :
+        (EXPRESSION_GAIN && expression_active ? expression_gain:NOTE_GAIN);
     wire[15:0]env_sel=(timbre<2 || use_outer) ? adsr_env : 16'hffff;
     reg[15:0]gain_q;(* syn_preserve=1,syn_keep=1 *) reg envelope_used_q;
     wire[15:0]env_retimed=envelope_used_q ? adsr_env : 16'hffff;
@@ -161,6 +171,7 @@ module natural35_voice #(
         if (rst) begin
             phase<=0; amp<=0; amp_wide<=0;body_delay<=0;gain_q<=0;envelope_used_q<=0;
             old_gate<=0; old_timbre<=0;
+            last_fcw<=0;dynamic_delay<=KS_DELAY;dynamic_blend<=KS_BLEND;dynamic_loss<=KS_LOSS_SHIFT;
             wave_mix<=0; prod<=0;
             ks_ptr<=0; ks_read_ptr<=0; ks_fill_ptr<=0;
             //ks_lfsr<=16'hace1^KS_DELAY; ks_noise_z1<=0;
@@ -179,15 +190,19 @@ module natural35_voice #(
                 phase <= phase + fcw_eff;
                 old_gate <= gate;
                 old_timbre <= timbre;
+                last_fcw<=fcw;
 
 
             end
 
             // Noise-burst initialization has priority over loop playback.
             if (ce && timbre==2'd2 && note_trigger) begin
+                dynamic_delay<=pluck_params[43:34];
+                dynamic_blend<=pluck_params[33:21];
+                dynamic_loss<=pluck_params[20:16];
                 ks_fill_ptr<=0;
                 //ks_lfsr<=16'hace1^KS_DELAY;
-                ks_lfsr<=ks_seed;
+                ks_lfsr<=physical_expression ? (pluck_params[43:34]==348?16'hace1:(16'hace1^{6'd0,pluck_params[43:34]})) : ks_seed;
                 ks_noise_z1<=0;
                 ks_filling<=1;
                 ks_active<=0;
@@ -200,7 +215,7 @@ module natural35_voice #(
                 ks_mem[ks_fill_ptr]<={ks_excitation,8'd0};
                 ks_noise_z1<=$signed(ks_lfsr);
                 ks_lfsr<={ks_lfsr[14:0],ks_feedback_bit};
-                if (ks_fill_ptr==KS_DELAY-1) begin
+                if (ks_fill_ptr==loop_delay-1) begin
                     ks_fill_ptr<=0;
                     ks_ptr<=0;
                     ks_z1<=0;
@@ -211,7 +226,7 @@ module natural35_voice #(
                 if (ce && timbre==2'd2 && ks_active) begin
                     ks_read<=ks_mem[ks_ptr];
                     ks_read_ptr<=ks_ptr;
-                    ks_ptr<=(ks_ptr==KS_DELAY-1) ? 9'd0 : ks_ptr+1'b1;
+                    ks_ptr<=(ks_ptr==loop_delay-1) ? 0 : ks_ptr+1'b1;
                     ks_pending<=1;
                 end else if (ks_pending) begin
                     ks_average_q<=ks_average;
@@ -226,7 +241,7 @@ module natural35_voice #(
                     // 8 LSB. Converting Q16.8 to integer bounds the final
                     // discontinuity to 8 LSB before voice/mixer gain (-72 dBFS).
                     ks_cycle_peak<=ks_cycle_peak_next;
-                    if (ks_read_ptr==KS_DELAY-1) begin
+                    if (ks_read_ptr==loop_delay-1) begin
                         ks_cycle_peak<=0;
                         if (ks_cycle_peak_next<24'd2048) begin
                             if (ks_quiet_cycles==2'd3) begin

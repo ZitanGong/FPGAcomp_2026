@@ -189,6 +189,9 @@ assign legacy_natural_keys[34]=1'b0;
     wire [3:0] expression_gate;
     reg [3:0] expression_sampled_gate=0;
     wire [127:0] expression_target,expression_fcw;
+    wire[23:0]expression_chromatic;
+    wire[127:0]expression_smoothed;
+    assign expression_fcw=timbre[1]?expression_target:expression_smoothed;
     wire[127:0]expression_base;
     wire[83:0]expression_points;
     wire expression_done;
@@ -198,7 +201,7 @@ assign legacy_natural_keys[34]=1'b0;
     // Fixed-key performance uses the same physical voice and modal parameters
     // as the web keyboard. Legacy four-slot continuous FCWs remain isolated.
     wire touch_mode=(TOUCH_AUDIO || (!TOUCH_PATCH && timbre==2'd3)) && !auto_mode && !(|remote_gate);
-    assign expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && !timbre[1] && touch_mode;
+    assign expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && touch_mode;
     reg touch_active_q=0;
     reg owner_changed_q=0;
     reg [20:0] touch_gate_r=0;
@@ -265,7 +268,7 @@ assign legacy_natural_keys[34]=1'b0;
             .points(layout_points),.track_velocity(layout_velocity),.gate(expression_gate),
             .target(expression_target),.velocity(expression_velocity),.busy(),.done(expression_done),.overrun(),
             .layout(matrix_active?2'd1:2'd0),.display_keys(matrix_expr_keys),.voice_notes(expression_note_ids),
-            .voice_points(expression_points));
+            .voice_points(expression_points),.stepped(timbre[1]),.chromatic_notes(expression_chromatic));
         organ_rub gesture(.clk(clk),.rst(rst || layout_changed),.ce(ce),
             .enable(matrix_expression_active && timbre==1),.update(expression_done),
             .gate(expression_gate),.points(expression_points),.target(expression_target),
@@ -276,12 +279,13 @@ assign legacy_natural_keys[34]=1'b0;
             .target(expression_target),.velocity(expression_velocity),.busy(),.done(),.overrun());
         assign matrix_expr_keys=0;assign expression_note_ids=0;
         assign expression_base=expression_target;
+        assign expression_chromatic=0;
         assign expression_points=0;assign expression_done=0;assign gesture_overrun=0;
       end
         touch_glide smoothing(.clk(clk),.rst(rst),.ce(ce),.gate(expression_gate),
-            .target(expression_base),.fcw(expression_fcw));
+            .target(expression_base),.fcw(expression_smoothed));
     end else begin: no_continuous_touch
-        assign expression_gate=0;assign expression_target=0;assign expression_fcw=0;
+        assign expression_gate=0;assign expression_target=0;assign expression_smoothed=0;assign expression_chromatic=0;
         assign expression_velocity={4{8'd128}};
         assign matrix_expr_keys=0;assign expression_note_ids=0;
         assign expression_base=0;
@@ -318,7 +322,16 @@ assign legacy_natural_keys[34]=1'b0;
         end
     endfunction
 
-    OSC #(.FREQ_DIV(4)) u_osc(.OSCOUT(clk));
+    // Use the existing 50 MHz board crystal for musical pitch, rather than
+    // the uncalibrated on-chip OSC. 50 * 21 / 20 = 52.5 MHz: all sample
+    // counts, ROM frequencies and I2S divisions retain their nominal values.
+    wire audio_pll_lock;
+    Gowin_PLL_HDMI #(.MDIV(21),.ODIV0(20),.OUTPUT1_ENABLE("FALSE")) u_audio_pll(
+        .clkin(hdmi_clk),.clkout0(clk),.clkout1(),.lock(audio_pll_lock));
+    reg [2:0] audio_lock_sync=0;
+    always @(posedge clk or negedge audio_pll_lock)
+        if(!audio_pll_lock) audio_lock_sync<=0;
+        else audio_lock_sync<={audio_lock_sync[1:0],1'b1};
     // Short press keeps the previous function, holding a key for one second
     // switches mode (KEY0) or song (KEY1/KEY2 while playing).
     key_long #(.CLK_HZ(52500000),.LONG_MS(1000)) u_key0(
@@ -364,7 +377,8 @@ assign legacy_natural_keys[34]=1'b0;
     assign song_gate_raw = song_sel ? gate_s1 : gate_s0;
     assign song_elapsed = song_sel ? el_s1 : el_s0;
     always @(posedge clk) begin
-        if(rst) por<=por-1'b1;
+        if(!audio_lock_sync[2]) por<=16'hffff;
+        else if(rst) por<=por-1'b1;
         if(rst) begin
             matrix_previous_layout<=0;
             expression_enabled<=0;expression_chord_used<=0;expression_chord_release<=0;
@@ -383,7 +397,6 @@ assign legacy_natural_keys[34]=1'b0;
             end
             if(TOUCH_AUDIO && TOUCH_PATCH && !auto_mode && !expression_chord_used && ((key1_long && key2_held) || (key2_long && key1_held)))begin
                 expression_chord_used<=1;expression_enabled<=~expression_enabled;
-                if(!expression_enabled && timbre[1])timbre<=1;
             end
             // Short presses keep the old behaviour.
             if(key0_short) timbre<=timbre+1'b1;
@@ -402,7 +415,6 @@ assign legacy_natural_keys[34]=1'b0;
             if(set_volume_w) volume<=volume_val_w;
             if(set_expression_w)begin
                 expression_enabled<=expression_val_w;
-                if(expression_val_w && timbre[1])timbre<=1;
             end
             if(set_song_w)   song_sel<=song_val_w;
             if(cmd_play_w)   begin auto_mode<=1'b1; paused<=1'b0; end
@@ -436,7 +448,7 @@ assign legacy_natural_keys[34]=1'b0;
         .extra_gate(full_song_gate[37:35]),.ext_gate(matrix_expression_active?{31'd0,expression_gate & expression_sampled_gate}:matrix_requests),
         .key_vel(matrix_expression_active?{{31{8'd128}},expression_velocity}:
             (|matrix_remote || auto_mode || |remote_gate)?{35{8'd128}}:matrix_touch_gain),
-        .expression_active(matrix_expression_active),.expression_fcw(expression_fcw),.expression_notes(expression_note_ids),
+        .expression_active(matrix_expression_active),.expression_fcw(expression_fcw),.expression_notes(expression_note_ids),.expression_chromatic(expression_chromatic),
         .pitch_bend(demo_enable && timbre<2 ? demo_bend : 16'sd0),
         .demo_enable(demo_enable),.demo_a(demo_a),.demo_d(demo_d),.demo_s(demo_s),.demo_r(demo_r),
         .cfg_we(pitch_idx<(TOUCH_AUDIO ? 4 : 21)),.cfg_idx(pitch_idx),.cfg_fcw(live_fcw),
@@ -525,7 +537,7 @@ assign legacy_natural_keys[34]=1'b0;
     assign dbg_key=|all_keys;
     assign dbg_err=fault;
     assign dbg_ref=ref_div[9];
-    assign dbg_lock=1'b1;
+    assign dbg_lock=audio_lock_sync[2];
     assign dbg_rst=rst;
     // External DAC on J13. The onboard PT8211 takes a left-justified (MSB on
     // the WS edge) stream, but PCM5102A-class parts default to standard
@@ -568,7 +580,7 @@ assign legacy_natural_keys[34]=1'b0;
             .reason(touch_reason),.fresh(touch_fresh),.points(touch_points),
             .raw_points(touch_raw_points),.notes(touch_notes),.mapping_update(touch_update));
     end else begin: performance_link
-    natural35_ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
+    natural35_ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.PHYSICAL_SEMITONES(TOUCH_AUDIO && TOUCH_PATCH && MATRIX32),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
         .rv_enable(rv_enable),.rv_wet(rv_wet),.stat_rv_active(rv_active),
         .rv_decay(rv_decay),.rv_damping(rv_damping),.stat_rv_decay(rv_current_decay),.stat_rv_damping(rv_current_damping),
         .stat_rv_wet(rv_current_wet),.stat_rv_overrun(rv_overrun),

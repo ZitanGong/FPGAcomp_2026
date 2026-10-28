@@ -1,0 +1,39 @@
+{
+  "apk": "xianyu-native-v1.4.apk",
+  "apk_sha256": "19dd6b004bde6acaf0420fcbbd362b10b99664689aecd88f21b1eba1d070200e",
+  "source_hashes_match": true,
+  "user_midi_files_unchanged": true,
+  "packaged_chart_notes": {
+    "one-last-kiss": 1936,
+    "towards-the-light-jacoo": 2637,
+    "little_star": 42,
+    "ode_to_joy": 62,
+    "normal_no_more": 1014
+  },
+  "missing_requested_song": "DAMIDAMI",
+  "no_web_or_recorded_audio_assets": true,
+  "unit_tests": "All five JVM suites passed after final UI changes",
+  "android_instrumentation": "Compiled; NOT executed on device. Includes 320x640, 360x800, 800x360, 640x320 stage/key/overlay bounds checks.",
+  "visual_review": "Shared RhythmStage renderer inspected at 344x600 and 784x260; 304x420 also rendered. Component previews, not Android screenshots.",
+  "native_widgets_visually_tested": false,
+  "hardware_ble_audio_tested": false,
+  "playback_transport": "App foreground BLE 0x21 gates; FPGA synthesis",
+  "adaptations": [
+    {
+      "id": "one-last-kiss",
+      "source": "one-last-kiss.mid",
+      "source_sha256": "9a52ba6f99a38cd1e58aef850c98b6bb9a2877aa145bbc5af1e959c9948c1962",
+      "notes": 1936,
+      "duration_ms": 242179,
+      "adaptation": "宇多田光 · MIDI 适配 · 移调 1 半音 · 近似黑键 7 · 移八度 0"
+    },
+    {
+      "id": "towards-the-light-jacoo",
+      "source": "towards-the-light-jacoo.mid",
+      "source_sha256": "421d5df2595c27808f0a450d7b527728213982cf0463007a588b38ee8d58aa72",
+      "notes": 2637,
+      "duration_ms": 237167,
+      "adaptation": "Jacoo · MIDI 适配 · 移调 1 半音 · 近似黑键 2 · 移八度 0"
+    }
+  ]
+}

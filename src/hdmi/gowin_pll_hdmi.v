@@ -7,7 +7,10 @@
 //Device Version: B
 //Created Time: Tue Mar 12 14:17:48 2024
 
-module Gowin_PLL_HDMI (lock, clkout0, clkout1, clkin);
+module Gowin_PLL_HDMI #(
+    parameter MDIV = 15, parameter ODIV0 = 10,
+    parameter OUTPUT1_ENABLE = "TRUE"
+) (lock, clkout0, clkout1, clkin);
 
 output lock;
 output clkout0;
@@ -80,18 +83,18 @@ PLL PLL_inst (
 defparam PLL_inst.FCLKIN = "50";
 defparam PLL_inst.IDIV_SEL = 1;
 defparam PLL_inst.FBDIV_SEL = 1;
-defparam PLL_inst.ODIV0_SEL = 10;
+defparam PLL_inst.ODIV0_SEL = ODIV0;
 defparam PLL_inst.ODIV1_SEL = 2;
 defparam PLL_inst.ODIV2_SEL = 8;
 defparam PLL_inst.ODIV3_SEL = 8;
 defparam PLL_inst.ODIV4_SEL = 8;
 defparam PLL_inst.ODIV5_SEL = 8;
 defparam PLL_inst.ODIV6_SEL = 8;
-defparam PLL_inst.MDIV_SEL = 15;
+defparam PLL_inst.MDIV_SEL = MDIV;
 defparam PLL_inst.MDIV_FRAC_SEL = 0;
 defparam PLL_inst.ODIV0_FRAC_SEL = 0;
 defparam PLL_inst.CLKOUT0_EN = "TRUE";
-defparam PLL_inst.CLKOUT1_EN = "TRUE";
+defparam PLL_inst.CLKOUT1_EN = OUTPUT1_ENABLE;
 defparam PLL_inst.CLKOUT2_EN = "FALSE";
 defparam PLL_inst.CLKOUT3_EN = "FALSE";
 defparam PLL_inst.CLKOUT4_EN = "FALSE";

@@ -23,7 +23,7 @@
  if(typeof module!=='undefined' && module.exports)module.exports=API;
  root.MatrixProtocol=API;if(typeof document==='undefined')return;
  const $=id=>document.getElementById(id);
- let linked=false,capable=false,matrixCapable=false,legacyStatus=null,matrixReplySeen=false,mock=false,actualLayout=1,requested=0n,actual=0n,device=null,writer=null;
+ let linked=false,capable=false,matrixCapable=false,physicalSemitones=false,legacyStatus=null,matrixReplySeen=false,mock=false,actualLayout=1,requested=0n,actual=0n,device=null,writer=null;
  let refresh=null,pointers=new Map(),heldTests=new Map(),timeout=null,pending=[],draining=null,linkEpoch=0;
  let connecting=false,connectToken=0,notifyChar=null,notifyHandler=null,disconnectHandler=null;
  const history=[];let connectedAt=0,lastRx=0,rxBytes=0,txBytes=0;
@@ -44,12 +44,13 @@
   }
   $('range').textContent=`左下 ${name(lo*7)} → 右上 ${name(hi*7+6)} · ${(hi-lo+1)}×7`;$('voiceLabel').textContent='当前按键 / 35声部';paint();
  }
- function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || Number($('timbre').value)>=2;$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();root.ReverbControls?.refresh?.();}
+ function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || (Number($('timbre').value)>=2&&!physicalSemitones);$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();root.ReverbControls?.refresh?.();}
  function received(cmd,d){
   if(cmd===0x89){root.ReverbControls?.receivedExtra?.(d);return;}
   if(cmd===0x88){root.ReverbControls?.received?.(d);return;}
   if(cmd===0x87){root.EffectsControls?.received?.(d);return;}
   if(cmd===134){
+   physicalSemitones=validMatrix(d)&&!!(d[2]&4);
    matrixReplySeen=true;
    if(!validMatrix(d)){
     capable=matrixCapable=false;requested=actual=0n;pointers.clear();heldTests.clear();
@@ -60,7 +61,7 @@
   }
   if(cmd===129 && d.length===8){legacyStatus=d.slice();$('expression').checked=!!(d[5]&4);$('volume').value=d[1];$('volumeValue').textContent=d[1];if(actualLayout===0){$('timbre').value=String(d[0]);$('voices').textContent=d[2];}if(capable && !matrixCapable)controls();else root.PerformanceControls?.refresh?.();}
   if(cmd===130 && d.length===3 && actualLayout===0){actual=legacyMask(readMask(d),true);paint();}
-  if(cmd===134 && validMatrix(d)){capable=true;matrixCapable=true;const changed=actualLayout!==d[1];actualLayout=d[1];if(actualLayout!==0){actual=readMask(d,6);$('voices').textContent=d[4];}else if(changed)actual=0n;$('layout').value=String(actualLayout);$('timbre').value=String(d[3]);$('waiting').textContent=actualLayout===0?0:d[5];$('state').textContent=actualLayout===0?'原21键引擎：钢琴/拨弦保持原模型；也可选正弦/风琴。':!(d[2]&1)?'等待五八度引擎。':d[2]&2?'连续模式：横向连续滑音（含半音）；纵向锁定起音八度。高亮仅指示邻近白键。':'自然音白键：四种音色；实体板及屏幕左下角最低音。';if(changed){requested=0n;pointers.clear();heldTests.clear();build(actualLayout);}controls();root.PerformanceControls?.received?.(d);if(timeout){clearTimeout(timeout);timeout=null;}}
+  if(cmd===134 && validMatrix(d)){capable=true;matrixCapable=true;const changed=actualLayout!==d[1];actualLayout=d[1];if(actualLayout!==0){actual=readMask(d,6);$('voices').textContent=d[4];}else if(changed)actual=0n;$('layout').value=String(actualLayout);$('timbre').value=String(d[3]);$('waiting').textContent=actualLayout===0?0:d[5];$('state').textContent=actualLayout===0?'原21键引擎：钢琴/拨弦保持原模型；也可选正弦/风琴。':!(d[2]&1)?'等待五八度引擎。':d[2]&2?(d[3]>=2?'半音模式：横移逐半音换音；纵向锁定起音八度。高亮指示邻近白键。':'连续模式：横向连续滑音（含半音）；纵向锁定起音八度。高亮仅指示邻近白键。'):'自然音白键：四种音色；实体板及屏幕左下角最低音。';if(changed){requested=0n;pointers.clear();heldTests.clear();build(actualLayout);}controls();root.PerformanceControls?.received?.(d);if(timeout){clearTimeout(timeout);timeout=null;}}
  }
  const parser=new Parser(received);
  function simulate(cmd,d){
@@ -82,7 +83,7 @@
  function connected(label){
   connectedAt=Date.now();lastRx=0;rxBytes=txBytes=0;record('connected',{label});
   root.PerformanceControls?.reset?.();
-  linked=true;capable=false;matrixCapable=false;legacyStatus=null;matrixReplySeen=false;
+  linked=true;capable=false;matrixCapable=false;physicalSemitones=false;legacyStatus=null;matrixReplySeen=false;
   $('connection').textContent=label;$('state').textContent='链路已连通，等待固件能力确认…';controls();
   root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();
   send(CMD.STATUS);send(0x41);if(!mock){send(0x44);send(0x45);send(0x46);}

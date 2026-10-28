@@ -13,7 +13,7 @@ module natural35_synth #(
     input [15:0] s_lv, input [15:0] r_n,
     output signed [15:0] pcm, output valid, output clip,
     input[2:0]extra_gate,input [279:0] key_vel,output[34:0]recent_activity,
-    input expression_active,input[127:0]expression_fcw,input[23:0]expression_notes
+    input expression_active,input[127:0]expression_fcw,input[23:0]expression_notes,input[23:0]expression_chromatic
 );
     // A source switch used to select a separate engine. Clear this shared
     // voice pool at that boundary so a releasing voice cannot jump to the
@@ -248,6 +248,22 @@ default:ks_blend=13'd2048;endcase end endfunction
     // piano_modal instances (see src/synth/piano_bank.v).
     wire [42*16-1:0] piano_pcm;
     wire [42*32-1:0] piano_fcw;
+    wire[327:0]physical_params;
+    wire[23:0]physical_notes;
+    genvar ep;
+    generate for(ep=0;ep<4;ep=ep+1)begin: PHYSICAL_PARAMS
+        if(EXPRESSION)begin
+            reg[81:0]params[0:63] /* synthesis syn_romstyle="block_rom" */;
+            reg[81:0]q;
+            initial $readmemh("rom/expression_physical.hex",params);
+            always @(posedge clk)q<=params[expression_chromatic[ep*6+:6]];
+            assign physical_params[ep*82+:82]=q;
+            assign physical_notes[ep*6+:6]=q[5:0];
+        end else begin
+            assign physical_params[ep*82+:82]=0;
+            assign physical_notes[ep*6+:6]=0;
+        end
+    end endgenerate
     reg[31:0]extra_fcw[0:2];initial $readmemh("rom/natural35_extra_fcw.hex",extra_fcw);
     assign piano_fcw[35*32+:224]={128'd0,extra_fcw[2],extra_fcw[1],extra_fcw[0]};
     genvar pg;
@@ -255,14 +271,17 @@ default:ks_blend=13'd2048;endcase end endfunction
         // Continuous performance is restricted to sine/organ. The touch build
         // must not route the new mutable pitch bus through the modal piano;
         // its physical-key parameter bank remains tuned to its original key.
-        assign piano_fcw[pg*32 +: 32] = PIANO_FIXED_FCW ? init_fcw[pg] : fcw[pg];
+        if(EXPRESSION && pg<4)begin
+            assign piano_fcw[pg*32+:32]=expression_active ? physical_params[pg*82+50+:32] :
+                (PIANO_FIXED_FCW ? init_fcw[pg] : fcw[pg]);
+        end else assign piano_fcw[pg*32 +: 32] = PIANO_FIXED_FCW ? init_fcw[pg] : fcw[pg];
     end endgenerate
-    natural38_piano_bank u_piano_bank(
+    natural38_piano_bank #(.EXPRESSION(EXPRESSION)) u_piano_bank(
         .clk(clk),.rst(synth_rst),.ce(ce),
         .v_gate({4'd0,EXTRA_EN?extra_gate:3'd0,keys}),
         .v_enable({4'd0,{3{EXTRA_EN && timbre==2'd3}},{35{timbre==2'd3}}}),
         .v_fcw(piano_fcw),
-        .v_pcm(piano_pcm));
+        .v_pcm(piano_pcm),.expression_active(expression_active),.expression_notes(physical_notes));
     wire[34:0]div_req;wire[559:0]div_num,div_den,div_quo,div_rem;wire div_overrun;
     natural35_divbank divs(clk,synth_rst,div_req,div_num,div_den,div_quo,div_rem,div_overrun,ce);
     wire[34:0]wave_en;wire[419:0]wave_addr;wire[559:0]wave_data;
@@ -282,13 +301,16 @@ default:ks_blend=13'd2048;endcase end endfunction
         wire[63:0]voice_cfg=env_cfg_groups[(g/7)*64+:64];
         wire[31:0]voice_fcw;
         wire[15:0]expression_gain;
+        wire[43:0]pluck_params;
         if(EXPRESSION && g<4)begin: CONTINUOUS_PITCH
-            assign voice_fcw=expression_active && timbre<2 ? expression_fcw[g*32+:32] :
+            assign voice_fcw=expression_active ? (timbre[1]?physical_params[g*82+50+:32]:expression_fcw[g*32+:32]) :
                 (FCW_WRITABLE==0?tuned[g*32+:32]:fcw[g]);
-            assign expression_gain=note_gain(expression_notes[g*6+:6]);
+            assign expression_gain=note_gain(timbre[1]?physical_notes[g*6+:6]:expression_notes[g*6+:6]);
+            assign pluck_params=physical_params[g*82+6+:44];
         end else begin
             assign voice_fcw=FCW_WRITABLE==0?tuned[g*32+:32]:fcw[g];
             assign expression_gain=note_gain(g);
+            assign pluck_params=0;
         end
         natural35_voice #(.EXPRESSION_GAIN(EXPRESSION && g<4),.EXTERNAL_WAVE(WAVE_SHARED && g<34),.ENV_CFG_REGISTERED(1),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
                 .KS_DELAY(ks_delay(g)),.KS_BLEND(ks_blend(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
@@ -299,7 +321,7 @@ default:ks_blend=13'd2048;endcase end endfunction
             .a_n(voice_cfg[63:48]),.d_n(voice_cfg[47:32]),.s_lv(voice_cfg[31:16]),.r_n(voice_cfg[15:0]),
             .pcm(voices[g*16 +: 16]),.valid(vv[g]),.div_request(div_req[g]),.div_num(div_num[g*16+:16]),.div_den(div_den[g*16+:16]),.div_quo(div_quo[g*16+:16]),.div_rem(div_rem[g*16+:16]),
             .wave_en(wave_en[g]),.wave_addr(wave_addr[g*12+:12]),.wave_in(wave_data[g*16+:16]),
-            .expression_active(expression_active),.expression_gain(expression_gain));
+            .expression_active(expression_active),.expression_gain(expression_gain),.pluck_params(pluck_params));
     end endgenerate
     natural35_activity u_activity(.clk(clk),.rst(synth_rst),.valid(vv[0]),.samples(voices),.volume(volume),.active(recent_activity));
     wire[47:0]extra_samples;wire extra_fault;

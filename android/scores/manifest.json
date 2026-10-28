@@ -1,0 +1,18 @@
+[
+  {
+    "id": "one-last-kiss",
+    "source": "one-last-kiss.mid",
+    "source_sha256": "9a52ba6f99a38cd1e58aef850c98b6bb9a2877aa145bbc5af1e959c9948c1962",
+    "notes": 1936,
+    "duration_ms": 242179,
+    "adaptation": "宇多田光 · MIDI 适配 · 移调 1 半音 · 近似黑键 7 · 移八度 0"
+  },
+  {
+    "id": "towards-the-light-jacoo",
+    "source": "towards-the-light-jacoo.mid",
+    "source_sha256": "421d5df2595c27808f0a450d7b527728213982cf0463007a588b38ee8d58aa72",
+    "notes": 2637,
+    "duration_ms": 237167,
+    "adaptation": "Jacoo · MIDI 适配 · 移调 1 半音 · 近似黑键 2 · 移八度 0"
+  }
+]

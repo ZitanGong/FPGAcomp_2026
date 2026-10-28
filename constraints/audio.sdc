@@ -1,5 +1,6 @@
-# The GW5AST OSC primitive supplies u_osc/OSCOUT.default_clk at 52.5 MHz;
-# Gowin creates that base-clock constraint automatically.
+# The natural35 audio PLL derives 52.5 MHz from the existing 50 MHz
+# hdmi_clk crystal. Gowin derives its clock from the PLL parameters.
+# Legacy top still uses OSC. No clock period is relaxed here.
 
 # GAO TCK <= 20 MHz; independent of all processing clocks.
 create_clock -name tck_pad_i -period 50.000 [get_ports {tck_pad_i}]

@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zitan.fpga.matrix.tests">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+ <application android:label="弦域 UI tests"/>
+ <instrumentation android:name="com.zitan.fpga.matrix.ConsoleSmokeInstrumentation" android:targetPackage="com.zitan.fpga.matrix"/>
+</manifest>

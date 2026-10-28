@@ -8,7 +8,8 @@ module natural35_expression(
     output reg [3:0] gate,output reg [127:0] target,
     output reg [31:0] velocity,output reg busy,output reg done,
     output reg overrun,input[1:0]layout,output reg[34:0]display_keys,output[23:0]voice_notes,
-    output reg[83:0]voice_points
+    output reg[83:0]voice_points,
+    input stepped,output reg[23:0]chromatic_notes
 );
     localparam IDLE=0,KEEP=1,ALLOC=2,READ_POINT=3,READ_POS=4,
         PITCH=5,OCTAVE=6,READ_FCW=7,STORE=8,PUBLISH=9,CLAMP_PITCH=11;
@@ -94,6 +95,8 @@ module natural35_expression(
     wire[5:0]onset_note=row_note+(layout==2?{1'b0,point_q[19:17]}:layout==1?semitone(x7[12:10]):semitone(x7[12:10]));
     assign position=layout==2 ? {1'b0,point_q[19:10]}+11'd128 : position_q;
     wire[12:0]limit_pitch=layout==2?3968:layout==1?7552:4480;
+    wire[12:0]clamped_pitch=moving_q<0?13'd0:moving_q>$signed({2'b0,limit_pitch})?limit_pitch:moving_q[12:0];
+    wire[12:0]rounded_pitch=clamped_pitch+13'd64;
     wire [2:0] free_slot=!live[0] && reuse_ready[0] ? 0 :
         !live[1] && reuse_ready[1] ? 1 : !live[2] && reuse_ready[2] ? 2 :
         !live[3] && reuse_ready[3] ? 3 : 4;
@@ -164,7 +167,7 @@ default:white_index=34;endcase end endfunction
         if(rst || !enable || layout!=last_layout)begin
             last_layout<=layout;
             state<=IDLE;scan<=0;slot<=0;snapshot<=0;velocity_snapshot<=0;
-            gate<=0;target<=0;velocity<={4{8'd128}};busy<=0;done<=0;overrun<=0;voice_points<=0;
+            gate<=0;target<=0;velocity<={4{8'd128}};busy<=0;done<=0;overrun<=0;voice_points<=0;chromatic_notes<=0;
             missing<=0;match_slot<=0;best_slot<=4;best_distance<=65;live<=0;new_voice<=0;reuse_ready<=4'hf;used<=0;
             point_q<=0;gain_q<=128;moving_q<=0;pitch_q<=0;octave_address<=0;octave_shift<=0;
             absolute_x<=0;a_coord<=0;a_start<=0;a_centre<=0;
@@ -267,7 +270,11 @@ default:white_index=34;endcase end endfunction
                     desired_q<=$signed({2'd0,axis_value})+$signed({2'd0,centre_y[slot]});state<=12;
                 end
                 12:begin moving_q<=filtered_next;filtered[slot]<=filtered_next;state<=CLAMP_PITCH;end
-                CLAMP_PITCH:begin pitch_q<=moving_q<0?13'd0:moving_q>$signed({2'b0,limit_pitch})?limit_pitch:moving_q[12:0];state<=OCTAVE;end
+                CLAMP_PITCH:begin
+                    if(stepped) pitch_q<={rounded_pitch[12:7],7'd0};
+                    else pitch_q<=clamped_pitch;
+                    state<=OCTAVE;
+                end
                 OCTAVE:begin
                     if(pitch_q>=6144)begin octave_address<=pitch_q-6144;octave_shift<=4;end
                     else if(pitch_q>=4608)begin octave_address<=pitch_q-4608;octave_shift<=3;end
@@ -279,6 +286,7 @@ default:white_index=34;endcase end endfunction
                 READ_FCW:state<=STORE;
                 STORE:begin
                     voice_points[slot*21+:21]<=point_q;
+                    if(live[slot])chromatic_notes[slot*6+:6]<=pitch_q[12:7];
                     // Keep the last pitch on release so its envelope tail is not retuned.
                     if(live[slot])begin target[slot*32 +: 32]<=layout==1 ? ((octave_q>>1)<<octave_shift) : octave_q<<octave_shift;velocity[slot*8 +: 8]<=gain_q;note_index[slot]<=layout==1?white_index((pitch_q+13'd64)>>7):(pitch_q+13'd64)>>7;end
                     if(slot==3)state<=PUBLISH;else begin slot<=slot+1'b1;state<=READ_POINT;end

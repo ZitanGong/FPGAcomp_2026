@@ -7,17 +7,15 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.bluetooth.*;
 import android.bluetooth.le.*;
-import android.webkit.*;
 import android.widget.ArrayAdapter;
 import android.graphics.Color;
 import android.net.Uri;
-import org.json.JSONObject;
 import java.util.*;
 
-/** Offline UI + native GATT transport. No Internet, storage or account access. */
+/** Native instrument console + GATT transport. Audio synthesis stays on FPGA. */
 public final class MainActivity extends Activity {
  private final Handler ui=new Handler(Looper.getMainLooper());
- private WebView web;
+ private NativeConsole console;
  private BluetoothAdapter adapter;
  private BluetoothGatt gatt;
  private BluetoothGattCharacteristic tx,rx;
@@ -31,43 +29,19 @@ public final class MainActivity extends Activity {
  private AlertDialog chooser;
  private static final UUID CCCD=UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
  @Override public void onCreate(Bundle state){
-  super.onCreate(state);getWindow().setStatusBarColor(Color.rgb(16,24,22));
-  BluetoothManager manager=(BluetoothManager)getSystemService(BLUETOOTH_SERVICE);adapter=manager.getAdapter();
-  web=new WebView(this);web.setBackgroundColor(Color.rgb(16,24,22));setContentView(web);
-  web.setOnApplyWindowInsetsListener((view,insets)->{
-   view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;
+  super.onCreate(state);
+  BluetoothManager manager=(BluetoothManager)getSystemService(BLUETOOTH_SERVICE);adapter=manager==null?null:manager.getAdapter();
+  console=new NativeConsole(this,new NativeConsole.Transport(){
+   public void scan(){beginScan();}
+   public void disconnect(){close("已断开连接");}
+   public void send(byte[] packet){enqueue(packet);}
   });
-  WebSettings settings=web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);
-  settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);
-  settings.setAllowFileAccessFromFileURLs(false);settings.setAllowUniversalAccessFromFileURLs(false);
-  web.addJavascriptInterface(new Bridge(),"AndroidNative");
-  web.setWebViewClient(new WebViewClient(){
-   @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
-    String url=request.getUrl().toString();
-    if(url.startsWith("file:///android_asset/"))return false;
-    // Never put the privileged JS bridge on a remote page.
-    if(url.startsWith("https://"))startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
-    return true;
-   }
-  });
-  web.loadUrl("file:///android_asset/matrix32.html");
+  setContentView(console.root);
  }
- private void event(String type,String value){ui.post(()->{if(web!=null)web.evaluateJavascript(
-  "window.matrixNativeEvent&&window.matrixNativeEvent("+JSONObject.quote(type)+","+JSONObject.quote(value)+");",null);});}
+ private void event(String type,String value){ui.post(()->{if(console!=null)console.event(type,value);});}
  private boolean permitted(){
   if(Build.VERSION.SDK_INT>=31)return checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN)==PackageManager.PERMISSION_GRANTED && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED;
   return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
- }
- private final class Bridge {
-  @JavascriptInterface public void scan(){ui.post(()->beginScan());}
-  @JavascriptInterface public void disconnect(){ui.post(()->close("已断开"));}
-  @JavascriptInterface public void send(String hex){ui.post(()->{
-   try{if(hex.length()<8 || hex.length()>40 || (hex.length()&1)!=0)throw new Exception("帧长度错误");
-    byte[] data=new byte[hex.length()/2];for(int i=0;i<data.length;i++)data[i]=(byte)Integer.parseInt(hex.substring(i*2,i*2+2),16);
-    if((data[0]&255)!=165 || (data[2]&255)!=data.length-4 || crc(data,1,data.length-1)!=(data[data.length-1]&255))throw new Exception("帧校验错误");
-    enqueue(data);
-   }catch(Exception e){event("log",e.getMessage());}
-  });}
  }
  private void beginScan(){
   if(adapter==null){event("log","此手机没有蓝牙适配器");return;}
@@ -86,7 +60,7 @@ public final class MainActivity extends Activity {
   }catch(Exception e){stopScan();event("log",e.toString());}
  }
  @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){super.onRequestPermissionsResult(request,permissions,grants);if(request==7){if(permitted())beginScan();else event("log","需要附近设备权限才能扫描并连接；安卓11及以下使用定位权限进行BLE发现。");}}
- @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==8 && result==RESULT_OK)beginScan();}
+ @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==8 && result==RESULT_OK)beginScan();else if(console!=null)console.activityResult(request,result,data);}
  private final ScanCallback scanCallback=new ScanCallback(){
   @Override public void onScanResult(int type,ScanResult result){ui.post(()->{
    if(scanner==null)return;BluetoothDevice dev=result.getDevice();String address=dev.getAddress();
@@ -141,7 +115,7 @@ public final class MainActivity extends Activity {
  private void enqueue(byte[] packet){
   if(!ready || gatt==null){event("log","蓝牙通道尚未就绪，指令未发送");return;}
   int cmd=packet[1]&255;
-  if(cmd==0x21 || cmd==0x0e || cmd==2)queue.removeIf(p->p[1]==packet[1]);
+   if(cmd==0x21 || cmd==0x0e || cmd==2 || cmd==0x23)queue.removeIf(p->p[1]==packet[1]);
   if(queue.size()>32){close("命令积压，已断开并让固件自动松键");return;}
   queue.add(packet);drain();
  }
@@ -164,7 +138,10 @@ public final class MainActivity extends Activity {
   event("disconnected",reason);
  }
  @Override protected void onPause(){
-  super.onPause();if(ready){queue.clear();enqueue(off(0x21,5));enqueue(off(0x0e,3));long current=generation;ui.postDelayed(()->{if(current==generation)close("应用切到后台，已松键并断开");},250);}
+  super.onPause();if(console!=null)console.pause();stopScan();if(ready){queue.clear();enqueue(off(0x21,5));enqueue(off(0x0e,3));long current=generation;ui.postDelayed(()->{if(current==generation)close("应用切到后台，已松键并断开");},250);}
  }
- @Override protected void onDestroy(){close("应用关闭");if(web!=null){web.removeJavascriptInterface("AndroidNative");web.destroy();web=null;}super.onDestroy();}
+ @Override protected void onResume(){super.onResume();if(console!=null)console.resume();}
+ @Override public void onConfigurationChanged(android.content.res.Configuration config){super.onConfigurationChanged(config);if(console!=null)console.relayout();}
+ @Override public void onBackPressed(){if(console==null||!console.back())super.onBackPressed();}
+ @Override protected void onDestroy(){close("应用关闭");if(console!=null){console.destroy();console=null;}super.onDestroy();}
 }

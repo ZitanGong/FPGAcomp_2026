@@ -8,7 +8,6 @@ module dvi_tx_tmds_enc(
 	input		[1 : 0]		ctrl,
 	output reg	[9 : 0]		tmds
 );
-	reg			[7 : 0]		data_reg;
 	reg						den_reg;
 	reg			[1 : 0]		ctrl_reg;
 	wire		[9 : 0]		tmds_int;
@@ -41,13 +40,13 @@ module dvi_tx_tmds_enc(
 	always@(posedge clock)begin
 		
 		if(reset)begin
-			data_reg <= 0;
+			q_m <= 9'h100;
 			ctrl_reg <= 0;
 			den_reg <= 0;
 			tmds <= 0;
 			cnt_q <= 0;
 		end else begin
-			data_reg <= data;
+			q_m <= q_m_temp;
 			den_reg <= den;
 			ctrl_reg <= ctrl;
 			tmds <= tmds_int;
@@ -60,21 +59,18 @@ module dvi_tx_tmds_enc(
 	/////////////////////////////////////////////////////////////
 	wire qm_flip;
 	
-	assign qm_flip = (count_ones(data_reg) > 4) | ((count_ones(data_reg) == 4) & (!data_reg[0])) ? 1'b1 : 1'b0;
+	assign qm_flip = (count_ones(data) > 4) | ((count_ones(data) == 4) & (!data[0])) ? 1'b1 : 1'b0;
 	
-	assign q_m_temp[0] = data_reg[0];
-    assign q_m_temp[1] = (^data_reg[1:0]) ^ qm_flip;
-    assign q_m_temp[2] = (^data_reg[2:0]);
-    assign q_m_temp[3] = (^data_reg[3:0]) ^ qm_flip;
-    assign q_m_temp[4] = (^data_reg[4:0]);
-    assign q_m_temp[5] = (^data_reg[5:0]) ^ qm_flip;
-    assign q_m_temp[6] = (^data_reg[6:0]);
-    assign q_m_temp[7] = (^data_reg[7:0]) ^ qm_flip;
+	assign q_m_temp[0] = data[0];
+    assign q_m_temp[1] = (^data[1:0]) ^ qm_flip;
+    assign q_m_temp[2] = (^data[2:0]);
+    assign q_m_temp[3] = (^data[3:0]) ^ qm_flip;
+    assign q_m_temp[4] = (^data[4:0]);
+    assign q_m_temp[5] = (^data[5:0]) ^ qm_flip;
+    assign q_m_temp[6] = (^data[6:0]);
+    assign q_m_temp[7] = (^data[7:0]) ^ qm_flip;
 	assign q_m_temp[8] = (qm_flip) ? 1'b0 : 1'b1;
 	
-	always@(*)begin
-		q_m <= q_m_temp;
-	end
 	/////////////////////////////////////////////////////////////
 	
 	wire ones_equ_f;

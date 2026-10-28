@@ -13,7 +13,7 @@ module natural35_ble_link #(
     // 频谱遥测帧率（帧/秒）。21 字节一帧，10 Hz 在 BLE 4.2 上约占三成带宽。
     parameter integer SPEC_HZ = 10,
     parameter integer GATE_TIMEOUT_MS = 750,
-    parameter EXPRESSION_EN=0, parameter MATRIX_EN=0, parameter SPLIT_MATRIX_TELEMETRY=0, parameter FX_EN=0,
+    parameter EXPRESSION_EN=0, parameter MATRIX_EN=0, parameter SPLIT_MATRIX_TELEMETRY=0, parameter FX_EN=0, parameter PHYSICAL_SEMITONES=0,
     parameter REVERB_EN=0
 )(
     input  clk,
@@ -566,7 +566,7 @@ module natural35_ble_link #(
                         tx_kind<=FK_MATRIX;tx_cmd_r<=8'h86;tx_len_r<=22;take_matrix<=1;
                         matrix_snapshot<={demo_r,demo_s,demo_d,demo_a,demo_bend,7'd0,demo_enable,5'd0,tele_keys[34:32],tele_keys[31:0],
                             2'd0,tele_waiting,2'd0,matrix_count_s2,6'd0,tele_timbre,
-                            6'd0,tele_expression,tele_active,6'd0,tele_layout,8'd5};
+                            5'd0,(PHYSICAL_SEMITONES!=0),tele_expression,tele_active,6'd0,tele_layout,8'd5};
                     end else if(req_fx)begin
                         tx_kind<=FK_FX;tx_cmd_r<=8'h87;tx_len_r<=14;take_fx<=1;
                         fx_snapshot<={stat_fx_wet,2'd0,stat_fx_delay,fx_wet,fx_feedback,2'd0,fx_delay,

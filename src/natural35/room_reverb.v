@@ -21,6 +21,7 @@ module room_reverb #(
         (wet_current-target>SLEW ? wet_current-SLEW:target);
     wire signed[21:0]tap[0:5];
     reg signed[21:0]lp[0:3],cb[0:3];
+    reg signed[23:0]feedback_q[0:3];
     reg signed[22:0]s0,s1;
     reg signed[21:0]avg,v0,y0,v1,y1;
     reg signed[38:0]product;
@@ -82,7 +83,7 @@ module room_reverb #(
         localparam N=g==0?1559:g==1?1619:g==2?1747:1861;
         room_reverb_ram #(.AW(11),.N(N)) mem(
             .clk(clk),.rst(rst || clear),.rd(start && active && !clear),
-            .wr(state==3 && active),.d(cb[g]),.q(tap[g]));
+            .wr(state==4 && active),.d(cb[g]),.q(tap[g]));
     end endgenerate
     room_reverb_ram #(.AW(9),.N(257)) ap0(
         .clk(clk),.rst(rst || clear),.rd(start && active && !clear),
@@ -97,7 +98,7 @@ module room_reverb #(
             decay_current<=2;damping_current<=1;
             s0<=0;s1<=0;avg<=0;v0<=0;y0<=0;v1<=0;y1<=0;
             product<=0;mix<=0;out_pcm<=0;out_valid<=0;overrun<=0;
-            for(i=0;i<4;i=i+1)begin lp[i]<=0;cb[i]<=0;end
+            for(i=0;i<4;i=i+1)begin lp[i]<=0;cb[i]<=0;feedback_q[i]<=0;end
         end else begin
             out_valid<=0;
             if(in_valid && busy)overrun<=1;
@@ -119,12 +120,14 @@ module room_reverb #(
                 end
                 2:begin
                     for(i=0;i<4;i=i+1)
-                        cb[i]<=sat22(($signed({{8{dry[15]}},dry})<<<2)+
-                            feedback(lp[i],decay_current));
+                        feedback_q[i]<=feedback(lp[i],decay_current);
                     avg<=shr($signed({s0[22],s0})+$signed({s1[22],s1}),2);
                     state<=3;
                 end
                 3:begin
+                    // Use an existing allpass cycle; output schedule is unchanged.
+                    for(i=0;i<4;i=i+1)
+                        cb[i]<=sat22(($signed({{8{dry[15]}},dry})<<<2)+feedback_q[i]);
                     v0<=sat22($signed({{2{avg[21]}},avg})+shr($signed({{2{tap[4][21]}},tap[4]}),1));
                     state<=4;
                 end
