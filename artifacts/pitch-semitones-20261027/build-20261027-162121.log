@@ -1,0 +1,914 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "src/natural35/natural35_activity.v"
+add new file: "src/natural35/short_delay.v"
+add new file: "src/natural35/room_reverb.v"
+add new file: "src/natural35/natural35_adsr.v"
+add new file: "src/natural35/natural35_audio_core.v"
+add new file: "src/natural35/natural35_ble_link.v"
+add new file: "src/natural35/natural35_config_rom.v"
+add new file: "src/natural35/natural35_divbank.v"
+add new file: "src/natural35/natural35_expression.v"
+add new file: "src/natural35/organ_rub.v"
+add new file: "src/natural35/natural35_extra_config_rom.v"
+add new file: "src/natural35/natural35_extra_piano_bank.v"
+add new file: "src/natural35/natural35_extra_synth.v"
+add new file: "src/natural35/natural35_grid_hdmi.v"
+add new file: "src/natural35/natural35_keymap.v"
+add new file: "src/natural35/natural35_layout_adapter.v"
+add new file: "src/natural35/natural35_meter_hdmi.v"
+add new file: "src/natural35/natural35_mix.v"
+add new file: "src/natural35/natural35_peak_meter.v"
+add new file: "src/natural35/natural35_piano_bank.v"
+add new file: "src/natural35/natural35_scope_hdmi.v"
+add new file: "src/natural35/natural35_score_player.v"
+add new file: "src/natural35/natural35_synth.v"
+add new file: "src/natural35/natural35_voice.v"
+add new file: "src/natural35/natural35_wave_pair.v"
+add new file: "src/natural35/natural35_wave_rom.v"
+add new file: "src/natural35/natural38_mix.v"
+add new file: "src/natural35/top_natural35.v"
+add new file: "src/natural35/top_natural35_board.v"
+add new file: "src/natural35/natural38_piano_bank.v"
+add new file: "src/natural35/natural38_config_rom.v"
+add new file: "src/natural35/natural38_bend_bank.v"
+add new file: "src/audio_core.v"
+add new file: "src/top.v"
+add new file: "src/matrix32/matrix_keymap.v"
+add new file: "src/matrix32/matrix_allocator.v"
+add new file: "src/matrix32/shared_synth32.v"
+add new file: "src/matrix32/matrix_expression.v"
+add new file: "src/matrix32/matrix_grid_hdmi.v"
+add new file: "src/matrix32/sample_source_mux.v"
+add new file: "src/touch/touch_piano.v"
+add new file: "src/touch/touch_glide.v"
+add new file: "src/touch/touch_expression.v"
+add new file: "src/hdmi/touch_xy_view.v"
+add new file: "src/hdmi/pcm_capture.v"
+add new file: "src/hdmi/pcm_wave_hdmi.v"
+add new file: "src/synth/strike_gain.v"
+add new file: "src/touch/mpr121_bus_scan.v"
+add new file: "src/touch/touch_snapshot_cdc.v"
+add new file: "src/hdmi/touch_heatmap.v"
+add new file: "src/touch/i2c_reg.v"
+add new file: "src/touch/mpr121.v"
+add new file: "src/touch/touch_map.v"
+add new file: "src/touch/led595.v"
+add new file: "src/touch/touch_led.v"
+add new file: "src/touch/touch_expr.v"
+add new file: "src/hdmi/touch_scope_hdmi.v"
+add new file: "src/hdmi/spectrum_scope_hdmi.v"
+add new file: "src/hdmi/video_timing_ctrl.v"
+add new file: "src/hdmi/gowin_pll_hdmi.v"
+add new file: "src/hdmi/dvi-tx/dvi_tx_top.v"
+add new file: "src/hdmi/dvi-tx/dvi_tx_tmds_enc.v"
+add new file: "src/hdmi/dvi-tx/dvi_tx_tmds_phy.v"
+add new file: "src/hdmi/dvi-tx/dvi_tx_clk_drv.v"
+add new file: "src/audio/i2s_tx.v"
+add new file: "src/audio/pt8211_tx.v"
+add new file: "src/clock/reset_sync.v"
+add new file: "src/key/key_filter.v"
+add new file: "src/key/scan165.v"
+add new file: "src/key/button_debounce.v"
+add new file: "src/key/key_long.v"
+add new file: "src/song/song_player.v"
+add new file: "src/uart/uart_rx.v"
+add new file: "src/uart/uart_tx.v"
+add new file: "src/uart/ble_link.v"
+add new file: "src/uart/spec_snapshot.v"
+add new file: "src/touch/touch_capture_uart.v"
+add new file: "src/top_touch_capture.v"
+add new file: "src/top_touch_patches.v"
+add new file: "src/top_touch_performance.v"
+add new file: "src/touch/touch_patch_cover.v"
+add new file: "src/touch/touch_patch_detector.v"
+add new file: "src/touch/touch_patch_tracks.v"
+add new file: "src/touch/touch_patch_input.v"
+add new file: "src/touch/touch_patch_frontend.v"
+add new file: "src/synth/adsr.v"
+add new file: "src/synth/div16.v"
+add new file: "src/synth/mix21.v"
+add new file: "src/synth/sine_rom.v"
+add new file: "src/synth/synth21.v"
+add new file: "src/synth/voice.v"
+add new file: "src/synth/piano_modal.v"
+add new file: "src/synth/piano_bank.v"
+add new file: "src/synth/piano_config_rom.v"
+add new file: "constraints/neo31005.cst"
+add new file: "constraints/audio.sdc"
+add new file: "constraints/natural35_hdmi_capture.sdc"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_activity.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\short_delay.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_adsr.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_audio_core.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_ble_link.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_config_rom.v'
+Analyzing included file 'src\natural35\natural35_config_blocks.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_config_rom.v":2)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_config_rom.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_config_rom.v":2)
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_divbank.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\organ_rub.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_config_rom.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_piano_bank.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_keymap.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_layout_adapter.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_meter_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_mix.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_peak_meter.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_piano_bank.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_scope_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_score_player.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_wave_pair.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_wave_rom.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_mix.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\top_natural35.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\top_natural35_board.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_config_rom.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_bend_bank.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\audio_core.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\top.v'
+Undeclared symbol 'rst', assumed default net type 'wire'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\top.v":48)
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\matrix32\matrix_keymap.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\matrix32\matrix_allocator.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\matrix32\shared_synth32.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\matrix32\matrix_expression.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\matrix32\matrix_grid_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\matrix32\sample_source_mux.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_piano.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_glide.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_expression.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\pcm_capture.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\pcm_wave_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\strike_gain.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\mpr121_bus_scan.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_snapshot_cdc.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\i2c_reg.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\mpr121.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_map.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\led595.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_led.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_expr.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_scope_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\spectrum_scope_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\video_timing_ctrl.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\gowin_pll_hdmi.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_top.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_phy.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_clk_drv.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\audio\i2s_tx.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\audio\pt8211_tx.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\clock\reset_sync.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\key\key_filter.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\key\scan165.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\key\button_debounce.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\key\key_long.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\song\song_player.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\uart\uart_rx.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\uart\uart_tx.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\uart\ble_link.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\uart\spec_snapshot.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_capture_uart.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\top_touch_capture.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\top_touch_patches.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\top_touch_performance.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_cover.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_detector.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_detector.v":11)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_detector.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_detector.v":11)
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":16)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":16)
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v'
+Analyzing included file 'src\touch\touch_patch_tables.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":13)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":13)
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_frontend.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\adsr.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\div16.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\mix21.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\sine_rom.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\synth21.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\voice.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\piano_modal.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\piano_bank.v'
+Analyzing Verilog file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\piano_config_rom.v'
+Analyzing included file 'src\synth\piano_config_blocks.vh'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\piano_config_rom.v":6)
+Back to file 'C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\piano_config_rom.v'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\piano_config_rom.v":6)
+Compiling module 'top_natural35_board'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\top_natural35_board.v":2)
+WARN  (EX3073) : Port 'busy' remains unconnected for this instance("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\top_natural35.v":43)
+Compiling module 'top_natural35(TOUCH_PATCH=1,TOUCH_AUDIO=1,MATRIX32=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\top_natural35.v":1)
+Extracting RAM for identifier 'base_fcw'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\top_natural35.v":209)
+Compiling module 'short_delay'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\short_delay.v":5)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\short_delay.v":13)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 16("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\short_delay.v":26)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 16("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\short_delay.v":30)
+WARN  (EX3791) : Expression size 35 truncated to fit in target size 19("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\short_delay.v":36)
+WARN  (EX3791) : Expression size 36 truncated to fit in target size 20("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\short_delay.v":38)
+Compiling module 'room_reverb'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":1)
+Extracting RAM for identifier 'lp'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":23)
+Extracting RAM for identifier 'feedback_q'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":24)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 16("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":19)
+WARN  (EX3791) : Expression size 24 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":78)
+Compiling module 'room_reverb_ram'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":157)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":160)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":174)
+Compiling module 'room_reverb_ram(N=1619)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":157)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":160)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":174)
+Compiling module 'room_reverb_ram(N=1747)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":157)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":160)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":174)
+Compiling module 'room_reverb_ram(N=1861)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":157)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":160)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":174)
+Compiling module 'room_reverb_ram(AW=9,N=257)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":157)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":160)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":174)
+Compiling module 'room_reverb_ram(AW=9,N=389)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":157)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":160)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":174)
+WARN  (EX3791) : Expression size 24 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":73)
+WARN  (EX3791) : Expression size 24 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":61)
+WARN  (EX3791) : Expression size 24 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\room_reverb.v":124)
+Compiling module 'sample_source_mux'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\matrix32\sample_source_mux.v":6)
+Compiling module 'natural35_layout_adapter'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_layout_adapter.v":3)
+Extracting RAM for identifier 'ymap'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_layout_adapter.v":6)
+WARN  (EX2526) : Entry size 12 at rom/natural35_layout_y.hex:0 does not match memory width 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_layout_adapter.v":7)
+Compiling module 'natural35_expression'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":5)
+Extracting RAM for identifier 'filtered'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":19)
+Extracting RAM for identifier 'start_x'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":20)
+Extracting RAM for identifier 'centre_x'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":20)
+Extracting RAM for identifier 'centre_y'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":20)
+Extracting RAM for identifier 'before_x'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":21)
+Extracting RAM for identifier 'after_x'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":21)
+Extracting RAM for identifier 'last_point'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":50)
+Extracting RAM for identifier 'track'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":57)
+Extracting RAM for identifier 'position_rom'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":69)
+Extracting RAM for identifier 'octave_rom'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":70)
+WARN  (EX2526) : Entry size 12 at rom/expression_position_v19.hex:1 does not match memory width 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":76)
+WARN  (EX3791) : Expression size 15 truncated to fit in target size 13("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":255)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":279)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":280)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":281)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 11("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_expression.v":282)
+Compiling module 'organ_rub'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\organ_rub.v":2)
+Extracting RAM for identifier 'ax'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\organ_rub.v":13)
+Extracting RAM for identifier 'mx'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\organ_rub.v":13)
+Extracting RAM for identifier 'idle_ms'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\organ_rub.v":14)
+Extracting RAM for identifier 'anchor'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\organ_rub.v":15)
+Compiling module 'touch_glide'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_glide.v":1)
+Compiling module 'natural35_keymap'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_keymap.v":3)
+Extracting RAM for identifier 'last_col'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_keymap.v":9)
+Extracting RAM for identifier 'last_row'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_keymap.v":9)
+Compiling module 'natural35_peak_meter'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_peak_meter.v":4)
+Extracting RAM for identifier 'threshold'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_peak_meter.v":6)
+Compiling module 'Gowin_PLL_HDMI(MDIV=21,ODIV0=20,OUTPUT1_ENABLE="FALSE")'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\gowin_pll_hdmi.v":10)
+Compiling module 'key_long'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\key\key_long.v":7)
+Compiling module 'song_player(DEPTH=64,FILE="rom\song_little_star.hex")'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\song\song_player.v":9)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\song\song_player.v":21)
+Extracting RAM for identifier 'hold_ms'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\song\song_player.v":53)
+Compiling module 'natural35_score_player'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_score_player.v":3)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_score_player.v":5)
+Compiling module 'natural35_audio_core(CLK_HZ=52500000,PT_MODE=1,NOTES="rom\natural35_fcw.hex",SHIFT=6,GAIN=3,VEL_EN=1,WAVE_COMPACT=1,FCW_WRITABLE=0,PIANO_FIXED_FCW=1,TX_OVERRIDE=1,EXPRESSION=1,A_N=51,D_N=2563,R_N=5127)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_audio_core.v":1)
+Compiling module 'scan165(CLK_HZ=52500000)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\key\scan165.v":1)
+Compiling module 'key_filter'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\key\key_filter.v":1)
+Extracting RAM for identifier 'cnt'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\key\key_filter.v":8)
+Compiling module 'natural35_synth(OUTER_ADSR=1,SHIFT=6,GAIN=3,VEL_EN=1,WAVE_COMPACT=1,EXTRA_EN=1,FCW_WRITABLE=0,PIANO_FIXED_FCW=1,EXPRESSION=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":1)
+Extracting RAM for identifier 'params'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":256)
+WARN  (EX2526) : Entry size 84 at rom/expression_physical.hex:0 does not match memory width 82("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":258)
+Extracting RAM for identifier 'params'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":256)
+Extracting RAM for identifier 'params'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":256)
+Extracting RAM for identifier 'params'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":256)
+WARN  (EX3780) : Using initial value of 'init_fcw' since it is never assigned("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":78)
+WARN  (EX3780) : Using initial value of 'extra_fcw' since it is never assigned("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":267)
+Compiling module 'natural38_bend_bank'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_bend_bank.v":5)
+Extracting RAM for identifier 'extra'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_bend_bank.v":7)
+Extracting RAM for identifier 'shadow'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_bend_bank.v":13)
+WARN  (EX3780) : Using initial value of 'notes' since it is never assigned("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_bend_bank.v":8)
+Compiling module 'natural38_piano_bank(EXPRESSION=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":10)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":118)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":122)
+WARN  (EX3780) : Using initial value of 'ci' since it is never assigned("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":124)
+Extracting RAM for identifier 'model'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":208)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":118)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":122)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":118)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":122)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":118)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":122)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":118)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":122)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":118)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":122)
+Extracting RAM for identifier 'sine'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":118)
+Extracting RAM for identifier 'ctxm'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":122)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":170)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":223)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":239)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":312)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":395)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":411)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":418)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":439)
+Compiling module 'natural38_config_rom(ENGINE=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_config_rom.v":2)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":223)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":239)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":312)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":395)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":411)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":418)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":439)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":170)
+Compiling module 'natural38_config_rom(ENGINE=2)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_config_rom.v":2)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":223)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":239)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":312)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":395)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":411)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":418)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":439)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":170)
+Compiling module 'natural38_config_rom(ENGINE=3)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_config_rom.v":2)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":223)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":239)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":312)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":395)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":411)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":418)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":439)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":170)
+Compiling module 'natural38_config_rom(ENGINE=4)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_config_rom.v":2)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":223)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":239)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":312)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":395)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":411)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":418)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":439)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":170)
+Compiling module 'natural38_config_rom(ENGINE=5)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_config_rom.v":2)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":223)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":239)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":312)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":395)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":411)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":418)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":439)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":170)
+Compiling module 'natural38_config_rom(ENGINE=6)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_config_rom.v":2)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":223)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":239)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":312)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":395)
+WARN  (EX3791) : Expression size 47 truncated to fit in target size 22("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":411)
+WARN  (EX3791) : Expression size 28 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":418)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_piano_bank.v":439)
+Compiling module 'natural35_divbank'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_divbank.v":4)
+Compiling module 'div16'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\synth\div16.v":1)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 6("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_divbank.v":18)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 6("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_divbank.v":20)
+Compiling module 'natural35_wave_pair'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_wave_pair.v":2)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_04.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=783,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100000000100111,EXPRESSION_GAIN=1'b1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+Compiling module 'natural35_adsr'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_adsr.v":1)
+WARN  (EX3791) : Expression size 11 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_05.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=698,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100001010111100,EXPRESSION_GAIN=1'b1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 11 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_06.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=622,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100010101101100,EXPRESSION_GAIN=1'b1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 11 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_00.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=587,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100011011001110,EXPRESSION_GAIN=1'b1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 11 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_01.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=523,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100100110101000,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 11 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_02.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=466,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100110010011111,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_03.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=415,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100111110110101,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_04.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=391,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100000000100111,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_05.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=348,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100001010111100,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_06.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=310,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100010101101100,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_00.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=293,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100011011001110,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_01.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=261,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100100110101000,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_02.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=232,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100110010011111,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_03.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=207,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100111110110101,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_11.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100011001100110,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101000101001100,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_12.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100010010011100,KS_DELAY=174,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101010010010010,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_13.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100001011010001,KS_DELAY=155,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101011111111001,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_07.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100000100000110,KS_DELAY=146,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101100110111010,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_08.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011111100111011,KS_DELAY=130,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101110101010111,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_09.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011110101110001,KS_DELAY=116,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0110000100011001,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_10.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011101011100001,KS_DELAY=103,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0110010100000010,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_18.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011010001111011,KS_DELAY=97,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110011100000101,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_19.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011001001101111,KS_DELAY=87,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110101100101011,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_20.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011000001100010,KS_DELAY=77,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110111101111100,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_14.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010111001010110,KS_DELAY=73,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111000110110101,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_15.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010110001001010,KS_DELAY=65,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111011001001001,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_16.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010101000111101,KS_DELAY=58,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111101100001100,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_17.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010011110101110,KS_DELAY=51,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01010,KS_NOTE_GAIN=16'b1000000000000000,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_18.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011010001111011,KS_DELAY=48,KS_BLEND=13'b0111111011100,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110011100000101,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_19.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011001001101111,KS_DELAY=43,KS_BLEND=13'b0101001010110,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110101100101011,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_20.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0011000001100010,KS_DELAY=38,KS_BLEND=13'b0111000100101,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0110111101111100,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_14.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010111001010110,KS_DELAY=36,KS_BLEND=13'b0101100111010,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111000110110101,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_15.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010110001001010,KS_DELAY=32,KS_BLEND=13'b0101100101000,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111011001001001,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_16.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010101000111101,KS_DELAY=29,KS_BLEND=13'b0001000011001,KS_LOSS_SHIFT=5'b01001,KS_NOTE_GAIN=16'b0111101100001100,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,ENV_CFG_REGISTERED=1,EXTERNAL_WAVE=1'b0,PIANO_FILE="rom\piano_17.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0010011110101110,KS_DELAY=25,KS_BLEND=13'b0111100111011,KS_LOSS_SHIFT=5'b01010,KS_NOTE_GAIN=16'b1000000000000000,EXPRESSION_GAIN=1'b0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+Compiling module 'natural35_wave_rom'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_wave_rom.v":3)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_wave_rom.v":4)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_activity'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_activity.v":3)
+Compiling module 'natural35_extra_synth(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,WAVE_COMPACT=1,EXTERNAL_PIANO=1,FCW_WRITABLE=0,PIANO_FIXED_FCW=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":1)
+WARN  (EX3780) : Using initial value of 'init_fcw' since it is never assigned("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":22)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_03.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=830,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100111110110101)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 11 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,EXTERNAL_WAVE=1'b1,PIANO_FILE="rom\piano_00.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b1000000000000000,KS_DELAY=277,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b00111,KS_NOTE_GAIN=16'b0100011011001110)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+Compiling module 'natural35_voice(OUTER_ADSR=1,EXTERNAL_BEND=1'b1,EXTERNAL_WAVE=1'b0,PIANO_FILE="rom\piano_07.hex",WAVE_COMPACT=1,NOTE_GAIN=16'b0100000100000110,KS_DELAY=138,KS_BLEND=13'b0100000000000,KS_LOSS_SHIFT=5'b01000,KS_NOTE_GAIN=16'b0101100110111010)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":1)
+Extracting RAM for identifier 'ks_mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":51)
+WARN  (EX3791) : Expression size 39 truncated to fit in target size 24("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":107)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":110)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_voice.v":229)
+WARN  (EX2565) : Input 'expression_active' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[15]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[14]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[13]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[12]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[11]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[10]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[9]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[8]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[7]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[6]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[5]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[4]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[3]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[2]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[1]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[0]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[43]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[42]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[41]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[40]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[39]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[38]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[37]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[36]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[35]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[34]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[33]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[32]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[31]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[30]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[29]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[28]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[27]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[26]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[25]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[24]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[23]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[22]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[21]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[20]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[19]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[18]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[17]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[16]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[15]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[14]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[13]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[12]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[11]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[10]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[9]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[8]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[7]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[6]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[5]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[4]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[3]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[2]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[1]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[0]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_active' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[15]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[14]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[13]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[12]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[11]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[10]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[9]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[8]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[7]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[6]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[5]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[4]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[3]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[2]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[1]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[0]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[43]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[42]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[41]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[40]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[39]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[38]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[37]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[36]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[35]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[34]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[33]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[32]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[31]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[30]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[29]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[28]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[27]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[26]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[25]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[24]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[23]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[22]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[21]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[20]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[19]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[18]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[17]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[16]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[15]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[14]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[13]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[12]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[11]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[10]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[9]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[8]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[7]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[6]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[5]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[4]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[3]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[2]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[1]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[0]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_active' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[15]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[14]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[13]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[12]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[11]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[10]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[9]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[8]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[7]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[6]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[5]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[4]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[3]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[2]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[1]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'expression_gain[0]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[43]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[42]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[41]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[40]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[39]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[38]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[37]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[36]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[35]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[34]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[33]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[32]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[31]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[30]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[29]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[28]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[27]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[26]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[25]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[24]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[23]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[22]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[21]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[20]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[19]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[18]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[17]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[16]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[15]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[14]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[13]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[12]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[11]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[10]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[9]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[8]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[7]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[6]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[5]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[4]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[3]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[2]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[1]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+WARN  (EX2565) : Input 'pluck_params[0]' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_extra_synth.v":197)
+Compiling module 'natural38_mix(VEL_EN=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_mix.v":1)
+Extracting RAM for identifier 'strike'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_mix.v":3)
+WARN  (EX3791) : Expression size 38 truncated to fit in target size 35("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural38_mix.v":18)
+Compiling module 'pt8211_tx'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\audio\pt8211_tx.v":1)
+Compiling module 'mpr121_bus_scan(BUS_HZ=200000,RAW_DEBUG=1'b1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\mpr121_bus_scan.v":2)
+Extracting RAM for identifier 'baseline_cache'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\mpr121_bus_scan.v":29)
+Extracting RAM for identifier 'baseline_age'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\mpr121_bus_scan.v":30)
+Compiling module 'i2c_reg(BUS_HZ=200000)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\i2c_reg.v":1)
+WARN  (EX3791) : Expression size 3 truncated to fit in target size 2("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\mpr121_bus_scan.v":221)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\mpr121_bus_scan.v":222)
+Compiling module 'touch_patch_frontend(PIPELINED_READ=1,VELOCITY_EN=1'b1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_frontend.v":2)
+Compiling module 'touch_patch_input(COHERENT_RAW=1,PIPELINED_READ=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":4)
+Extracting RAM for identifier 'age'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":20)
+Extracting RAM for identifier 'warm'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":21)
+Extracting RAM for identifier 'samples'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":21)
+Extracting RAM for identifier 'sums'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":22)
+Extracting RAM for identifier 'offset'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":23)
+WARN  (EX3791) : Expression size 17 truncated to fit in target size 16("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":54)
+WARN  (EX3791) : Expression size 17 truncated to fit in target size 16("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_input.v":54)
+Compiling module 'touch_patch_detector(SNAPSHOT=0,OUTPUT_SNAPSHOT=0,PRENORMALIZED=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_detector.v":4)
+Extracting RAM for identifier 'global_index'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_detector.v":25)
+Extracting RAM for identifier 'local_index'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_detector.v":26)
+Compiling module 'touch_patch_cover(SNAPSHOT=0)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_cover.v":6)
+Extracting RAM for identifier 'dp'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_cover.v":63)
+Compiling module 'touch_patch_tracks(SNAPSHOT=0,PIPELINED=1,VELOCITY_EN=1'b1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":4)
+Extracting RAM for identifier 'sx'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":45)
+Extracting RAM for identifier 'sy'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":45)
+Extracting RAM for identifier 'sw'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":46)
+Extracting RAM for identifier 'cx'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":47)
+Extracting RAM for identifier 'cy'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":47)
+Extracting RAM for identifier 'col'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":48)
+Extracting RAM for identifier 'row'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":48)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":147)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 5("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":148)
+WARN  (EX3791) : Expression size 5 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":190)
+WARN  (EX3791) : Expression size 21 truncated to fit in target size 20("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":224)
+WARN  (EX3791) : Expression size 21 truncated to fit in target size 20("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_patch_tracks.v":225)
+Compiling module 'natural35_scope_hdmi(MAX_TOUCH=10,MATRIX_EN=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_scope_hdmi.v":1)
+Extracting RAM for identifier 'bar_top_r'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_scope_hdmi.v":212)
+Extracting RAM for identifier 'label_rom'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_scope_hdmi.v":326)
+WARN  (EX2526) : Entry size 8 at rom/natural35_labels.hex:0 does not match memory width 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_scope_hdmi.v":329)
+Compiling module 'Gowin_PLL_HDMI'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\gowin_pll_hdmi.v":10)
+Compiling module 'reset_sync'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\clock\reset_sync.v":1)
+Compiling module 'video_timing_ctrl'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\video_timing_ctrl.v":3)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 14("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\video_timing_ctrl.v":98)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 14("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\video_timing_ctrl.v":99)
+Compiling module 'spec_snapshot'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\uart\spec_snapshot.v":7)
+Compiling module 'touch_snapshot_cdc(WIDTH=1308,DIRECT_COMMIT=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\touch\touch_snapshot_cdc.v":4)
+Compiling module 'touch_heatmap'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":3)
+Extracting RAM for identifier 'tile_map'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":13)
+Extracting RAM for identifier 'tile_pixels'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":14)
+Extracting RAM for identifier 'banks_p6'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":31)
+WARN  (EX2526) : Entry size 12 at rom/touch_heat_map.hex:0 does not match memory width 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":16)
+WARN  (EX2526) : Entry size 8 at rom/touch_heat_pixels.hex:0 does not match memory width 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":17)
+WARN  (EX3791) : Expression size 13 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":20)
+WARN  (EX3791) : Expression size 13 truncated to fit in target size 8("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":21)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":66)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":67)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":68)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":69)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":70)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":71)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":72)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":73)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_heatmap.v":74)
+Compiling module 'touch_xy_view(MAX_TOUCH=10)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v":1)
+Extracting RAM for identifier 'map'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v":9)
+Extracting RAM for identifier 'pixels'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v":10)
+WARN  (EX2526) : Entry size 4 at rom/touch_grid10_pixels.hex:0 does not match memory width 2("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v":16)
+Extracting RAM for identifier 'dx'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v":32)
+Extracting RAM for identifier 'dy'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v":32)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v":72)
+WARN  (EX3791) : Expression size 14 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\touch_xy_view.v":73)
+Compiling module 'natural35_grid_hdmi(COMPACT=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":3)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 6("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":11)
+WARN  (EX3791) : Expression size 18 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":18)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":20)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":30)
+WARN  (EX3791) : Expression size 31 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":33)
+WARN  (EX3791) : Expression size 30 truncated to fit in target size 4("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":34)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":42)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 10("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":42)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":45)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 7("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_grid_hdmi.v":45)
+Compiling module 'pcm_wave_hdmi'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\pcm_wave_hdmi.v":1)
+Compiling module 'pcm_capture'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\pcm_capture.v":1)
+Extracting RAM for identifier 'mem'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\pcm_capture.v":11)
+Compiling module 'dvi_tx_top'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_top.v":1)
+Compiling module 'dvi_tx_tmds_enc'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":1)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":135)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":137)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":146)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":148)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":154)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_enc.v":156)
+Compiling module 'dvi_tx_tmds_phy'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_tmds_phy.v":1)
+Compiling module 'dvi_tx_clk_drv'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\hdmi\dvi-tx\dvi_tx_clk_drv.v":1)
+Compiling module 'i2s_tx'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\audio\i2s_tx.v":1)
+Compiling module 'natural35_ble_link(EXPRESSION_EN=1'b1,MATRIX_EN=1,SPLIT_MATRIX_TELEMETRY=1,FX_EN=1,PHYSICAL_SEMITONES=1'b1,REVERB_EN=1)'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_ble_link.v":10)
+Compiling module 'uart_rx'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\uart\uart_rx.v":6)
+Compiling module 'uart_tx'("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\uart\uart_tx.v":2)
+NOTE  (EX0101) : Current top module is "top_natural35_board"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+WARN  (NL0002) : The module "natural35_activity" instantiated to "u_activity" is swept in optimizing("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_synth.v":326)
+WARN  (NL0002) : The module "natural35_peak_meter" instantiated to "u_output_meter" is swept in optimizing("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\top_natural35.v":315)
+WARN  (NL0002) : The module "touch_xy_view" instantiated to "u_touch_xy_view" is swept in optimizing("C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\src\natural35\natural35_scope_hdmi.v":427)
+[95%] Generate netlist file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\gwsynthesis\synth_natural35_v40.vg" completed
+[100%] Generate report file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\gwsynthesis\synth_natural35_v40_syn.rpt.html" completed
+GowinSynthesis finish
+Reading netlist file: "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\gwsynthesis\synth_natural35_v40.vg"
+Parsing netlist file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\gwsynthesis\synth_natural35_v40.vg" completed
+Processing netlist completed
+Reading constraint file: "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\constraints\neo31005.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+WARN  (PR1014) : Generic routing resource will be used to clock signal 'hdmi_clk_d' by the specified constraint. And then it may lead to the excessive delay or skew
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\pnr\synth_natural35_v40.power.html" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\pnr\synth_natural35_v40.pin.html" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\pnr\synth_natural35_v40.rpt.html" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\pnr\synth_natural35_v40.rpt.txt" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\pnr\synth_natural35_v40.tr.html" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1027-semitones-build\impl\pnr\synth_natural35_v40.tr" completed
+Tue Oct 27 17:08:07 2026
+

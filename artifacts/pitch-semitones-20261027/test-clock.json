@@ -1,0 +1,226 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "sample_rate_hz": 51269.53125,
+  "clock_log": "PASS audio crystal: period=19.048000 ns, frame=1024 clocks\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1026-pitch-fix\\sim\\tb_audio_crystal.sv:38: $finish called at 306423700 (1ps)\n",
+  "pitches": [
+    {
+      "key": 0,
+      "midi": 36,
+      "nominal_hz": 65.40639390095748,
+      "error_cents": 6.817875199706959e-05
+    },
+    {
+      "key": 1,
+      "midi": 38,
+      "nominal_hz": 73.41620005263394,
+      "error_cents": 0.00019037680430734977
+    },
+    {
+      "key": 2,
+      "midi": 40,
+      "nominal_hz": 82.4068911242648,
+      "error_cents": 3.9832854432888944e-05
+    },
+    {
+      "key": 3,
+      "midi": 41,
+      "nominal_hz": 87.3070661100428,
+      "error_cents": 0.0001636268892499487
+    },
+    {
+      "key": 4,
+      "midi": 43,
+      "nominal_hz": 97.9988681137911,
+      "error_cents": 0.00016108354669867398
+    },
+    {
+      "key": 5,
+      "midi": 45,
+      "nominal_hz": 110.0000048381844,
+      "error_cents": 7.61457214313713e-05
+    },
+    {
+      "key": 6,
+      "midi": 47,
+      "nominal_hz": 123.47082758878969,
+      "error_cents": 3.1895304587400005e-05
+    },
+    {
+      "key": 7,
+      "midi": 48,
+      "nominal_hz": 130.81278780191496,
+      "error_cents": 6.817875199706959e-05
+    },
+    {
+      "key": 8,
+      "midi": 50,
+      "nominal_hz": 146.83238816814992,
+      "error_cents": 4.963166969224855e-05
+    },
+    {
+      "key": 9,
+      "midi": 52,
+      "nominal_hz": 164.8137822485296,
+      "error_cents": 3.9832854817300116e-05
+    },
+    {
+      "key": 10,
+      "midi": 53,
+      "nominal_hz": 174.61412028296763,
+      "error_cents": 4.527480923198295e-05
+    },
+    {
+      "key": 11,
+      "midi": 55,
+      "nominal_hz": 195.9977123533463,
+      "error_cents": -4.979589176832087e-05
+    },
+    {
+      "key": 12,
+      "midi": 57,
+      "nominal_hz": 219.99999773925083,
+      "error_cents": -1.7790390761177204e-05
+    },
+    {
+      "key": 13,
+      "midi": 59,
+      "nominal_hz": 246.94165517757938,
+      "error_cents": 3.1895304587400005e-05
+    },
+    {
+      "key": 14,
+      "midi": 60,
+      "nominal_hz": 261.62556366671197,
+      "error_cents": -1.0811788211442904e-05
+    },
+    {
+      "key": 15,
+      "midi": 62,
+      "nominal_hz": 293.6647643991819,
+      "error_cents": -2.0740901906141745e-05
+    },
+    {
+      "key": 16,
+      "midi": 64,
+      "nominal_hz": 329.62755255994125,
+      "error_cents": -2.2861979227805433e-05
+    },
+    {
+      "key": 17,
+      "midi": 65,
+      "nominal_hz": 349.2282286288173,
+      "error_cents": -1.3901233811081786e-05
+    },
+    {
+      "key": 18,
+      "midi": 67,
+      "nominal_hz": 391.99543664381054,
+      "error_cents": 2.923970208528875e-06
+    },
+    {
+      "key": 19,
+      "midi": 69,
+      "nominal_hz": 439.99999547850166,
+      "error_cents": -1.7790390761177204e-05
+    },
+    {
+      "key": 20,
+      "midi": 71,
+      "nominal_hz": 493.8832984180408,
+      "error_cents": -9.948476616166607e-06
+    },
+    {
+      "key": 21,
+      "midi": 72,
+      "nominal_hz": 523.2511273334239,
+      "error_cents": -1.0811788211442904e-05
+    },
+    {
+      "key": 22,
+      "midi": 74,
+      "nominal_hz": 587.3295407354817,
+      "error_cents": 1.4445384058417808e-05
+    },
+    {
+      "key": 23,
+      "midi": 76,
+      "nominal_hz": 659.2551170570005,
+      "error_cents": 8.48543817465363e-06
+    },
+    {
+      "key": 24,
+      "midi": 77,
+      "nominal_hz": 698.4564572576346,
+      "error_cents": -1.3901233811081786e-05
+    },
+    {
+      "key": 25,
+      "midi": 79,
+      "nominal_hz": 783.9908732876211,
+      "error_cents": 2.923970208528875e-06
+    },
+    {
+      "key": 26,
+      "midi": 81,
+      "nominal_hz": 880.0000028941213,
+      "error_cents": 5.6936377647978925e-06
+    },
+    {
+      "key": 27,
+      "midi": 83,
+      "nominal_hz": 987.7665968360816,
+      "error_cents": -9.948476616166607e-06
+    },
+    {
+      "key": 28,
+      "midi": 84,
+      "nominal_hz": 1046.5023024153197,
+      "error_cents": 6.817875199706959e-05
+    },
+    {
+      "key": 29,
+      "midi": 86,
+      "nominal_hz": 1174.6591172823173,
+      "error_cents": 6.722481185657526e-05
+    },
+    {
+      "key": 30,
+      "midi": 88,
+      "nominal_hz": 1318.5102818624728,
+      "error_cents": 7.118027089233963e-05
+    },
+    {
+      "key": 31,
+      "midi": 89,
+      "nominal_hz": 1396.912986137977,
+      "error_cents": 7.486282989889204e-05
+    },
+    {
+      "key": 32,
+      "midi": 91,
+      "nominal_hz": 1567.981806260832,
+      "error_cents": 6.882379585441064e-05
+    },
+    {
+      "key": 33,
+      "midi": 93,
+      "nominal_hz": 1760.0000654738324,
+      "error_cents": 6.440370787824712e-05
+    },
+    {
+      "key": 34,
+      "midi": 95,
+      "nominal_hz": 1975.533277231989,
+      "error_cents": 6.32781404510377e-05
+    }
+  ],
+  "inputs": {
+    "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1026-pitch-fix\\sim\\tb_audio_crystal.sv": "cedee43b467d44dd0d0c72a53e193dec7c7b6876b270f2c5c7e766db9338149a",
+    "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1026-pitch-fix\\src\\hdmi\\gowin_pll_hdmi.v": "c6e4438d778c5fef222770b592c7f8c98e41d55a17b8a3d7fba5528978eb2f7d",
+    "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1026-pitch-fix\\src\\audio\\i2s_tx.v": "76fa421318ed956144dd55e8df23c405d729e5df729b703f8e85dd312f7a01dd",
+    "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1026-pitch-fix\\rom\\natural35_fcw.hex": "5b0bb232d856ab5f8db7a3adfeadf0cde5af0e9e7a15014800de3dabbd0cc4ed",
+    "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1026-pitch-fix\\rom\\expression_octave_v19.hex": "d90b27d9f834f56b39871b3e16985b7ea436fb6feadc403383572b158cdee0b5",
+    "D:\\Gowin\\Gowin_V1.9.12.03_x64\\IDE\\simlib\\gw5a\\prim_sim.v": "7db6e9953af24f1233dbc8f58352a1673e91d01bb69656a16ae893a68089f85d"
+  }
+}
