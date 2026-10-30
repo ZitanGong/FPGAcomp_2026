@@ -68,13 +68,13 @@ public final class ConsoleSmokeInstrumentation extends Instrumentation {
             try{for(int[] size:new int[][]{{320,640},{360,800},{800,360},{640,320}}){
                 android.content.res.Configuration config=new android.content.res.Configuration(saved);config.orientation=size[0]>size[1]?2:1;res.updateConfiguration(config,res.getDisplayMetrics());root=screen.view();
                 int w=px(size[0]),h=px(size[1]);root.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));root.layout(0,0,w,h);
-                View lanes=(View)field(screen,"lanes");check(lanes.getHeight()>h*.66f,"game stage must dominate viewport");
-                for(String name:new String[]{"C","D","E","F","G","A","B"}){View key=find(root,name);check(key!=null&&key.getWidth()>0,"game key missing");android.graphics.Rect rect=new android.graphics.Rect(0,0,key.getWidth(),key.getHeight());((ViewGroup)root).offsetDescendantRectToMyCoords(key,rect);check(rect.left>=0&&rect.right<=w&&rect.bottom<=h,"game key outside window");check(key.getHeight()>=px(48),"key touch height");}
+                View lanes=(View)field(screen,"lanes");check(lanes.getHeight()>px(150),"game stage must dominate viewport");
+                for(String name:new String[]{"C2","B2","C3","B3","C4","B4","C5","B5","C6","B6"}){View key=find(root,name);check(key!=null&&key.getWidth()>0,"game key missing");android.graphics.Rect rect=new android.graphics.Rect(0,0,key.getWidth(),key.getHeight());((ViewGroup)root).offsetDescendantRectToMyCoords(key,rect);check(rect.left>=0&&rect.right<=w&&rect.bottom<=h,"game key outside window");check(key.getHeight()>=px(48),"key touch height");}
                 View overlay=(View)field(screen,"overlay");android.graphics.Rect rect=new android.graphics.Rect(0,0,overlay.getWidth(),overlay.getHeight());((ViewGroup)root).offsetDescendantRectToMyCoords(overlay,rect);check(rect.left>=0&&rect.right<=w&&rect.top>=0&&rect.bottom<=h,"ready panel outside viewport");
             }}finally{res.updateConfiguration(saved,res.getDisplayMetrics());}
             find(root,"开始").performClick();RhythmEngine engine=(RhythmEngine)field(screen,"engine");check(engine!=null,"offline game failed to start");
             Field origin=RhythmEngine.class.getDeclaredField("origin");origin.setAccessible(true);origin.setLong(engine,SystemClock.elapsedRealtime()-1000);
-            View c=find(root,"C");long now=SystemClock.uptimeMillis();MotionEvent down=MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,px(8),px(8),0);c.dispatchTouchEvent(down);down.recycle();MotionEvent up=MotionEvent.obtain(now,now+10,MotionEvent.ACTION_UP,px(8),px(8),0);c.dispatchTouchEvent(up);up.recycle();
+            View c=find(root,"C4");long now=SystemClock.uptimeMillis();MotionEvent down=MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,px(8),px(8),0);c.dispatchTouchEvent(down);down.recycle();MotionEvent up=MotionEvent.obtain(now,now+10,MotionEvent.ACTION_UP,px(8),px(8),0);c.dispatchTouchEvent(up);up.recycle();
             check(engine.perfect==1,"native game touch did not judge");check((Long)field(screen,"phoneMask")==0,"touch release stuck");screen.pause("test");check(engine.paused(),"game pause failed");
         }finally{screen.close();}
     }

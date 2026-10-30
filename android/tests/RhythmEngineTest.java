@@ -27,6 +27,10 @@ public final class RhythmEngineTest {
         check(full.melody(17,true).notes.size()==1,"super easy spaces notes by 450ms");
         boolean empty=false;try{full.melody(34,true);}catch(IllegalArgumentException ex){empty=true;}check(empty,"empty melody gives actionable error");
         check(full.notes.size()==5,"melody extraction preserves original chart");
+        e=engine(chart(note(1000,21)),1,0);e.input(1L<<14,5000);check(e.wrong==1&&e.perfect==0,"wrong octave must not score in exact-pitch mode");e.input(0,5001);e.input(1L<<21,5002);check(e.perfect==1,"exact octave scores");
+        e=engine(chart(note(1000,14),note(1000,21)),1,0);float early=e.guidance(4200)[14],near=e.guidance(4800)[14];check(early<near&&near<1,"approach brightness increases with timing");check(e.guidance(5000)[14]==1&&e.guidance(5000)[21]==1&&e.guidance(5000)[7]==0,"octave chord lights exact two keys only");e.input((1L<<14)|(1L<<21),5000);check(e.perfect==2&&e.guidance(5001)[14]==0,"octave chord remains independently playable and clears lights");
+        e=engine(chart(note(1000,14)),.5,0);check(e.guidance(5000)[14]>0&&e.guidance(6000)[14]==1,"guidance follows practice speed");e.pause(5000);check(e.guidance(9999)[14]==e.guidance(5000)[14],"pause freezes guidance clock");
+        e=engine(chart(note(1000,21)),1,0);check(e.pitchForLane(0,4200)==21,"seven-lane hint previews upcoming octave outside hit window");e.input(1L<<21,4200);check(e.wrong==1&&e.perfect==0,"previewing octave never widens scoring window");
         System.out.println("PASS: "+assertions+" rhythm checks: edges, chords, windows, compensation, speed, pause, countdown, arrangement, score");
     }
 }

@@ -4,8 +4,8 @@
 
 ## 安装与构建
 
-- 安装包：`dist/xianyu-native-v1.5.apk`，Android 8.0（API 26）及以上。
-- 包名沿用 `com.zitan.fpga.matrix`，版本号 46，使用原有开发签名，便于覆盖同签名旧版。
+- 安装包：`dist/xianyu-native-v1.6.apk`，Android 8.0（API 26）及以上。
+- 包名沿用 `com.zitan.fpga.matrix`，版本号 47，使用原有开发签名，便于覆盖同签名旧版。
 - 在本机运行 `./build-native.ps1`。也可显式传入 `-SdkRoot` 与 `-JdkPath`。
 - `build-v32.ps1` 现在转到原生构建入口，不再把网页复制进 APK。
 - 首次打开选择「连接乐器」，允许附近设备权限，选择 ATK-BLE02。Android 11 及以下还需要定位权限及系统定位开关。
@@ -18,9 +18,16 @@ keytool -genkeypair -keystore debug.keystore -alias androiddebugkey -storepass a
 ./build-native.ps1 -SdkRoot '你的 Android SDK 目录' -JdkPath '你的 JDK 目录'
 ```
 
-新密钥构建的 APK 不能覆盖原签名应用；需要覆盖安装时使用仓库内已签名的 `dist/xianyu-native-v1.5.apk`，或在本机使用原签名密钥构建。
+新密钥构建的 APK 不能覆盖原签名应用；需要覆盖安装时使用仓库内已签名的 `dist/xianyu-native-v1.6.apk`，或在本机使用原签名密钥构建。
 
 ## 页面与功能
+
+### 1.6 五排固定音高音游
+
+- 默认显示完整 5×7 键盘：顶排 C6–B6，底排 C2–B2；按键、发声和判定固定对应完整音高，不再自动跳八度。
+- 保留下落谱，起音前 1.2 秒开始渐亮，到达判定点最亮；命中或错过后解除提示。不同八度的同名音、和弦分别提示。长条仍只提示音长，按起音评分。
+- 竖屏为谱面 + 五排键；横屏为左侧谱面 + 右侧五排键。设置 → 键盘可切回七轨自动八度模式；旧模式按键显示当前对应完整音名并提前预览下一音。
+- 同时支持手机触屏与实体琴输入，35 键模式成绩独立保存；离线手机练习静音。
 
 ### 1.5 空间、曲谱与持续播放（2026-10-30）
 

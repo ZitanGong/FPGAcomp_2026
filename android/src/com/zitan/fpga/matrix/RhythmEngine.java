@@ -75,7 +75,15 @@ final class RhythmEngine {
     int pitchForLane(int lane,long now){long t=time(now)-offset,distance=Long.MAX_VALUE;int chosen=14+lane;
         for(int i=missCursor;i<state.length;i++){long at=noteAt(i);if(at>t+WINDOW)break;Note n=chart.notes.get(i);
             if(state[i]==PENDING&&n.pitch%7==lane&&Math.abs(t-at)<=WINDOW&&Math.abs(t-at)<distance){chosen=n.pitch;distance=Math.abs(t-at);}}
+        if(distance==Long.MAX_VALUE)for(int i=missCursor;i<state.length;i++){Note n=chart.notes.get(i);long at=noteAt(i);if(at>t+2200)break;if(state[i]==PENDING&&n.pitch%7==lane&&at>=t){chosen=n.pitch;break;}}
         return chosen;
+    }
+    // Independent, exact-pitch approach light; never changes judgement state.
+    float[] guidance(long now){
+        float[] levels=new float[35];long t=time(now)-offset;
+        for(int i=missCursor;i<state.length;i++){long dt=noteAt(i)-t;if(dt>1200)break;
+            if(state[i]==PENDING&&dt>=-WINDOW)levels[chart.notes.get(i).pitch]=Math.max(levels[chart.notes.get(i).pitch],(float)(1-Math.max(0,dt)/1200.0));}
+        return levels;
     }
     int accuracy(){return (int)Math.round(points*100.0/(100*(state.length+wrong)));}
     int score(){return (int)Math.round(points*10000.0/(100*(state.length+wrong)));}

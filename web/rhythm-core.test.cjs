@@ -8,3 +8,10 @@ const web=fs.readFileSync(__dirname+'/rhythm-library.json'),android=fs.readFileS
 console.log('PASS: judgement windows, countdown, wrong/miss, 35-bit gates, repeated-note release, arrangement, six synchronized charts');
 
 const melody=require("./rhythm-core.js").melody;assert.deepEqual(melody([[0,100,5],[0,100,20],[200,100,23],[600,100,21]],17,true),[[0,100,20],[600,100,21]]);assert.throws(()=>melody([[0,100,2]],17));
+
+// Full 35-key mode rejects octave substitutions and retains octave chords.
+g=new Game([[1000,200,14],[1000,200,21]]);g.hit(7,1000,true);assert.equal(g.wrong,1);assert.equal(g.points,0);assert.equal(g.hit(14,1001,true),14);assert.equal(g.hit(21,1002,true),21);assert.equal(g.points,200);
+g=new Game([[1000,200,14],[1000,200,21]]);assert(g.guidance(200)[14]<g.guidance(800)[14]);assert.equal(g.guidance(1000)[14],1);assert.equal(g.guidance(1000)[21],1);assert.equal(g.guidance(1000)[7],0);g.hit(14,1000,true);assert.equal(g.guidance(1001)[14],0);g.advance(1181);assert.equal(g.guidance(1181)[21],0);
+assert.equal(g.hit(14,-1,true),null);console.log('PASS: exact pitch, wrong octave, octave chords and timed key guidance');
+
+g=new Game([[1000,200,21]]);assert.equal(g.lanePitch(0,200),21);assert.equal(g.hit(0,200),21);assert.equal(g.points,0);assert.equal(g.wrong,1);assert.deepEqual(arrange([[0,200,14],[0,200,21]],false,true),[[0,200,21]]);assert.equal(arrange([[0,200,14],[0,200,21]],false,false).length,2);console.log('PASS: seven-lane octave preview and chord folding; full mode preserves both octaves');

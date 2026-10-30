@@ -35,7 +35,7 @@ $apk=Join-Path $testRoot 'instrumentation.apk'
 if($LASTEXITCODE -ne 0){throw 'Test signing failed'}
 if($RunOnEmulator){
  $adb=Join-Path $sdk 'platform-tools/adb.exe'
- & $adb -s emulator-5556 install -r (Join-Path $PSScriptRoot 'dist/xianyu-native-v1.5.apk')
+ & $adb -s emulator-5556 install -r (Join-Path $PSScriptRoot 'dist/xianyu-native-v1.6.apk')
  if($LASTEXITCODE -ne 0){throw 'App install failed'}
  & $adb -s emulator-5556 install -r $apk
  if($LASTEXITCODE -ne 0){throw 'Test install failed'}

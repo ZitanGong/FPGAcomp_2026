@@ -1,6 +1,6 @@
 {
-  "apk": "xianyu-native-v1.5.apk",
-  "apk_sha256": "bf2d26f00771d9ce30dd1d5e9b45e0348bf0caee38aef0762d81205236e1b166",
+  "apk": "xianyu-native-v1.6.apk",
+  "apk_sha256": "00abbc3160848ca2361889c045ade96f60a903845bfa240768d72675ed6b0c2d",
   "source_hashes_match": true,
   "user_midi_files_unchanged": true,
   "packaged_chart_notes": {
@@ -12,9 +12,9 @@
     "normal_no_more": 1014
   },
   "no_web_or_recorded_audio_assets": true,
-  "unit_tests": "All five JVM suites passed; 34 rhythm checks, 15 playback checks. Web rhythm/effects/reverb suites passed.",
-  "android_instrumentation": "Compiled and packaged; NOT executed on device. Includes tab persistence and loop restart checks.",
-  "visual_review": "Web 800x360 and 360x800 inspected; DAMIDAMI super-easy mode started. Screenshots web/review/v40.3-*.png. No new native on-device visual test.",
+  "unit_tests": "All five JVM suites passed; 43 rhythm checks, 15 playback checks. Web rhythm exact-pitch, octave chord, guidance and legacy folding tests passed.",
+  "android_instrumentation": "Compiled and packaged; NOT executed on device. Updated 35-key layout bounds and C4 touch regression.",
+  "visual_review": "Web 360x800 and 800x360 inspected: all 35 keys visible, approach lights active, matrix/seven mode switch and standard chart start verified; browser error log empty. Screenshots web/review/v40.4-matrix-*.png. No native device visual test.",
   "native_widgets_visually_tested": false,
   "hardware_ble_audio_tested": false,
   "playback_transport": "Foreground BLE 0x21 gates; continuous across in-app pages; optional loop; background/disconnect still pauses",
@@ -48,5 +48,14 @@
       "duration_ms": 172153,
       "adaptation": "用户 MIDI · MIDI 适配 · 移调 -3 半音 · 近似黑键 20 · 移八度 35"
     }
-  ]
+  ],
+  "matrix_mode": {
+    "default": true,
+    "pitch_range": "C2-B6",
+    "rows": 5,
+    "columns": 7,
+    "exact_octave_judgement": true,
+    "lookahead_ms": 1200,
+    "legacy_seven_lane_optional": true
+  }
 }
