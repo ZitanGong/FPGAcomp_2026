@@ -19,6 +19,13 @@ final class RhythmEngine {
             long end=0;for(Note n:copy)end=Math.max(end,n.at+n.duration);if(end>1800000)throw new IllegalArgumentException("Chart exceeds 30 minutes");
             notes=Collections.unmodifiableList(copy);this.end=end;
         }
+        Chart melody(int cutoff,boolean sparse){
+            ArrayList<Note> selected=new ArrayList<>();long last=-1000;
+            for(int i=0;i<notes.size();){int j=i+1;Note best=notes.get(i);while(j<notes.size()&&notes.get(j).at-notes.get(i).at<=35){if(notes.get(j).pitch>best.pitch)best=notes.get(j);j++;}
+                if(best.pitch>=cutoff&&(!sparse||best.at-last>=450)){selected.add(best);last=best.at;}i=j;}
+            if(selected.isEmpty())throw new IllegalArgumentException("此分界以上没有音符，请降低分界键");
+            return new Chart(id+"-melody-"+cutoff,title,subtitle+" · 按音高筛选主旋律",bpm,selected);
+        }
         Chart arrange(boolean easy,boolean phone){
             ArrayList<Note> result=new ArrayList<>();long last=-1000;Set<Integer> pitches=new HashSet<>();
             for(int i=0;i<notes.size();){int j=i+1;while(j<notes.size()&&notes.get(j).at-notes.get(i).at<=35)j++;

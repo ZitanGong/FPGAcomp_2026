@@ -14,5 +14,13 @@
     "notes": 2637,
     "duration_ms": 237167,
     "adaptation": "Jacoo · MIDI 适配 · 移调 1 半音 · 近似黑键 2 · 移八度 0"
+  },
+  {
+    "id": "damidami",
+    "source": "damidami.mid",
+    "source_sha256": "0481c043be59464c9759d7596b45399320c42f15778a11d4d4c294343552d4c7",
+    "notes": 1030,
+    "duration_ms": 172153,
+    "adaptation": "用户 MIDI · MIDI 适配 · 移调 -3 半音 · 近似黑键 20 · 移八度 35"
   }
 ]

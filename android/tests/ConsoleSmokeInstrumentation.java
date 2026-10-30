@@ -86,6 +86,9 @@ public final class ConsoleSmokeInstrumentation extends Instrumentation {
         incoming(0x86,5,1,5,3,0,0,0,0,0,0,0,0,0,0,51,0,3,10,0,64,7,20);incoming(0x81,3,3,2,7,0,0,0,0);
         Method advance=NativeConsole.class.getDeclaredMethod("advancePlayback");advance.setAccessible(true);advance.invoke(console);
         ScorePlayer player=(ScorePlayer)field(console,"player");check(player.state==ScorePlayer.PLAYING&&(Long)field(console,"requested")==1L<<14,"playback did not publish note gate");
+        Method page=NativeConsole.class.getDeclaredMethod("changePage",int.class);page.setAccessible(true);page.invoke(console,1);
+        check(field(console,"player")==player&&player.state==ScorePlayer.PLAYING,"timbre page must preserve playback");
+        Field looping=NativeConsole.class.getDeclaredField("playbackLooping");looping.setAccessible(true);looping.setBoolean(console,true);player.start(SystemClock.elapsedRealtime()-chart.end-1);advance.invoke(console);check(player.state==ScorePlayer.PLAYING,"loop must restart timeline");looping.setBoolean(console,false);
         console.pause();check(player.state==ScorePlayer.PAUSED&&(Long)field(console,"requested")==0,"background must pause and release playback");console.resume();
         Method queue=NativeConsole.class.getDeclaredMethod("queuePlayback",boolean.class);queue.setAccessible(true);queue.invoke(console,true);
         incoming(0x86,5,1,5,3,0,0,0,0,0,0,0,0,0,0,51,0,3,10,0,64,7,20);incoming(0x81,3,3,2,7,0,0,0,0);advance.invoke(console);

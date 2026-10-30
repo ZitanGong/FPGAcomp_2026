@@ -6,5 +6,6 @@ class Game{constructor(notes){this.notes=notes;this.state=notes.map(()=>0);this.
  score(){return Math.round(this.points*100/(this.notes.length+this.wrong));}
  accuracy(){const judged=this.state.filter(Boolean).length+this.wrong;return judged?Math.round(this.points/judged):100;}}
 function maskAt(notes,t){let mask=0n;for(let i=0;i<notes.length;i++){const [at,d,p]=notes[i];if(at>t)break;if(at+d<=t)continue;let end=at+d;for(let j=i+1;j<notes.length&&notes[j][0]<=end+50;j++)if(notes[j][2]===p&&notes[j][0]>at){end=Math.min(end,notes[j][0]-50);break;}if(t<end)mask|=1n<<BigInt(p);}return mask;}
-const api={arrange,Game,maskAt};if(typeof module!=='undefined')module.exports=api;root.RhythmCore=api;
+function melody(notes,cutoff=17,sparse=false){let out=[],last=-1000;const sorted=notes.map(n=>n.slice()).sort((a,b)=>a[0]-b[0]);for(let i=0;i<sorted.length;){let j=i+1,best=sorted[i];while(j<sorted.length&&sorted[j][0]-sorted[i][0]<=35){if(sorted[j][2]>best[2])best=sorted[j];j++;}if(best[2]>=cutoff&&(!sparse||best[0]-last>=450)){out.push(best);last=best[0];}i=j;}if(!out.length)throw Error('此分界以上没有音符，请降低分界键');return out;}
+const api={arrange,Game,maskAt,melody};if(typeof module!=='undefined')module.exports=api;root.RhythmCore=api;
 })(globalThis);

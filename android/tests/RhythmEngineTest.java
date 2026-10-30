@@ -23,6 +23,10 @@ public final class RhythmEngineTest {
         RhythmEngine.Chart full=chart(note(0,7),note(0,14),note(0,18),note(100,16),note(400,17));check(full.arrange(true,false).notes.size()==2,"easy mode density and monophony");check(full.arrange(false,true).notes.size()==4,"phone cannot require two octaves in same lane simultaneously");check(full.arrange(false,false).notes.size()==5,"physical mode preserves complete chords");
         e=engine(chart(note(1000,14)),1,0);e.advance(10000);check(e.miss==1&&e.finished(10000)&&e.score()==0,"unplayed chart finishes without free points");e.advance(11000);check(e.miss==1,"misses count once");
         Random random=new Random(1);ArrayList<RhythmEngine.Note> notes=new ArrayList<>();for(int i=0;i<500;i++)notes.add(note(i*400+500,random.nextInt(35)));RhythmEngine.Chart longChart=new RhythmEngine.Chart("long","Long","",120,notes);e=engine(longChart,1,80);for(RhythmEngine.Note n:notes){e.input(0,4000+n.at+79);e.input(1L<<n.pitch,4000+n.at+80);}check(e.perfect==500&&e.score()==10000,"500-note exact schedule");
+        RhythmEngine.Chart melody=full.melody(17,false);check(melody.notes.size()==2&&melody.notes.get(0).pitch==18,"melody keeps upper note and cutoff boundary");
+        check(full.melody(17,true).notes.size()==1,"super easy spaces notes by 450ms");
+        boolean empty=false;try{full.melody(34,true);}catch(IllegalArgumentException ex){empty=true;}check(empty,"empty melody gives actionable error");
+        check(full.notes.size()==5,"melody extraction preserves original chart");
         System.out.println("PASS: "+assertions+" rhythm checks: edges, chords, windows, compensation, speed, pause, countdown, arrangement, score");
     }
 }

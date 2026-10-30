@@ -20,8 +20,8 @@ final class RhythmScreen {
     private LinearLayout root;private TextView stats;private Button play;private LaneView lanes;
     private FrameLayout field;private ScrollView overlay;private int overlayState=-1;private boolean landscape;
     private final ArrayList<Button> keys=new ArrayList<>();
-    private RhythmEngine engine;private RhythmEngine.Chart preview;private boolean phone=true,easy=true,waiting,finished,closed,boardSound;
-    private double speed=1;private int offset;private long waitingAt,latestTime,lastKeepalive,lastLabels;
+    private RhythmEngine engine;private RhythmEngine.Chart preview;private boolean phone=true,easy=true,superEasy,waiting,finished,closed,boardSound;
+    private int melodyCutoff=17;private double speed=1;private int offset;private long waitingAt,latestTime,lastKeepalive,lastLabels;
     private long phoneMask;private String interruption="";
     private Context dialogContext(){return new android.view.ContextThemeWrapper(activity,android.R.style.Theme_Material_Dialog_Alert);}
     private final Map<Integer,Integer> touches=new HashMap<>();
@@ -34,12 +34,13 @@ final class RhythmScreen {
     private Button button(String title,Runnable action){Button b=new Button(activity);b.setText(title);b.setTextSize(13);b.setAllCaps(false);b.setTypeface(Typeface.create("sans-serif-medium",0));b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setSingleLine();b.setPadding(dp(12),0,dp(12),0);b.setTextColor(RhythmStage.WHITE);b.setStateListAnimator(null);b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x3370e6ff),background(RhythmStage.PANEL,10),null));b.setOnClickListener(v->action.run());return b;}
     View view(){
         landscape=activity.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        root=new LinearLayout(activity);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(8),0,dp(8),dp(4));root.setBackgroundColor(RhythmStage.NIGHT);
-        LinearLayout bar=new LinearLayout(activity);bar.setGravity(Gravity.CENTER_VERTICAL);bar.addView(button("返回",this::exit));
+        root=new LinearLayout(activity);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(0,0,0,0);root.setBackgroundColor(RhythmStage.NIGHT);
+        LinearLayout bar=new LinearLayout(activity);bar.setGravity(Gravity.CENTER_VERTICAL);Button back=button("返回",this::exit);back.setMinHeight(dp(36));back.setMinimumHeight(dp(36));bar.addView(back);
+        if(Build.VERSION.SDK_INT>=28&&activity.getWindow().getDecorView().getRootWindowInsets()!=null){DisplayCutout cut=activity.getWindow().getDecorView().getRootWindowInsets().getDisplayCutout();if(cut!=null)bar.setPadding(cut.getSafeInsetLeft(),0,cut.getSafeInsetRight(),0);}
         TextView title=text(song.title,16,RhythmStage.WHITE);title.setTypeface(Typeface.create("sans-serif-medium",0));title.setSingleLine();title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setPadding(dp(12),0,dp(8),0);bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         stats=text("",14,RhythmStage.WHITE);stats.setFontFeatureSettings("tnum");stats.setGravity(Gravity.CENTER_VERTICAL);stats.setSingleLine();stats.setPadding(dp(8),0,dp(12),0);
-        if(landscape)bar.addView(stats);play=button("开始",this::playPause);bar.addView(play);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(48)));
-        if(!landscape)root.addView(stats,new LinearLayout.LayoutParams(-1,dp(36)));
+        if(landscape)bar.addView(stats);play=button("开始",this::playPause);play.setMinHeight(dp(36));play.setMinimumHeight(dp(36));bar.addView(play);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(36)));
+        if(!landscape)root.addView(stats,new LinearLayout.LayoutParams(-1,dp(20)));
         field=new FrameLayout(activity);lanes=new LaneView();field.addView(lanes,new FrameLayout.LayoutParams(-1,-1));root.addView(field,new LinearLayout.LayoutParams(-1,0,1));overlay=null;overlayState=-1;
         LinearLayout keyRow=new LinearLayout(activity);keyRow.setMotionEventSplittingEnabled(true);keys.clear();String[] names={"C","D","E","F","G","A","B"};
         for(int i=0;i<7;i++){final int lane=i;Button key=button(names[i],()->{if(canTouch()){pressLane(lane);handler.postDelayed(()->{if(!closed)releaseLane(lane);},180);}});key.setPadding(0,0,0,0);key.setTextSize(16);key.setBackground(keyBackground(false));key.setContentDescription(names[i]+" 音轨，音符到亮线时按下");
@@ -62,7 +63,7 @@ final class RhythmScreen {
         }else{
             panelText(panel,state==1?"连接舞台":state==2?"已暂停":song.title,landscape?20:24,RhythmStage.WHITE);
             panelText(panel,state==1?"等待乐器就绪，请松开全部琴键":state==2?interruption:RhythmArtwork.artist(song.title),13,RhythmStage.MUTED);
-            if(!landscape)panelText(panel,song.bpm+" BPM     "+(easy?"入门":"标准")+"     "+Math.round(speed*100)+"% 速度",13,RhythmStage.CYAN);
+            if(!landscape)panelText(panel,song.bpm+" BPM     "+(superEasy?"超简":easy?"入门":"标准")+"     "+Math.round(speed*100)+"% 速度",13,RhythmStage.CYAN);
             panelText(panel,phone?(host.connected()?"手机七轨  /  FPGA 发声":"手机七轨  /  离线静音练习"):"实体琴  /  蓝牙回读评分",12,RhythmStage.MUTED);
         }
         LinearLayout actions=new LinearLayout(activity);actions.setPadding(0,dp(12),0,0);
@@ -72,7 +73,7 @@ final class RhythmScreen {
         if(state==4){Button detail=button("判定详情",()->new AlertDialog.Builder(dialogContext()).setTitle("本轮判定").setMessage("Perfect "+engine.perfect+"\nGood "+engine.good+"\nOK "+engine.ok+"\nMiss "+engine.miss+"\n错音 "+engine.wrong+"\n\n"+(phone?"手机七轨练习成绩":"蓝牙到达时间评分，非 FPGA 本地判定")).setPositiveButton("关闭",null).show());panel.addView(detail);}
         overlay.addView(panel);FrameLayout.LayoutParams bounds=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);bounds.leftMargin=dp(8);bounds.rightMargin=dp(8);field.addView(overlay,bounds);
     }
-    private String profile(){return song.id+"/"+(phone?"phone":"board")+"/"+(easy?"easy":"full")+"/"+speed+"/"+(phone?0:offset);}
+    private String profile(){return song.id+"/"+(phone?"phone":"board")+"/"+(superEasy?"melody"+melodyCutoff:easy?"easy":"full")+"/"+speed+"/"+(phone?0:offset);}
     private void updateLabels(){if(stats==null)return;
         if(engine==null)stats.setText(song.bpm+" BPM        最佳 "+String.format(Locale.ROOT,"%06d",prefs.getInt(profile(),0)));
         else stats.setText(String.format(Locale.ROOT,"%06d 分        %d%% 准确率",engine.score(),engine.accuracy()));
@@ -113,14 +114,16 @@ final class RhythmScreen {
     void exit(){if(engine!=null&&!finished||waiting){pause("已暂停");new AlertDialog.Builder(dialogContext()).setTitle("结束本轮练习？").setMessage("未完成的本轮不会计入最高分。").setNegativeButton("留下",null).setPositiveButton("返回曲库",(d,w)->host.exit()).show();}else host.exit();}
     private void settings(){pause("设置中 · 本轮已暂停");LinearLayout form=new LinearLayout(activity);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(22),dp(8),dp(22),dp(8));
         Spinner input=spinner(form,"演奏方式",new String[]{"手机七轨 · 自动对应音符八度","实体琴 · 完整音高匹配"},phone?0:1);
-        Spinner difficulty=spinner(form,"谱面",new String[]{"入门 · 单音、减少密集音","标准 · 和弦与完整节奏"},easy?0:1);
+        Spinner difficulty=spinner(form,"谱面",new String[]{"入门 · 单音、减少密集音","标准 · 和弦与完整节奏","超简 · 仅高音主旋律"},superEasy?2:easy?0:1);
+        String[] cutoffs=new String[35];for(int i=0;i<35;i++)cutoffs[i]="第 "+(i+1)+" 键 "+InstrumentProtocol.note(i)+" 及以上";Spinner cutoff=spinner(form,"主旋律音高分界（不是人声识别）",cutoffs,melodyCutoff);
         Spinner tempo=spinner(form,"练习速度",new String[]{"50%","75%","100%","125%"},speed==.5?0:speed==.75?1:speed==1?2:3);
         TextView offsetLabel=text("实体琴到达补偿："+offset+" ms",14,RhythmStage.WHITE);form.addView(offsetLabel);SeekBar seek=new SeekBar(dialogContext());seek.setMax(750);seek.setProgress(offset+250);form.addView(seek,new LinearLayout.LayoutParams(-1,dp(48)));
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}public void onProgressChanged(SeekBar b,int p,boolean user){offsetLabel.setText("实体琴到达补偿："+(p-250)+" ms");}});
         form.addView(text("固定延迟可补偿，无线抖动无法消除。长条仅提示音长，按起音评分；手机练习按七轨折叠八度，不考核选八度。",12,RhythmStage.MUTED));
         ScrollView scroll=new ScrollView(activity);scroll.addView(form);
         new AlertDialog.Builder(dialogContext()).setTitle("练习设置").setView(scroll).setNegativeButton("取消",null).setPositiveButton("保存并重置",(d,w)->{
-            phone=input.getSelectedItemPosition()==0;easy=difficulty.getSelectedItemPosition()==0;speed=new double[]{.5,.75,1,1.25}[tempo.getSelectedItemPosition()];offset=seek.getProgress()-250;prefs.edit().putInt("offset",offset).apply();release();engine=null;preview=song.arrange(easy,phone);finished=false;boardSound=false;interruption="";overlayState=-1;updateLabels();
+            boolean nextPhone=input.getSelectedItemPosition()==0,nextEasy=difficulty.getSelectedItemPosition()==0,nextSuper=difficulty.getSelectedItemPosition()==2;int nextCut=cutoff.getSelectedItemPosition();RhythmEngine.Chart selected;try{selected=nextSuper?song.melody(nextCut,true).arrange(false,nextPhone):song.arrange(nextEasy,nextPhone);}catch(IllegalArgumentException e){toast(e.getMessage());return;}
+            phone=nextPhone;easy=nextEasy;superEasy=nextSuper;melodyCutoff=nextCut;speed=new double[]{.5,.75,1,1.25}[tempo.getSelectedItemPosition()];offset=seek.getProgress()-250;prefs.edit().putInt("offset",offset).apply();release();engine=null;preview=selected;finished=false;boardSound=false;interruption="";overlayState=-1;updateLabels();
         }).show();
     }
     private Spinner spinner(LinearLayout parent,String label,String[] values,int index){TextView t=text(label,14,RhythmStage.WHITE);parent.addView(t);Spinner s=new Spinner(dialogContext());ArrayAdapter<String> adapter=new ArrayAdapter<>(dialogContext(),android.R.layout.simple_spinner_dropdown_item,values);s.setAdapter(adapter);s.setSelection(index);parent.addView(s,new LinearLayout.LayoutParams(-1,dp(48)));return s;}
