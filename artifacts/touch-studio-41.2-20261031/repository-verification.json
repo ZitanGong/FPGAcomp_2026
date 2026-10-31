@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "build_input_count": 183,
+  "build_inputs_match_repository": true,
+  "build_inputs_match_archive": true,
+  "archive_file_hashes_checked": 536,
+  "extracted_gui_check_passed": true,
+  "rtl_checks": 18,
+  "web_tests": 14,
+  "android_apk_unchanged": true,
+  "bitstream_sha256": "43f95e5da13e82f7c3ee04df11c49f7aaeea7d894d9bd8cfda3ce4a8f3113847",
+  "archive_sha256": "7a2d29657c6d7a39adb06ab7ec7f75dede2d416977daf8cc40f85e86f6146ede",
+  "hardware_tested": false,
+  "ble_issue_resolved": false
+}

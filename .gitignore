@@ -7,3 +7,5 @@ __pycache__/
 /android/build*/
 /android/debug.keystore
 *.gprj.user
+
+/artifacts/before-physical-export-*/

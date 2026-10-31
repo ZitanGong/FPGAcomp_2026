@@ -40,13 +40,15 @@ args=parser.parse_args()
 if args.structure_only:
     print(f'PASS GUI project structure: {len(actual)} files, relative paths, device/top/options; no build hashes checked.')
     raise SystemExit(0)
-current=root/'artifacts/touch-studio-20261031/build-result.json'
+current=root/'artifacts/touch-studio-41.2-20261031/build-result.json'
+if not current.is_file():current=root/'artifacts/touch-studio-20261031/build-result.json'
 if not current.is_file():current=root/'artifacts/reverb-precision-organ-20261027/validation.json'
 if not current.is_file():current=root/'artifacts/reverb-controls-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/organ-rub-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/waveform-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/reverb-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/resource-opt-20261025/validation.json'
+if not current.is_file():current=root/'sim_out/touch-menu-build/build-result.json'
 manifest_path=args.manifest or (current if current.is_file() else root/'artifacts/v40/build-result.json')
 manifest=json.loads(manifest_path.read_text())
 for p,h in manifest['inputs'].items():

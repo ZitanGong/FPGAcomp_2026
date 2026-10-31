@@ -1,0 +1,2 @@
+PASS ten semitones: 60 equal-tempered pitches C2-B6, both physical timbres, ten sounding voices, one retrigger per step and sparams_rom held gates
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-github-touch-studio\sim\tb_ten_semitones.sv:42: $finish called at 7905980000 (1ps)

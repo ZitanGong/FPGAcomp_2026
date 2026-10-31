@@ -1,0 +1,2 @@
+PASS display: milliseconds, percentages, signed cents, exact envelope anchors, bounds, monotonicity and refresh deadline
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-github-touch-studio\sim\tb_menu_display.sv:24: $finish called at 121490000 (1ps)

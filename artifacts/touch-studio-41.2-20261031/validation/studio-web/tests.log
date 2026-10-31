@@ -1,0 +1,28 @@
+PASS FX frontend protocol: bounds, little-endian, CRC, fragmented frames, requested/actual distinction. No browser or hardware claim.
+✔ web\effects-controls.test.cjs (104.7734ms)
+✔ remote playback does not expire with telemetry or require touch sensors / zero voices (0.6632ms)
+✔ UART write compatibility and bounded setting coalescing preserve preset ordering (4.1433ms)
+✔ actual web session stays connected idle, polls every 2 seconds, serializes and paces GATT (31.614ms)
+✔ preparation verifies mode after queued writes, and ignores nonzero tail voices (4.1254ms)
+✔ GATT busy retries safely; a real write failure closes once and leaves diagnostic button available (14.0739ms)
+✔ system disconnect cancels preparation without replaying queued keys on a new session (3.6974ms)
+✔ real playback preparation retries state queries without waiting for tail keys (0.3947ms)
+✔ preparation cancellation, timeout and loss of connection have distinct outcomes (0.5374ms)
+✔ effect and reverb panels retain confirmed capability across delayed telemetry but clear on disconnect (2.7517ms)
+PASS reverb web: CRC, fragmented frames, bounds, actual/requested status.
+PASS advanced reverb: decay/damping ranges, independent actual settings, gain capability.
+✔ web\reverb-controls.test.cjs (74.351ms)
+PASS: judgement windows, countdown, wrong/miss, 35-bit gates, repeated-note release, arrangement, six synchronized charts
+PASS: exact pitch, wrong octave, octave chords and timed key guidance
+PASS: seven-lane octave preview and chord folding; full mode preserves both octaves
+✔ web\rhythm-core.test.cjs (83.2564ms)
+✔ menu capability decodes signed cents and selected note (0.8788ms)
+✔ unknown and malformed tuning frames do not enable writes (0.123ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188.8292

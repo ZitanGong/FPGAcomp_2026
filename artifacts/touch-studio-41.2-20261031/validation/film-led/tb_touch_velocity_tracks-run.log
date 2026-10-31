@@ -1,0 +1,2 @@
+PASS touch velocity: 514 cases, exhaustive curve, exact shared charge, same-key max, ten candidates, recovery; position/gates/cycles unchanged PIPELINED=1
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-github-touch-studio\sim\tb_touch_velocity_tracks.sv:84: $finish called at 4042760000 (1ps)

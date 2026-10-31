@@ -1,0 +1,17 @@
+{
+  "published_on": "2026-10-31",
+  "built_on": "2026-10-31",
+  "version": "41.2",
+  "branch": "feature/touch-studio-film-led-20261031",
+  "hdl_source_commit": "0b102b2cc5cfd6e51a7b39eef5932b6f506a667d",
+  "archive": "TouchStudio-FPGA-41.2.zip",
+  "archive_sha256": "7a2d29657c6d7a39adb06ab7ec7f75dede2d416977daf8cc40f85e86f6146ede",
+  "archive_files": 536,
+  "bitstream": "synth_natural35_touch_studio_41.2.fs",
+  "bitstream_sha256": "43f95e5da13e82f7c3ee04df11c49f7aaeea7d894d9bd8cfda3ce4a8f3113847",
+  "apk": "../../android/dist/xianyu-native-v1.7.apk",
+  "apk_sha256": "810c32658c631dbe9c579210d7ad035c94a7f628cc9bf60fce9a09d1c9fe023f",
+  "qualified": true,
+  "hardware_tested": false,
+  "ble_issue_resolved": false
+}

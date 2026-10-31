@@ -1,0 +1,2 @@
+PASS film frontend: calibration protection, noise rejection, low threshold, full-scale gain and release
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-github-touch-studio\sim\tb_film_frontend.sv:31: $finish called at 762090000 (1ps)

@@ -1,0 +1,3 @@
+WARNING: C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-github-touch-studio\src\song\song_player.v:22: $readmemh's file name argument (vpiParameter) is not a valid string.
+PASS ten touch: all four timbres, ten simultaneous gates, independent movement, release, no overrun
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-github-touch-studio\sim\tb_ten_touch.sv:41: $finish called at 8280497464 (1ps)

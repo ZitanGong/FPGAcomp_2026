@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "hardware_tested": false,
+  "min_sdk": 26,
+  "target_sdk": 35,
+  "apk": "xianyu-native-v1.7.apk",
+  "apk_sha256": "810c32658c631dbe9c579210d7ad035c94a7f628cc9bf60fce9a09d1c9fe023f",
+  "source_sha256": {
+    "src/com/zitan/fpga/matrix/RhythmArtwork.java": "c9a343013eaace99cbe9379e12478cf3ed3e97bf6c0a5732c6878d1bcc7df8e4",
+    "assets/rhythm-library.json": "5090e496b9c4972aea6d5d101e71e5b775fe6d939233370aa08530be805dd3c2",
+    "src/com/zitan/fpga/matrix/MainActivity.java": "7924dfa7e943f162ab57eadb032146893fdcd269a801310a957b0a173cc9e7a7",
+    "src/com/zitan/fpga/matrix/RhythmStage.java": "8f2c338b8ee59bae469903175bf5c963668588492ecd7b38a549caa747c3035e",
+    "src/com/zitan/fpga/matrix/ScorePlayer.java": "09e36dc5182de88fdd28f44a484639a68c8cfeea25bf083c23cb1992cd7d5b58",
+    "res/drawable/ic_launcher.xml": "75345867a90652f3bd3302f9d17ded5949d6c191c1050d9ec104ee054a3508af",
+    "src/com/zitan/fpga/matrix/RhythmCanvas.java": "86258ee4e3feb407c6b8839a5f7e62b8ff677c81f4306155479759525746a5a4",
+    "src/com/zitan/fpga/matrix/EnvelopeGeometry.java": "b7fd13a3f67b3da2852cb0563b12b7810e0c7cb094d1324744c60418e9c56292",
+    "src/com/zitan/fpga/matrix/KeyMapEditor.java": "8c5654820990ea99a9c97f6e8a722b25e3f685868c16864fa92229d8142beb9d",
+    "src/com/zitan/fpga/matrix/RhythmLibrary.java": "5eff66f2ce59818c8f3ba894d5f08e2875757dc4ed05efbc2e86673c4e8008c6",
+    "src/com/zitan/fpga/matrix/NativeConsole.java": "26068ed2c1969d2a99a43f8ab66315d3755ecc90ba3311453959c40b3a0e1c1c",
+    "res/values/styles.xml": "eb9470c28ce39de37d94671a307f83b3422feb084119f4faf469cd560cec7f35",
+    "src/com/zitan/fpga/matrix/RhythmEngine.java": "b0305e55c01de9cad2e0de094f630ee303bcb9e44a73793e1dea1afa99b57456",
+    "src/com/zitan/fpga/matrix/KeyMapping.java": "2534e162f7a81dc3e6cbe3f05308ac2264c278d6963c852ac3a2704ef6ec0284",
+    "src/com/zitan/fpga/matrix/RhythmScreen.java": "6d1db8fe709a14fc423a43b9b1a12246d886948ef418e7d97ccf0a4e5326c127",
+    "src/com/zitan/fpga/matrix/InstrumentProtocol.java": "f69a4e190caa158c9dbdb128c13f8f7ea4b4734292579c58ceebca81a3bb3e70",
+    "src/com/zitan/fpga/matrix/MidiScore.java": "366cc4f947cbc8409cf4095b7e004771c8efd8d8d0d5d63d1fda6d2f151c0d52",
+    "AndroidManifest.xml": "910f04f70087ae739f1ee7cc68360630f718adbfe926cd49be960f5749ab3da0",
+    "build-native.ps1": "aee17bd329be9f6fb8e5d442f3d44c603fc4e3da84562865877d1c638e7fea99"
+  },
+  "signature_report": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): true\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1"
+}

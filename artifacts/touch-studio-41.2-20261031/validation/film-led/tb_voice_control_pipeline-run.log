@@ -1,0 +1,2 @@
+PASS voice control pipeline: 528 exact PCM samples, unchanged valid, CE-edge attacks, semitone retriggers, release and timbre switches
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-github-touch-studio\sim\tb_voice_control_pipeline.sv:33: $finish called at 5406770000 (1ps)

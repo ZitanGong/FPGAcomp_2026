@@ -1,0 +1,47 @@
+{
+  "qualified": true,
+  "source_unchanged": true,
+  "fresh_bitstream": true,
+  "timing": {
+    "setup_violated_endpoints": 0,
+    "hold_violated_endpoints": 0,
+    "setup_min_ns": 0.008,
+    "hold_min_ns": 0.181,
+    "pulse_min_ns": 3.879,
+    "ordinary_data_timing_pass": true
+  },
+  "bitstream_sha256": "43f95e5da13e82f7c3ee04df11c49f7aaeea7d894d9bd8cfda3ce4a8f3113847",
+  "hardware_tested": false,
+  "resources": {
+    "Logic": {
+      "used": 110243.0,
+      "available": 138240.0,
+      "baseline": 108164,
+      "change": 2079.0
+    },
+    "Register": {
+      "used": 57574.0,
+      "available": 139095.0,
+      "baseline": 56246,
+      "change": 1328.0
+    },
+    "CLS": {
+      "used": 65496.0,
+      "available": 69120.0,
+      "baseline": 64680,
+      "change": 816.0
+    },
+    "BSRAM": {
+      "used": 325.0,
+      "available": 340.0,
+      "baseline": 323,
+      "change": 2.0
+    },
+    "DSP": {
+      "used": 178.5,
+      "available": 298.0,
+      "baseline": 171,
+      "change": 7.5
+    }
+  }
+}
