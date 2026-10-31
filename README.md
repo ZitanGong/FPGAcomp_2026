@@ -1,121 +1,48 @@
-# 当前工程：网页控制台、原生 App／音游与音准半音候选
+# 弦域 Touch Studio · FPGA 触摸菜单
 
-2026-10-28 完整交付索引见 [DELIVERY-20261028.md](DELIVERY-20261028.md)：包含高云工程文件、RTL／ROM／约束、网页、Android 源码与 v1.4 APK、五首曲谱、测试参考文件和构建报告。音准／钢琴拨弦逐半音源码为未通过时序的候选；下方混响精度修复位流仍是保留的时序合格回退版本。
+本工程将触摸板的分级设置菜单、HDMI 参数界面、ADSR 图形编辑和 35 音独立微调接入原有四音色／十指演奏系统。原 BLE 网页沿用 Touch Studio 的视觉风格，保留演奏、曲库、音游及效果控制。
 
-2026-10-27 音准／物理音色半音工作候选：音频改用板载 50 MHz 晶振参考，
-拨弦和钢琴增加四指逐半音换音。候选已布通并生成 FS，但 Setup -0.233 ns，未通过时序；下面原版位流不包含这些修改。
-开发状态、可重跑测试和限制见 [PITCH-FIX-20261027.md](PITCH-FIX-20261027.md)。
+本分支发布已通过时序检查的 Touch Studio 工程，基于 `app优化` 分支，包含十指触摸、42 LED、贴膜响应和 Android 1.7 更新。完整操作见 [触摸菜单说明](docs/TOUCH-MENU.md)，本次变更见 [更新日志](CHANGELOG.md)。尚未下载到板卡。
 
-2026-10-27 后续修复：混响内部增加四位小数精度，减小低电平尾音的截断误差；连续正弦／风琴复用原有引擎、包络和音区增益，网页允许应用连续模式 ADSR。[最新位流](artifacts/reverb-precision-organ-20261027/synth_natural35_reverb_precision_organ_adsr_20261027.fs)、[修复说明及试听步骤](REVERB_ORGAN_FIX.md)、[验证记录](artifacts/reverb-precision-organ-20261027/validation.json)。完整时序通过：Setup +0.008 ns、Hold +0.181 ns，违规端点 0/0；Logic 97626、BSRAM 249、DSP 160.5。仿真通过，尚待本轮上板试听；引脚和音频输出拍数保持不变。
+| 下载／查看 | 文件 |
+| --- | --- |
+| 已通过时序检查的 FPGA 位流 | [synth_natural35_touch_studio.fs](artifacts/touch-studio-20261031/synth_natural35_touch_studio.fs) |
+| 原始完整交付包，包含源码、综合网表和验证记录 | [TouchStudio-FPGA-20261030-233851.zip](artifacts/touch-studio-20261031/TouchStudio-FPGA-20261030-233851.zip) |
+| Android 1.7 | [xianyu-native-v1.7.apk](android/dist/xianyu-native-v1.7.apk) |
+| 时序、资源与交付哈希 | [交付索引](artifacts/touch-studio-20261031/README.md) |
 
-前一版可调混响保留为[回退流 3dff1874](artifacts/reverb-controls-20261026/synth_natural35_reverb_controls_20261027.fs)，其衰减／阻尼及湿声增益标定的发布记录见 [REVERB_CONTROLS.md](REVERB_CONTROLS.md)。
+## 打开工程
 
-2026-10-26：风琴连续表情改为跟随手指的揉弦，小幅左右位移决定变调方向、深度和节奏。
-加入中心防抖、逐样本平滑及与横向滑音的连续衔接。启用方式、验证和试听见 [ORGAN_RUB.md](ORGAN_RUB.md)。
-当前使用 `fpga_v40.gprj`。原 10 月 26 日 f55b4911 位流保留为[更早回退版本](artifacts/10.26/synth_natural35_v40.fs)；当前交付请使用上方混响精度／风琴 ADSR 修复位流。
+- 开发板：Tang Mega 138K NEO；器件：GW5AST-LV138PG484AC1/I0。
+- Gowin IDE：V1.9.12.03；打开 fpga_v40.gprj，顶层 top_natural35_board。
+- 完整复现交付版本：在本目录运行 `python tools/rebuild_touch_menu_release.py`。脚本的 Gowin 安装路径在 tools/build_natural35.py 内，可按本机安装位置调整。
+- 本次交付记录位于 `artifacts/touch-studio-20261031/build-result.json`。本机重建记录位于 `sim_out/touch-menu-build/build-result.json`，位流输出为 `impl/pnr/synth_natural35_v40.fs`。只有 qualified: true 才表示该次构建满足现有约束。
+- 完成后用 `python tools/report_touch_menu.py` 生成资源／时序摘要，`python tools/package_touch_menu.py` 导出经过哈希核对的工程包。
 
-2026-10-26：HDMI 右上按键区压缩至上半部，下半部加入最终 PCM 实时波形。
-左侧触摸热力图、底部原音符电平柱保留。使用与仿真说明见 [WAVEFORM.md](WAVEFORM.md)。
-波形模块单独综合使用 1 块 BSRAM，不使用 DSP；完整工程须重新布局布线验证。
+本次交付采用布局算法 4、布线算法 0、高扇出资源复制开启，IDE 已配置相同选项。重建入口会先综合，再用这组物理选项布局布线，确认时序后导出。`build_natural35.tcl` 保留本次综合时的原始内容用于哈希溯源；直接执行底层 `build_touch_menu.py` 的完整流程会使用其中旧的复制关闭选项，不是交付复现入口。
 
-2026-10-26：已在 `fpga_v40.gprj` 接入共用小房间混响，支持和短延迟串联。
-控制和验证见 [REVERB.md](REVERB.md)；上电默认关闭，配套网页增加混响开关与混响量。
-本次代码实现阶段未代为构建；用户随后生成的最新位流及对应时序报告已收录在 `artifacts/10.26/`。
-上一轮资源优化的物理结果见 [RESOURCE_OPT.md](RESOURCE_OPT.md)，这些数字不包含新混响。
+分步复现：先执行 `python tools/build_touch_menu.py --syn-only`，再运行 `python tools/try_touch_menu_physical.py --place 4 --route 0 --replicate 1`。脚本核对综合网表和源码记录后才开始布局布线，结果写入独立的 `sim_out/physical-final-时间戳/pnr-result.json`。仅当 `qualified` 为 true 时，使用 `python tools/try_touch_menu_physical.py --adopt 对应的pnr-result.json路径` 导出到工程，再运行报告和打包脚本；导出前会备份原位流和报告。
 
-以下保留的是仓库原始 v40 发布记录，不代表当前源码或最新验证结果。
+交付检查：setup +0.046 ns，hold +0.152 ns，脉宽 +3.879 ns；建立／保持时序违规端点均为 0。17 项 RTL 回归、网页回归和 Android 模拟器回归通过。最终资源：Logic 109931，Register 57488，CLS 65057，BSRAM 320，DSP 178；完整摘要位于 [summary.json](artifacts/touch-studio-20261031/summary.json)。
 
-## 原始 v40 — 四音色 ADSR / 共享短延迟研究版
+不运行高云构建即可检查工程文件、物理选项与 181 个构建输入哈希：`python tools/check_gui_project.py`。`impl/` 和 `sim_out/` 是忽略的本机构建目录；原始交付 ZIP 保留完整输出、综合网表和原始测试记录。
 
-本分支 `v40-short-delay-research` 是 2026-10-25 的独立发布快照。
-**布线完成且生成位流，但 setup 时序未通过，不是稳定发布版，尚未上板验收。**
-原 v32 分支及本地 v37 合格备份未覆盖；不要把“生成位流”等同于“稳定可用”。
+## 打开网页
 
-## 已实现功能
+在本目录运行 `python -m http.server 8137 --bind 127.0.0.1 --directory web`，打开 http://127.0.0.1:8137/natural35.html。设备页可以选择模拟预览；模拟模式不发声。实际 BLE 连接使用支持 Web Bluetooth 的浏览器。
 
-- 保留钢琴、拨弦、正弦、风琴及触摸/复音、3×7 / 4×7 / 5×7 布局。
-- 四音色 ADSR；钢琴/拨弦为外层包络，不能延长已经自然衰减消失的声音。
-- 保留实时变调控制；不宣称所有音色滑音听感已经实板验收。
-- HDMI 柱形显示灵敏度增强；这是门控电平柱，**不是 FFT**。
-- 混音后共享片上 RAM 短延迟：关闭/延迟、约 1–250 ms、反馈最高 75%、wet、预设与真实状态回读。
-- 饱和运算、历史有效性保护、wet 平滑；长度/模式切换先淡出，再切换并淡入。仿真通过不等于实听无爆音。
-- 网页与 Android 同步控制；混响/合唱未实现，入口禁用，不支持效果串联。
-- ADSR 图恢复线性按比例绘制，保留节点拖动、恢复默认及曲率草稿；曲率仅预览，不发送非线性包络到 FPGA。
-- v40 优化了标签横纵译码和钢琴内部既有状态间调度，没有新增整帧音频延迟。
+Android 原生版在 `android/dist/xianyu-native-v1.7.apk`。演奏页进入「键位设置」，长按拖动两格互换；也可以依次点选两格。取消保留原布局，保存后启用新映射。此功能改变手机音垫，不改变实体传感器的位置映射。
 
-## 物理实现结果
+生产顶层默认开启 0.05 mm 贴膜响应档；所有三种布局及音乐播放的 LED 均使用 C3–B5 的 21 个白键。钢琴／拨弦的触摸表情模式使用十二平均律逐半音换音，正弦／风琴保留连续滑音。
 
-| 项目 | v40 实际结果 |
-|---|---|
-| CLS | 64282 / 69120（93%） |
-| BSRAM | 251 / 340 |
-| DSP | 164 / 298 |
-| Setup | **−1.796 ns，失败** |
-| Hold | +0.181 ns |
-| Pulse | +3.833 ns |
-| Setup 违规端点 | 2014：像素域 129，音频域 1885 |
-| 上板测试 | 未进行 |
+## 验证
 
-主要瓶颈：HDMI 标签译码及 ADSR 高扇出控制信号的长距离布线。
+Icarus Verilog 12：tools/check_touch_menu.py 检查菜单、调音、协议与显示计算；tools/check_menu_board.py 检查顶层十指和菜单；tools/check_menu_hdmi.py 逐像素检查 HDMI 菜单渲染。前者与 HDMI 脚本支持 IVERILOG_BIN 环境变量；顶层脚本内配置仿真器与 Gowin primitive 路径。
 
-## 文件与启动
+`tools/check_film_led.py` 检查贴膜触点、力度曲线、LED 串行链、音频逐样本一致性、十指手势逐周期一致性与视频同步。整板脚本也覆盖 C2–B6 的 60 个半音、十路钢琴／拨弦发声和逐步重新起音。
 
-- **Gowin 图形界面工程：仓库根目录 `fpga_v40.gprj`。下载/解压整个仓库后，用 Gowin IDE 的 File → Open 打开此文件。**
-- 配套配置：`impl/fpga_v40_process_config.json` 必须一起保留。顶层为 `top_natural35_board`，器件为 `GW5AST-LV138PG484AC1/I0`，当前交付布局/布线为 4/0、Route_Maxfan=25、资源复制关闭。
-- 工程使用相对路径，包含 v40 的全部 92 个 HDL/约束条目；不使用旧工程的 `top` 顶层和旧 HDMI 约束。ROM 保持在根目录 `rom/`。
-- 已用本机 Gowin V1.9.12.03 原生 `open_project` 读取成功，并通过 `python tools/check_gui_project.py` 静态核对。未重新综合/布局布线、未进行图形界面点击验收，随附 v40 位流仍然时序不合格。
-- 固件：`artifacts/v40/synth_natural35_v40.fs`（未通过时序的研究位流）。
-- 原构建输入哈希、资源和普通时序报告：`artifacts/v40/build-result.json`、`.rpt.txt`、`.tr`。
-- 网页入口：`web/natural35.html`。
-- Android 包：`artifacts/v40/natural35-v38-debug.apk`，沿用 v38 配套客户端原包。v39/v40 只改 FPGA，所以未伪改 APK 版本号。调试签名，未实机联调验收。
-- `artifacts/v32/`、`README-v32.txt` 是继承的历史记录，不是本分支当前文件。
-- `README-v40.txt` 是历史研究记录，以顶部最终结果和本 README 为准。
+`tools/check_mpr_film.py` 检查两档传感器阈值在 108 个电极上的实际 I²C 写入，并覆盖芯片及总线故障恢复。
 
-在 web 目录执行：
+网页回归：`python tools/check_studio_web.py`。Android 构建：`android/build-native.ps1`；测试：`android/test-native.ps1 -RunOnEmulator`，只使用指定的 emulator-5556，不安装到真实手机。测试结果和安装包哈希位于 `android/dist`。
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\serve.ps1 -Port 8123
-```
-
-Chrome/Edge 打开 `http://localhost:8123/natural35.html`，端口占用则改为 8200。
-模拟数据源能查看界面，但不证明硬件功能；BLE 控制需匹配固件和真实状态包。
-
-## 已通过的仿真（不是上板测试）
-
-证据保存在 `artifacts/v40/validation/`：
-
-- 标签等价比较 200226 次；3/4/5 行显示布局共 84 格。
-- 钢琴全部 42 调度槽（含填充槽）逐周期比较，动态 gate/enable/FCW、复位测试，最大忙周期 953/1024。
-- 整机 1100 帧：四音色、UART、布局、额外乐谱声部、暂停/停止及两个 DAC 串行输出，旁路逐样本一致。
-- UART 驱动短延迟 1516 样本，其中 540 非旁路样本与独立整数参考一致。
-- 最终音频 valid 在采样 CE 后第 24 时钟；这是数字调度，**不是触摸到模拟声音的实测总延迟**。
-
-## 复现构建及哈希
-
-仓库根目录使用 Gowin V1.9.12.03 执行 `gw_sh.exe build_natural35.tcl`。
-或调整 `tools/build_natural35.py` 中工具路径后执行 `python tools/build_v40.py`。
-
-HDL/ROM/约束/TCL 与 v40 原构建清单逐文件核对。不要运行历史源码生成器后仍假设匹配随附位流。
-回归脚本保留相邻 v38/v39、配置模型等研究环境依赖；本包保存测试结果，但不是所有跨版本回归都能单独克隆即运行。报告中的原机器路径用于溯源。
-不包含私有签名密钥、SDK、临时综合缓存。
-
-位流 SHA256：
-`fcfe843accf31aa302a1a6910d682e2ee70c307226ce77b6d2ce808a546ae5d3`
-
-APK SHA256：
-`af57b81896616c86a9064b6a95e72e8501c3656dcc9e2cf83023373ed36d3c89`
-
-## 还需要做什么（按优先级）
-
-- [ ] **先收敛短延迟整机时序**：处理 ADSR 控制扇出、局部互连及 HDMI 译码；不降采样率、不放松约束、不删音色/复音/触摸、不增加整帧延迟。
-- [ ] 每个候选复核 setup/hold/pulse、资源、源输入和位流哈希；回归旁路、动态控制临界点、全部音高/复音、UART、显示及 1024 周期截止。
-- [ ] 上板验收短延迟：缓冲边界、反馈上限、满幅和弦饱和、长静音、快速切换和参数突变；实听噪声/爆音并测量总延迟。
-- [ ] 网页/Android 真机验证：参数、预设、请求值与实际值、过期状态禁用、重连、固件能力识别、BLE 往返延迟。
-- [ ] **随后接入小房间混响**：混音后共享、片上 RAM、梳状/全通与阻尼；钢琴少量 wet。资源估算不能代替综合测量。
-- [ ] 有足够时序和资源余量后再加入合唱；四模式互斥、不串联，未实现模式继续禁用。
-- [ ] 整理可独立复现的跨版本测试依赖及自动资源/时序/哈希汇总。
-- [ ] 补比赛实测证据：32 规模能力、真实触摸到模拟输出延迟等；事件录制不是音频录音回传，门控柱不是 FFT，模拟 UI 不是实板。
-
-截至发布：后续 v41 实验有 727 条网络未布通，没有新位流。
-本地 v37 普通时序通过（setup +0.006 ns，余量很紧），但不含短延迟，也未上板验收。
-本分支按用户选择发布 v40 研究版，不将它标为时序合格。
+实板下载、HDMI 锁定及触摸／听感验收另行进行；本轮交付工程与位流。

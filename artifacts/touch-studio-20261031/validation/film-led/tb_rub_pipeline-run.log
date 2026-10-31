@@ -1,0 +1,2 @@
+PASS gesture context pipeline: 144060 exact ten-voice cycle comparisons, movement, quiet holds, release/reuse and bypass
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1030-touch-menu-controls\sim\tb_rub_pipeline.sv:32: $finish called at 1440636000 (1ps)

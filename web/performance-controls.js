@@ -12,10 +12,10 @@
   const $=id=>document.getElementById(id);let actual=null,version=0,timer=null,desiredBend=0,dirty=false,sending=false,pendingOff=false;
   const curves={A:0,D:0,R:0};let defaultView=true,lastTimbre=-1;
   const panel=document.createElement('section');panel.id='performancePanel';panel.className='card';panel.style.marginTop='18px';
-  panel.innerHTML=`<h2>04 / 实时变调与 ADSR 实验台</h2>
+  panel.innerHTML=`<h2>声音的起落 · ADSR</h2>
    <p id="demoStatus" role="status">连接后读取能力；需要 v31／v32 参数协议。v30 及以前不会执行这些控制。</p>
    <small>v32支持四种音色的白键ADSR。钢琴／拨弦采用外层包络，保留琴弦自然衰减；释放时间不能延长已消失的尾音。连续正弦／风琴的ADSR需要2026-10-27修复版或更新固件；请松手后重新按下触摸板试听。</small>
-   <div class="row"><button id="demoApply" disabled>应用 ADSR 并开启演示</button><button id="demoOff" disabled>关闭演示 · 恢复音色默认包络</button></div>
+   <div class="row"><button id="demoApply" disabled>应用包络</button><button id="demoOff" disabled>恢复音色默认包络</button></div>
    <div id="adsrFields"></div>
    <p id="envState" role="status"></p>
    <svg id="envEditor" viewBox="0 0 640 180" style="width:100%;min-height:150px;touch-action:none;background:#10201b" aria-label="线性ADSR示意，圆点可拖动，曲率由下方滑块编辑"><path id="envPath" fill="none" stroke="#c7f177" stroke-width="3"/><g id="envHandles"></g><text x="8" y="170" fill="#a0b2a7" font-size="12">A → D → S → 松键 → R；各阶段独立刻度，非实测。</text></svg>

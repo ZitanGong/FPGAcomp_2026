@@ -1,6 +1,7 @@
 `timescale 1ns/1ps
 module tb_touch_velocity_tracks;
     parameter PIPELINED=1;
+    parameter FILM=0;
     `include "src/touch/touch_patch_tables.vh"
     reg clk=0,rst=1,start=0;
     always #10 clk=~clk;
@@ -13,7 +14,7 @@ module tb_touch_velocity_tracks;
     wire [20:0] notes,onbits,offbits,notes0,onbits0,offbits0;
     wire [19:0] cycles,cycles0;
     wire [167:0] velocity;
-    touch_patch_tracks #(.PIPELINED(PIPELINED),.VELOCITY_EN(1)) dut(
+    touch_patch_tracks #(.FILM(FILM),.PIPELINED(PIPELINED),.VELOCITY_EN(1)) dut(
         .clk(clk),.rst(rst),.start(start),.count(count),.delta(delta),.patches(patches),
         .done(done),.busy(busy),.error(error),.points(points),.owners(owners),.strength(strength),
         .notes(notes),.note_on(onbits),.note_off(offbits),.cycles(cycles),.velocity(velocity));
@@ -27,7 +28,7 @@ module tb_touch_velocity_tracks;
             $fatal(1,"velocity changed position, ownership, gates or processing cycles");
     end
     function integer curve(input integer peak);
-        curve=peak<=16 ? 32 : peak>=80 ? 128 : 32+(peak-16)*3/2;
+        curve=FILM ? (peak<=8 ? 32 : peak>=40 ? 128 : 32+(peak-8)*3) : (peak<=16 ? 32 : peak>=80 ? 128 : 32+(peak-16)*3/2);
     endfunction
     integer cases=0;
     task submit;

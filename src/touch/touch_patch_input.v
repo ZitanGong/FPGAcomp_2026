@@ -2,7 +2,7 @@
 // Per chip: discard 32 valid untouched commits, average the next 32. Touching
 // during calibration pauses it; it is not learned as the idle zero point.
 module touch_patch_input #(
-    parameter CLK_HZ=52500000,COHERENT_RAW=0,PIPELINED_READ=0
+    parameter CLK_HZ=52500000,COHERENT_RAW=0,PIPELINED_READ=0,CAL_TOUCH=8
 )(
     input clk,input rst,input accept,
     input [1943:0] raw,input [8:0] ready,fault,fresh,input [107:0] oor,
@@ -99,7 +99,7 @@ module touch_patch_input #(
                     was_calibrated<=&calibrated;state<=1;
                 end
                 1:begin
-                    if(PATCH_VALID[ch] && (!job_healthy[ch] || difference>8 || difference< -16))bad[chip]<=1;
+                    if(PATCH_VALID[ch] && (!job_healthy[ch] || difference>CAL_TOUCH || difference< -16))bad[chip]<=1;
                     if(ch==107)begin ch<=0;chip<=0;electrode<=0;read_wait<=0;state<=2;end
                     else begin
                         ch<=ch+1'b1;

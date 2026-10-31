@@ -1,7 +1,8 @@
 // Physical touch-support detector. Normalized 8-bit input; no note layout.
 // Produces up to ten GLOBAL electrode masks, allowing shared electrodes.
 // Dense exact search is local to <=12 active electrodes per overlap component.
-module touch_patch_detector #(parameter SNAPSHOT=1,OUTPUT_SNAPSHOT=1,PRENORMALIZED=0)(
+module touch_patch_detector #(parameter SNAPSHOT=1,OUTPUT_SNAPSHOT=1,PRENORMALIZED=0,
+    ACTIVE_LEVEL=7,STRONG_LEVEL=12,BRIDGE_LEVEL=4,PATCH_COST=128)(
     input clk,input rst,input start,
     input [863:0] delta,input [107:0] healthy,
     output reg busy,output reg done,output reg [1:0] error,
@@ -56,7 +57,7 @@ module touch_patch_detector #(parameter SNAPSHOT=1,OUTPUT_SNAPSHOT=1,PRENORMALIZ
         assign level[g]=PRENORMALIZED ? input_cell[g] : level_snapshot[g];
     end endgenerate
     // energy/options are held through CORE_WAIT and reconstruction.
-    touch_patch_cover #(.SNAPSHOT(0)) core(.clk(clk),.rst(rst || state==IDLE),.start(core_start),.cell_count(n),
+    touch_patch_cover #(.PATCH_COST(PATCH_COST),.SNAPSHOT(0)) core(.clk(clk),.rst(rst || state==IDLE),.start(core_start),.cell_count(n),
         .energy(energy),.option_masks(masks),.option_valid(valid),
         .busy(),.done(core_done),.overflow(core_overflow),.count(core_count),
         .patches(core_patches),.cost(),.cycles());
@@ -146,12 +147,12 @@ module touch_patch_detector #(parameter SNAPSHOT=1,OUTPUT_SNAPSHOT=1,PRENORMALIZ
                 end
                 GROUP_ACC:begin
                     if(member_valid)begin
-                        if(member_level>=7)begin
+                        if(member_level>=ACTIVE_LEVEL)begin
                             active_cells[member]<=1;group_mask[member_ch]<=1;
                             if(member_component && member_local<12)local_mask[member_local]<=1;
                         end
-                        if(member_level>=12)group_strong<=1;
-                        if(member_level>=4)present_cells[member]<=1;
+                        if(member_level>=STRONG_LEVEL)group_strong<=1;
+                        if(member_level>=BRIDGE_LEVEL)present_cells[member]<=1;
                     end
                     if(member==3 || member+1'b1>=descriptor[31:28])state<=GROUP_CHECK;
                     else begin member<=member+1'b1;state<=GROUP_READ;end

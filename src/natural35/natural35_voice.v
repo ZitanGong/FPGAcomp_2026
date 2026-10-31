@@ -8,7 +8,7 @@ module natural35_voice #(
     parameter [4:0] KS_LOSS_SHIFT = 5'd8,
     parameter [15:0] KS_NOTE_GAIN = 16'd32768,
     // One shift gives 2x held loss after note-off; v6 used two (4x).
-    parameter integer KS_RELEASE_DROP = 1, parameter EXPRESSION_GAIN=0
+    parameter integer KS_RELEASE_DROP = 1, parameter EXPRESSION_GAIN=0, parameter CONTROL_PIPELINE=0
 )(
     input clk, input rst, input ce, input gate,
     input [1:0] timbre,
@@ -47,7 +47,7 @@ module natural35_voice #(
     // filter and also contributes the familiar half-sample tuning delay.
     // Q16.8 state keeps sub-LSB feedback losses; 16-bit integer feedback alone
     // overdamps a quiet high string when a nonzero loss is rounded up.
-    localparam KS_AW = KS_DELAY>512 ? 10 : 9;
+    localparam KS_AW = (EXPRESSION_GAIN || KS_DELAY>512) ? 10 : 9;
     reg signed [23:0] ks_mem [0:(1<<KS_AW)-1] /* synthesis syn_ramstyle="block_ram" */;
     reg [KS_AW-1:0] ks_ptr, ks_read_ptr, ks_fill_ptr;
     reg [15:0] ks_lfsr;
@@ -61,7 +61,13 @@ module natural35_voice #(
     reg[12:0]dynamic_blend;
     reg[4:0]dynamic_loss;
     wire[9:0]loop_delay=physical_expression?dynamic_delay:KS_DELAY;
-    wire[12:0]loop_blend=physical_expression?dynamic_blend:KS_BLEND;
+    wire[12:0]loop_blend;
+    generate if(CONTROL_PIPELINE && EXPRESSION_GAIN)begin: BLEND_STAGE
+        reg[12:0]blend_q;
+        always @(posedge clk)if(rst)blend_q<=KS_BLEND;else blend_q<=physical_expression?dynamic_blend:KS_BLEND;
+        assign loop_blend=blend_q;
+    end else assign loop_blend=physical_expression?dynamic_blend:KS_BLEND;
+    endgenerate
     wire[4:0]loop_loss=physical_expression?dynamic_loss:KS_LOSS_SHIFT;
     // Read -> average -> magnitude -> rounded loss -> RAM write.
     // These stages finish before the next sample (1024 fabric clocks apart).
@@ -122,6 +128,26 @@ module natural35_voice #(
     wire [23:0] ks_cycle_peak_next=(ks_abs>ks_cycle_peak) ? ks_abs : ks_cycle_peak;
 
     wire note_trigger = gate && (!old_gate || timbre != old_timbre || (physical_expression && timbre==2 && last_fcw!=fcw));
+    // Snapshot the original CE decision, then address the string RAM one
+    // fabric clock later. A gate/pitch change on CE cannot be missed. The
+    // read still completes before v[3], so PCM/valid retain their schedule.
+    reg ks_ce_q,ks_trigger_q,ks_timbre_q;
+    reg[15:0]ks_seed_q;
+    reg[27:0]params_ce_q;
+    wire[15:0]selected_seed=physical_expression ?
+        (pluck_params[43:34]==348?16'hace1:(16'hace1^{6'd0,pluck_params[43:34]})) : ks_seed;
+    wire ks_tick=CONTROL_PIPELINE?ks_ce_q:ce;
+    wire ks_trigger=CONTROL_PIPELINE?ks_trigger_q:note_trigger;
+    wire ks_timbre=CONTROL_PIPELINE?ks_timbre_q:(timbre==2'd2);
+    always @(posedge clk)begin
+        if(rst)begin ks_ce_q<=0;ks_trigger_q<=0;ks_timbre_q<=0;ks_seed_q<=ks_seed;params_ce_q<=0;end
+        else begin
+            ks_ce_q<=ce;
+            if(ce)begin ks_trigger_q<=note_trigger;ks_timbre_q<=timbre==2'd2;ks_seed_q<=selected_seed;params_ce_q<=pluck_params[43:16];end
+        end
+    end
+    wire params_tick=CONTROL_PIPELINE ? (ks_ce_q && ks_timbre_q && ks_trigger_q) : (ce && timbre==2'd2 && note_trigger);
+    wire[27:0]params_latched=CONTROL_PIPELINE ? params_ce_q : pluck_params[43:16];
     wire [15:0] selected_env = (timbre==2'd2 || timbre==2'd3) ? 16'hffff : adsr_env;
     // Fold the full-envelope timbres before runtime selection. Preserve the
     // original 33-bit multiply/add and [30:15] slice (including rounding).
@@ -191,18 +217,18 @@ module natural35_voice #(
                 old_gate <= gate;
                 old_timbre <= timbre;
                 last_fcw<=fcw;
-
-
+            end
+            if(params_tick)begin
+                dynamic_delay<=params_latched[27:18];
+                dynamic_blend<=params_latched[17:5];
+                dynamic_loss<=params_latched[4:0];
             end
 
             // Noise-burst initialization has priority over loop playback.
-            if (ce && timbre==2'd2 && note_trigger) begin
-                dynamic_delay<=pluck_params[43:34];
-                dynamic_blend<=pluck_params[33:21];
-                dynamic_loss<=pluck_params[20:16];
+            if (ks_tick && ks_timbre && ks_trigger) begin
                 ks_fill_ptr<=0;
                 //ks_lfsr<=16'hace1^KS_DELAY;
-                ks_lfsr<=physical_expression ? (pluck_params[43:34]==348?16'hace1:(16'hace1^{6'd0,pluck_params[43:34]})) : ks_seed;
+                ks_lfsr<=CONTROL_PIPELINE?ks_seed_q:selected_seed;
                 ks_noise_z1<=0;
                 ks_filling<=1;
                 ks_active<=0;
@@ -223,7 +249,7 @@ module natural35_voice #(
                     ks_active<=1;
                 end else ks_fill_ptr<=ks_fill_ptr+1'b1;
             end else begin
-                if (ce && timbre==2'd2 && ks_active) begin
+                if (ks_tick && ks_timbre && ks_active) begin
                     ks_read<=ks_mem[ks_ptr];
                     ks_read_ptr<=ks_ptr;
                     ks_ptr<=(ks_ptr==loop_delay-1) ? 0 : ks_ptr+1'b1;

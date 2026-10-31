@@ -2,7 +2,7 @@
 // Shared electrode charge is divided exactly in Q8 BEFORE centroid accumulation.
 // Note indices are geometric C3..B3,C4..B4,C5..B5; no audio engine connection.
 module touch_patch_tracks #(
-    parameter TRACK_R=128,HYST=8,SNAPSHOT=1,PIPELINED=0,VELOCITY_EN=0
+    parameter TRACK_R=128,HYST=8,SNAPSHOT=1,PIPELINED=0,VELOCITY_EN=0,FILM=0
 )(
     input clk,input rst,input start,input [3:0] count,
     input [863:0] delta,input [1079:0] patches,
@@ -68,11 +68,14 @@ module touch_patch_tracks #(
         reg [7:0] distance;
         reg [9:0] scaled;
         begin
-            distance=peak-8'd16;
+            distance=peak-(FILM?8'd8:8'd16);
             scaled={2'b00,distance}+{1'b0,distance,1'b0};
             // 32/128 floor keeps recognized soft notes audible; 128 is unity.
             // 16..80 maps monotonically to 32..128, without a multiplier.
-            touch_gain=peak<=16 ? 8'd32 : peak>=80 ? 8'd128 : 8'd32+scaled[8:1];
+            // 0.05 mm film starting profile: 8..40 -> 32..128. Retain
+            // onset-only gain and unity ceiling; never amplify above unity.
+            touch_gain=FILM ? (peak<=8?8'd32:peak>=40?8'd128:8'd32+scaled[7:0]) :
+                (peak<=16 ? 8'd32 : peak>=80 ? 8'd128 : 8'd32+scaled[8:1]);
         end
     endfunction
     wire [3:0] gain_index=state==MATCH_PICK ? best_ci : ci;
@@ -279,11 +282,11 @@ module touch_patch_tracks #(
                 end
                 NOTE_BIN:begin
                     note_col_q<=new_col;note_row_q<=new_row;
-                    if(note_valid_q)begin col[slot]<=new_col;row[slot]<=new_row;end
                     state<=NOTE_WRITE;
                 end
                 NOTE_WRITE:begin
                     if(note_valid_q)begin
+                        col[slot]<=note_col_q;row[slot]<=note_row_q;
                         for(i=0;i<21;i=i+1)if(note_degree==i)next_notes[i]<=1;
                         if(VELOCITY_EN)for(i=0;i<21;i=i+1)
                             if(note_degree==i && slot_velocity>next_velocity[i*8 +: 8])next_velocity[i*8 +: 8]<=slot_velocity;

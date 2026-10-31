@@ -2,6 +2,12 @@ set touch_patch_build 1
 set touch_performance_build 1
 set_device -name GW5AST-138B GW5AST-LV138PG484AC1/I0
 
+add_file src/natural35/touch_menu.v
+add_file src/natural35/envelope_plot.v
+add_file src/natural35/menu_value.v
+add_file src/natural35/touch_menu_hdmi.v
+add_file src/natural35/natural35_note_tuning.v
+add_file src/natural35/natural38_tuning_bank.v
 add_file src/natural35/natural35_activity.v
 add_file src/natural35/short_delay.v
 add_file src/natural35/room_reverb.v
@@ -56,6 +62,7 @@ add_file src/touch/i2c_reg.v
 add_file src/touch/mpr121.v
 add_file src/touch/touch_map.v
 add_file src/touch/led595.v
+add_file src/natural35/keyboard_led42.v
 add_file src/touch/touch_led.v
 add_file src/touch/touch_expr.v
 add_file src/hdmi/touch_scope_hdmi.v
@@ -142,6 +149,9 @@ foreach line [split $cst "\n"] {
         }
         dict set used_pins $pin $port
     }
+}
+if {[info exists touch_incremental_pnr]} {
+    set_option -inc_pnr $touch_incremental_pnr
 }
 if {[info exists touch_patch_syn_only] && $touch_patch_syn_only} {
     run syn

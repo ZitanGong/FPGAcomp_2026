@@ -18,18 +18,19 @@ module short_delay #(parameter AW=14,parameter SLEW=64)(
  reg signed[18:0]write_sum;
  reg signed[35:0]wet_product;
  reg signed[19:0]mix_sum;
+ reg[15:0]target_wet_q,target_fb_q;reg clear_wet_q;
  wire[AW-1:0]wanted_delay=delay_samples==0 ? 1 : delay_samples;
  wire change=enable!=active || wanted_delay!=active_delay;
  // Do not fade toward an invalid tap during RAM warmup: it would attenuate
  // dry, then jump abruptly when the first valid delayed sample appears.
  wire[15:0]target_wet=enable&&!change&&filled>=active_delay ? (wet>32768?16'd32768:wet) : 16'd0;
- wire[15:0]next_wet=wet_current<target_wet ?
-    (target_wet-wet_current>SLEW ? wet_current+SLEW:target_wet):
-    (wet_current-target_wet>SLEW ? wet_current-SLEW:target_wet);
+ wire[15:0]next_wet=wet_current<target_wet_q ?
+    (target_wet_q-wet_current>SLEW ? wet_current+SLEW:target_wet_q):
+    (wet_current-target_wet_q>SLEW ? wet_current-SLEW:target_wet_q);
  wire[15:0]target_fb=feedback>24576 ? 16'd24576:feedback;
- wire[15:0]next_fb=feedback_current<target_fb ?
-    (target_fb-feedback_current>SLEW ? feedback_current+SLEW:target_fb):
-    (feedback_current-target_fb>SLEW ? feedback_current-SLEW:target_fb);
+ wire[15:0]next_fb=feedback_current<target_fb_q ?
+    (target_fb_q-feedback_current>SLEW ? feedback_current+SLEW:target_fb_q):
+    (feedback_current-target_fb_q>SLEW ? feedback_current-SLEW:target_fb_q);
  wire signed[18:0]difference=$signed({tap[17],tap})-$signed({{3{dry[15]}},dry});
  assign busy=state!=0;
  function signed[18:0]trunc_fb;input signed[34:0]v;
@@ -45,20 +46,26 @@ module short_delay #(parameter AW=14,parameter SLEW=64)(
    wr<=0;rd<=0;filled<=0;rd_valid<=0;state<=0;dry<=0;tap<=0;
    fb_q<=0;wet_q<=0;feedback_current<=0;fb_product<=0;write_sum<=0;wet_product<=0;mix_sum<=0;
    out_pcm<=0;out_valid<=0;overrun<=0;active<=0;active_delay<=1;wet_current<=0;
+   target_wet_q<=0;target_fb_q<=0;clear_wet_q<=0;
   end else begin
    out_valid<=0;if(in_valid&&busy)overrun<=1;
    case(state)
     0:if(in_valid)begin
-     dry<=in_pcm;fb_q<=next_fb;feedback_current<=next_fb;
-     wet_current<=next_wet;wet_q<=next_wet;
+     dry<=in_pcm;target_wet_q<=target_wet;target_fb_q<=target_fb;
+     clear_wet_q<=change&&wet_current==0;
      rd<=wr-active_delay;rd_valid<=filled>=active_delay && active;
      if(change&&wet_current==0)begin
       active<=enable;active_delay<=wanted_delay;wr<=0;filled<=0;
-      rd_valid<=0;wet_current<=0;wet_q<=0;
+      rd_valid<=0;
      end
      state<=1;
     end
-    1:begin tap<=rd_valid ? mem[rd]:18'sd0;state<=2;end
+    1:begin
+     tap<=rd_valid ? mem[rd]:18'sd0;
+     fb_q<=next_fb;feedback_current<=next_fb;
+     wet_current<=clear_wet_q?16'd0:next_wet;wet_q<=clear_wet_q?16'd0:next_wet;
+     state<=2;
+    end
     2:begin fb_product<=tap*$signed({1'b0,fb_q});state<=3;end
     3:begin write_sum<=$signed({{3{dry[15]}},dry})+trunc_fb(fb_product);state<=4;end
     4:begin

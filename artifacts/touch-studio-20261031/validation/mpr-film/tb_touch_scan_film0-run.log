@@ -1,0 +1,7 @@
+scan: initialized at          54087625000
+scan: transient NACK recovered at          77915375000
+scan: corrupt data recovered at         120442875000
+scan: persistent NACK recovered at         163861375000
+scan: ECR loss recovered at         226427875000
+PASS nine-chip scan FILM=0: 108 electrode thresholds, multi-touch, transient/persistent NACK, corrupt data, ECR loss, confirmed OVCF, stuck SCL and isolated recovery
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1030-touch-menu-controls\sim\tb_touch_scan.sv:105: $finish called at 370800625000 (1ps)

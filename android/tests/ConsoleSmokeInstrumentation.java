@@ -32,7 +32,8 @@ public final class ConsoleSmokeInstrumentation extends Instrumentation {
             android.content.res.Configuration config=new android.content.res.Configuration(saved);config.orientation=landscape?2:1;resources.updateConfiguration(config,resources.getDisplayMetrics());
             for(int width:new int[]{320,360,412})for(int layout=1;layout<=3;layout++){
                 value("page",0);value("shownLayout",layout);rebuild();int w=px(landscape?720:width),h=px(landscape?width:800);
-                console.root.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));console.root.layout(0,0,w,h);
+                // These dimensions describe the available content viewport, not the old portrait window insets.
+                console.root.setPadding(0,0,0,0);console.root.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));console.root.layout(0,0,w,h);
                 List<Button> pads=(List<Button>)field(console,"pads");check(pads.size()==(6-layout)*7,"layout note count");
                 int firstWidth=pads.get(0).getWidth();for(Button pad:pads){android.graphics.Rect rect=new android.graphics.Rect(0,0,pad.getWidth(),pad.getHeight());console.root.offsetDescendantRectToMyCoords(pad,rect);
                     check(rect.left>=0&&rect.right<=w,"clipped note column "+pad.getText());check(Math.abs(pad.getWidth()-firstWidth)<=1,"unequal columns");
@@ -96,11 +97,25 @@ public final class ConsoleSmokeInstrumentation extends Instrumentation {
         console.event("disconnected","播放器断连测试");check(player.state==ScorePlayer.PAUSED&&(Long)field(console,"requested")==0,"disconnect must pause and release");
         Method stop=NativeConsole.class.getDeclaredMethod("stopPlayback");stop.setAccessible(true);stop.invoke(console);check(player.state==ScorePlayer.STOPPED,"stop must reset timeline");
     }
+    private void keyMappingRegression()throws Exception{
+        final KeyMapEditor[] holder=new KeyMapEditor[1];final int[] original=new int[35];for(int i=0;i<35;i++)original[i]=i;
+        final int packets=sent.size();
+        runOnMainSync(()->{holder[0]=new KeyMapEditor(activity,original,false);activity.setContentView(holder[0]);});waitForIdleSync();SystemClock.sleep(300);
+        KeyMapEditor editor=holder[0];final int[] from=new int[2],to=new int[2];
+        runOnMainSync(()->{editor.pads[28].getLocationOnScreen(from);editor.pads[7].getLocationOnScreen(to);from[0]+=editor.pads[28].getWidth()/2;from[1]+=editor.pads[28].getHeight()/2;to[0]+=editor.pads[7].getWidth()/2;to[1]+=editor.pads[7].getHeight()/2;});
+        long down=SystemClock.uptimeMillis();MotionEvent event=MotionEvent.obtain(down,down,MotionEvent.ACTION_DOWN,from[0],from[1],0);event.setSource(InputDevice.SOURCE_TOUCHSCREEN);check(getUiAutomation().injectInputEvent(event,true),"pointer injection failed");event.recycle();SystemClock.sleep(800);
+        for(int step=1;step<=12;step++){event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),MotionEvent.ACTION_MOVE,from[0]+(to[0]-from[0])*step/12f,from[1]+(to[1]-from[1])*step/12f,0);event.setSource(InputDevice.SOURCE_TOUCHSCREEN);check(getUiAutomation().injectInputEvent(event,true),"pointer injection failed");event.recycle();SystemClock.sleep(25);}
+        event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,to[0],to[1],0);event.setSource(InputDevice.SOURCE_TOUCHSCREEN);check(getUiAutomation().injectInputEvent(event,true),"pointer injection failed");event.recycle();waitForIdleSync();SystemClock.sleep(350);
+        runOnMainSync(()->{check(editor.draft.note(7)==28&&editor.draft.note(28)==7,"native drag C6 to C3 failed");check(editor.enabled.isChecked(),"drag must enable custom mapping");check(original[7]==7&&original[28]==28,"draft modified live mapping");check(sent.size()==packets,"editing sent a note");});
+        snapshot("09-key-swap");
+        runOnMainSync(()->{editor.pads[7].performClick();editor.pads[28].performClick();check(editor.draft.note(7)==7&&editor.draft.note(28)==28,"accessible tap swap failed");activity.setContentView(console.root);});waitForIdleSync();
+    }
     public void onStart(){Bundle result=new Bundle();try{
         Intent intent=new Intent(Intent.ACTION_MAIN).setClassName(getTargetContext(),"com.zitan.fpga.matrix.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         activity=(MainActivity)startActivitySync(intent);
         runOnMainSync(()->{try{Field f=MainActivity.class.getDeclaredField("console");f.setAccessible(true);((NativeConsole)f.get(activity)).destroy();console=new NativeConsole(activity,new NativeConsole.Transport(){public void scan(){}public void disconnect(){console.event("disconnected","测试断开");}public void send(byte[] p){sent.add(p);}});f.set(activity,console);activity.setContentView(console.root);}catch(Exception e){throw new RuntimeException(e);}});
         runOnMainSync(()->{try{layoutRegression();envelopeRegression();rhythmRegression();}catch(Exception e){throw new RuntimeException(e);}});
+        keyMappingRegression();
         snapshot("01-performance-offline");click("音色");snapshot("02-instruments");click("包络");snapshot("03-envelope");click("空间");snapshot("04-effects");click("曲谱");snapshot("05-scores");click("管理");click("新建练习");snapshot("06-local-score");click("设备");snapshot("07-device");
         runOnMainSync(()->{try{
             JSONObject score=new JSONObject("{\"version\":1,\"title\":\"Test\",\"bpm\":90,\"notes\":[{\"beat\":0,\"duration\":1,\"midi\":60}]}");NativeConsole.validateScore(score);score.put("bpm",900);boolean rejected=false;try{NativeConsole.validateScore(score);}catch(Exception e){rejected=true;}check(rejected,"invalid tempo accepted");
@@ -111,6 +126,6 @@ public final class ConsoleSmokeInstrumentation extends Instrumentation {
         runOnMainSync(()->{byte[] latest=null;for(byte[] p:sent)if((p[1]&255)==0x21)latest=p;check(latest!=null&&latest[3]==0&&latest[4]==0&&latest[5]==0&&latest[6]==0&&latest[7]==0,"accessibility click must release");console.pause();console.resume();console.event("disconnected","测试断开");});
         runOnMainSync(()->{try{playbackRegression();}catch(Exception e){throw new RuntimeException(e);}});
         click("音色");click("包络");runOnMainSync(()->check(!find(console.root,"应用包络").isEnabled(),"disconnected apply enabled"));
-        result.putString("stream","PASS: four native pages, sound tabs, local score creation/validation, 35-bit remote gates, bounded accessibility notes, disconnect guard. Screenshots saved in external files/native-review.\n");finish(Activity.RESULT_OK,result);
+        result.putString("stream","PASS: native C6/C3 drag and tap swaps, draft isolation, four native pages, sound tabs, local score creation/validation, 35-bit remote gates, bounded accessibility notes, disconnect guard. Screenshots saved in external files/native-review.\n");finish(Activity.RESULT_OK,result);
     }catch(Throwable e){result.putString("stream","FAIL: "+android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,result);}}
 }

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "pixels_checked": 1843200,
+  "inputs": {
+    "src/natural35/touch_menu_hdmi.v": "709048465fbe800a0c578cee80b54dfa6965de6f782c15a11fdfe404f8cdbf9b",
+    "src/natural35/envelope_plot.v": "7bf2b9276ef678452e6c002f19d72715694a2d350258eecfd2c53219b926907b",
+    "sim/tb_menu_hdmi.sv": "195a771a7c4871e95190279745952b940a1a69c10a5b11a505acd8cdc2c6c7f6",
+    "rom/menu_font.hex": "5baf68119d76bb6a60d8c9e10314f7f207a80477c80015a3947b0e6f11d81c92",
+    "rom/menu_text.hex": "3062f5b6bd4ea5a0157cfc65d46be1044d635d8431935a63676ae39ecae7b6f6",
+    "tools/check_menu_hdmi.py": "c451bd2037398ae87ba2e581ea8d55cb713335abf3fcb589c9a371f28b0bbe7c"
+  },
+  "log": "PASS HDMI menu: 1843200 known pixels, eight-stage region alignment\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\sim\\tb_menu_hdmi.sv:22: $finish called at 18432246000 (1ps)\n"
+}

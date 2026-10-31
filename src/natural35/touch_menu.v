@@ -1,0 +1,127 @@
+// Local control plane. Coordinates: x=0..1023, raw y=0..575 (near to far).
+// Every navigation requires a fresh single-finger contact. Exit quarantines
+// the entire pad until all tracks are released, including additional fingers.
+module touch_menu(
+ input clk,rst,update,input[209:0]points,
+ input cfg_ready,output reg cfg_valid,output reg[7:0]cfg_cmd,
+ output reg[15:0]cfg_value,output[5:0]cfg_note,
+ output reg[1:0]page,output reg[2:0]category,item,
+ output reg[5:0]note,output blocked,
+ input[15:0]a_n,d_n,s_lv,r_n,
+ output reg[9:0]cursor_x,cursor_y,
+ output reg[7:0]selected_cmd,
+ output reg[15:0]edit_value
+);
+ reg held,quarantine; reg[2:0]handle;
+ reg[3:0]count_raw;reg[20:0]point_raw;integer i;
+ always @* begin
+  count_raw=0;point_raw=0;
+  for(i=0;i<10;i=i+1)if(points[i*21+20])begin count_raw=count_raw+1'b1;point_raw=points[i*21+:21];end
+ end
+ reg[3:0]count;reg[20:0]point;reg update_q;
+ always @(posedge clk)begin
+  if(rst)begin count<=0;point<=0;update_q<=0;end
+  else begin update_q<=update;if(update)begin count<=count_raw;point<=point_raw;end end
+ end
+ wire[9:0]x=point[19:10],y=point[9:0];
+ wire[2:0]tile={y<256,x[9:8]};
+ wire valid_tile=category==0?tile<3:category==1?tile<6:category==2?tile<3:
+   category==3?1'b1:category==4?tile<2:tile<7;
+ wire fresh=!held && count==1;
+ wire[9:0]sx=x<64?0:x>959?895:x-64;
+ // 10-bit x maps exactly to full 16-bit endpoint, no general divider.
+ wire[15:0]linear={x,x[9:4]};
+ wire[18:0]cents_scaled=x*9'd400;
+ wire signed[15:0]cents=$signed({1'b0,cents_scaled[18:10]})-16'sd200;
+ wire[23:0]delay_scaled=x*14'd12816;
+ wire[24:0]feedback_scaled=x*15'd24576;
+ wire[12:0]note_row=y*3'd5,note_col=x*3'd7;
+ wire[9:0]sustain_position=y-10'd80;
+ wire[21:0]bend_down=(10'd512-x)*12'd3575;
+ wire[21:0]bend_up=(x-10'd512)*12'd4013;
+ assign blocked=page!=0 || quarantine;
+ assign cfg_note=note;
+ reg[7:0]command; reg[15:0]value;reg[2:0]pick;
+ always @* begin
+  command=0;value=0;pick=handle;
+  case(category)
+   0:case(item)
+    0:begin command=8'h01;value={14'd0,x[9:8]};end
+    1:begin command=8'h02;value={13'd0,x[9:7]};end
+    default:begin command=8'h0f;value={15'd0,x[9]};end
+   endcase
+   1:begin
+    if(item==0)begin
+     // Four independent horizontal bands; D and S share the D/S handle.
+     if(fresh)pick=x<256?0:x<512?1:x<768?2:3;
+     case(pick)
+      0:begin command=8'h24;value=x>=255?16'hffff:{x[7:0],x[7:0]};end
+      1:begin command=8'h25;value=x<=256?0:x>=511?16'hffff:{x[7:0],x[7:0]};end
+      2:begin command=8'h26;value=y<=80?0:y>=335?16'hffff:{sustain_position[7:0],sustain_position[7:0]};end
+      default:begin command=8'h27;value=x<=768?0:{x[7:0],x[7:0]};end
+     endcase
+    end else if(item<5)begin command=8'h23+item;value=linear;end
+    else begin command=8'h22;value={15'd0,x[9]};end
+   end
+   2:begin
+    if(item==1)begin command=8'h30;value=x==1023?16'd200:cents;end
+    else if(item==2)begin command=8'h23;value=x<512?-$signed({1'b0,bend_down[21:9]}):x==1023?16'd4013:{3'd0,bend_up[21:9]};end
+   end
+   3:case(item)
+    0:begin command=8'h28;value={15'd0,x[9]};end
+    1:begin command=8'h29;value=x==1023?16'd12817:1+delay_scaled[23:10];end
+    2:begin command=8'h2a;value=x==1023?16'd24576:feedback_scaled[24:10];end
+    3:begin command=8'h2b;value=x==1023?16'd32768:{1'b0,x,5'd0};end
+    4:begin command=8'h2c;value={15'd0,x[9]};end
+    5:begin command=8'h2d;value=x==1023?16'd32768:{1'b0,x,5'd0};end
+    6:begin command=8'h2e;value={14'd0,x[9:8]};end
+    7:begin command=8'h2f;value=x<341?0:x<682?1:2;end
+   endcase
+   4:begin
+    if(item==0)begin command=8'h20;value=x<341?1:x<682?2:3;end
+    else begin command=8'h0f;value={15'd0,x[9]};end
+   end
+   5:begin command=8'h31;value={13'd0,item};end
+  endcase
+ end
+ always @(posedge clk)begin
+  if(rst)begin
+   page<=0;category<=0;item<=0;note<=14;held<=0;quarantine<=0;handle<=0;
+   cfg_valid<=0;cfg_cmd<=0;cfg_value<=0;cursor_x<=0;cursor_y<=0;selected_cmd<=0;edit_value<=0;
+  end else begin
+   if(cfg_valid && cfg_ready)cfg_valid<=0;
+   if(update_q)begin
+    held<=count!=0;
+    if(count==0)quarantine<=0;
+    else if(count>1 && page!=0)quarantine<=1;
+    if(count==1)begin
+     cursor_x<=x;cursor_y<=y;
+     if(page==0)begin
+      if(fresh && !quarantine && x>=896 && y>=512)begin
+       page<=1;quarantine<=1;
+       if(!cfg_valid || cfg_ready)begin cfg_valid<=1;cfg_cmd<=8'h05;cfg_value<=0;end
+      end
+     end else if(fresh && y>=512)begin
+      if(x>=896)begin page<=0;quarantine<=1;end
+      else if(x<128)begin page<=page-1'b1;quarantine<=1;end
+     end else if(!quarantine && y<480)begin
+      if(page==1 && fresh && tile<6)begin category<=tile;page<=2;quarantine<=1;end
+      else if(page==2 && fresh && valid_tile)begin
+       item<=tile;page<=3;quarantine<=1;
+       if(category==5 && (!cfg_valid || cfg_ready))begin cfg_valid<=1;cfg_cmd<=8'h31;cfg_value<=tile;end
+      end
+      else if(page==3)begin
+       if(category==2 && item==0)begin
+        // 7 columns x 5 rows, C2 at the near left corner.
+        note<=note_row[12:9]*6'd7+note_col[12:10];
+       end else if((!cfg_valid || cfg_ready) && command!=0)begin
+        cfg_valid<=1;cfg_cmd<=command;cfg_value<=value;
+        selected_cmd<=command;edit_value<=value;handle<=pick;
+       end
+      end
+     end
+    end
+   end
+  end
+ end
+endmodule

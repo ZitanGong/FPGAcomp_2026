@@ -1,5 +1,5 @@
-module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
-    input hdmi_clk,
+module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0,parameter MENU_EN=0)(
+    input hdmi_clk,input[113:0]ui_data,
     input touch_clk, input touch_rst, input [1007:0] touch_data,
     input [MAX_TOUCH*21-1:0] touch_points,
     input [11:0] touch_status,
@@ -46,7 +46,8 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
     localparam [23:0] COL_LABEL  = 24'hC8D8E8;
 
     localparam TOUCH_BASE=1020+MAX_TOUCH*21;
-    wire [TOUCH_BASE+78-1:0] touch_front;
+    wire [TOUCH_BASE+78+114-1:0] touch_front;
+    wire[113:0]ui_front=touch_front[TOUCH_BASE+78+:114];
 
     wire pixel_clk;
     wire pixel_clk_5x;
@@ -76,9 +77,12 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
     // Fixed720p: visible origin is sync+backporch=(40+220,5+20).
     // Decode the counters directly, without visible-range and x/y subtractors.
     // Exactly the same first-visible-pixel commit pulse, with fewer logic levels.
-    wire touch_frame_commit=timing_h_pos==14'd260 && timing_v_pos==14'd25;
+    wire frame_commit_raw=timing_h_pos==14'd260 && timing_v_pos==14'd25;
+    reg frame_commit_q;
+    always @(posedge pixel_clk)if(hdmi_rst)frame_commit_q<=0;else frame_commit_q<=frame_commit_raw;
+    wire touch_frame_commit=MENU_EN?frame_commit_q:frame_commit_raw;
 
-    video_timing_ctrl video_timing_inst(
+    video_timing_ctrl #(.OUTPUT_PIPELINE(MENU_EN)) video_timing_inst(
         .pixel_clock(pixel_clk),
         .reset(hdmi_rst),
         .ext_sync(1'b0),
@@ -404,27 +408,31 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
         if(hdmi_rst) video_vsync_last<=0;
         else video_vsync_last<=video_vsync;
     end
-    touch_snapshot_cdc #(.WIDTH(TOUCH_BASE+78),.DIRECT_COMMIT(MATRIX_EN)) u_touch_snapshot(
-        .src_clk(touch_clk),.src_rst(touch_rst),.src_data({sounding_keys,output_db,MATRIX_EN?matrix_layout:2'd0,MATRIX_EN?matrix_keys:35'd0,touch_status,touch_points,touch_data}),
+    touch_snapshot_cdc #(.WIDTH(TOUCH_BASE+78+114),.DIRECT_COMMIT(MATRIX_EN)) u_touch_snapshot(
+        .src_clk(touch_clk),.src_rst(touch_rst),.src_data({MENU_EN?ui_data:114'd0,sounding_keys,output_db,MATRIX_EN?matrix_layout:2'd0,MATRIX_EN?matrix_keys:35'd0,touch_status,touch_points,touch_data}),
         .dst_clk(pixel_clk),.dst_rst(hdmi_rst),
         .request(video_vsync && !video_vsync_last),
         .commit(touch_frame_commit),.front(touch_front));
     wire [23:0] heat_color;
     wire heat_region;
+    generate if(!MENU_EN)begin: diagnostic_heatmap
     touch_heatmap u_touch_heatmap(
         .clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
         .delta(touch_front[863:0]),.oor(touch_front[971:864]),
         .ready(touch_front[980:972]),.fault(touch_front[989:981]),
         .reason(touch_front[1007:990]),
         .color(heat_color),.region(heat_region));
+    end else begin assign heat_color=0;assign heat_region=0;end endgenerate
     reg [23:0] bar_color_p3;
     reg [23:0] bar_delay [4:8];
     wire [23:0] xy_color;
     wire xy_region;
+    generate if(!MENU_EN)begin: diagnostic_xy
     touch_xy_view #(.MAX_TOUCH(MAX_TOUCH)) u_touch_xy_view(.clk(pixel_clk),.rst(hdmi_rst),
         .x(pixel_x),.y(pixel_y),.points(touch_front[1008+MAX_TOUCH*21-1:1008]),
         .status(touch_front[1020+MAX_TOUCH*21-1:1008+MAX_TOUCH*21]),
         .color(xy_color),.region(xy_region));
+    end else begin assign xy_color=0;assign xy_region=0;end endgenerate
     wire[23:0]matrix_color;wire matrix_region;
     generate if(MATRIX_EN)begin: matrix_view
       natural35_grid_hdmi #(.COMPACT(1)) grid(.clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
@@ -436,7 +444,15 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0)(
     pcm_wave_hdmi u_wave(.aclk(touch_clk),.arst(touch_rst),.pcm(audio_pcm),.valid(audio_valid),
         .clk(pixel_clk),.rst(hdmi_rst),.commit(touch_frame_commit),.x(pixel_x),.y(pixel_y),
         .color(wave_color),.region(wave_region));
-    wire [23:0] pixel_color = wave_region?wave_color:matrix_region?matrix_color:heat_region ? heat_color :
+    wire[23:0]ui_color;wire ui_region;
+    generate if(MENU_EN)begin: menu_view
+      touch_menu_hdmi menu(.clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
+       .page(ui_front[1:0]),.category(ui_front[4:2]),.item(ui_front[7:5]),.note(ui_front[13:8]),
+       .value(ui_front[29:14]),.cursor_x(ui_front[39:30]),.cursor_y(ui_front[49:40]),
+       .a_n(ui_front[65:50]),.d_n(ui_front[81:66]),.s_lv(ui_front[97:82]),.r_n(ui_front[113:98]),
+       .color(ui_color),.region(ui_region));
+    end else begin assign ui_color=0;assign ui_region=0;end endgenerate
+    wire [23:0] pixel_color = ui_region?ui_color: wave_region?wave_color:matrix_region?matrix_color:heat_region ? heat_color :
         (!MATRIX_EN && xy_region) ? xy_color : bar_delay[8];
     reg [7:0] den_pipe,hsync_pipe,vsync_pipe;
     integer pipe_i;

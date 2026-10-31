@@ -30,14 +30,13 @@ IO_PORT "hp_ws" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "hp_sd" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 IO_PORT "pa_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
 
-// External I2S breakout for an off-board DAC. J13 pins 37/38/39/40 carry
-// SDRAM0_A0/A1/A2/A3 respectively (31005 schematic sheets 7 and 19).
-// J13-28 is SDRAM0_A4, not the MCLK pin. SDRAM0 is unused in this design, and SDRAM address pins
-// are inputs on the memory side, so driving them here is safe.
-IO_LOC "ext_i2s_bclk" D19;
-IO_LOC "ext_i2s_lrck" E19;
-IO_LOC "ext_i2s_din"  C19;
-IO_LOC "ext_i2s_mclk" C18;
+// J13-11..22 compact breakout; 11=5V, 12=GND. Confirmed 2026-10-30.
+// PCM module BCK is bit clock, SCL/SCK is master clock (not I2C).
+// 19=DIN, 20=SCL/SCK, 21=LCK, 22=BCK. SDRAM0 is unused.
+IO_LOC "ext_i2s_bclk" D17;
+IO_LOC "ext_i2s_lrck" C17;
+IO_LOC "ext_i2s_din"  B18;
+IO_LOC "ext_i2s_mclk" B17;
 IO_PORT "ext_i2s_bclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "ext_i2s_lrck" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "ext_i2s_din"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
@@ -45,16 +44,22 @@ IO_PORT "ext_i2s_mclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 
 // HDMI/DVI output pins, same connector as the HDMI colorbar example.
 
-// ATK-BLE02 蓝牙串口（透传，115200 8N1）。两个脚都引到 J13 排针上：
-//   uart_tx_pin -> E14 = J13-1（原来触摸板的 SCL）
-//   uart_rx_pin -> C15 = J13-3（原来触摸板的 SDA）
-// 接线：FPGA E14 -> 模块 RXD，FPGA C15 <- 模块 TXD，GND 共地，
-// 模块 VCC 必须接 3V3（模块输入范围 2.1~3.6 V，千万不要接 5 V）。
-IO_LOC "uart_tx_pin" E14;
+// ATK-BLE02: J13-13 A16 TX -> module RXD, J13-14 A15 RX <- module TXD.
+// Module supply comes from adapter 3.3V regulator. Common ground.
+IO_LOC "uart_tx_pin" A16;
 IO_PORT "uart_tx_pin" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
-IO_LOC "uart_rx_pin" C15;
+IO_LOC "uart_rx_pin" A15;
 // 输入脚不能带 DRIVE 属性（CT1108）。
 IO_PORT "uart_rx_pin" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// LED serial chain: J13-15 DATA, J13-17 STCP, J13-18 CLK.
+// J13-16 / B20 is reserved, deliberately has no driven output.
+IO_LOC "led_data" A20;
+IO_LOC "led_clk" B21;
+IO_LOC "led_lat" A21;
+IO_PORT "led_data" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "led_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "led_lat" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
 
 IO_LOC "hdmi_clk" V22;
 IO_PORT "hdmi_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=OFF;

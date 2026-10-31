@@ -1,0 +1,48 @@
+`timescale 1ns/1ps
+module tb_touch_menu;
+reg clk=0;always #5 clk=~clk;
+reg rst=1,update=0,ready=1;reg[209:0]points=0;
+wire valid,blocked;wire[7:0]cmd,sel;wire[15:0]value,edit_value;
+wire[1:0]page;wire[2:0]cat,item;wire[5:0]note;wire[9:0]x,y;
+touch_menu dut(.clk(clk),.rst(rst),.update(update),.points(points),.cfg_ready(ready),.cfg_valid(valid),
+ .cfg_cmd(cmd),.cfg_value(value),.cfg_note(),.page(page),.category(cat),.item(item),.note(note),.blocked(blocked),
+ .a_n(16'd256),.d_n(16'd5127),.s_lv(16'd32768),.r_n(16'd10254),.cursor_x(x),.cursor_y(y),.selected_cmd(sel),.edit_value(edit_value));
+integer writes=0;reg[7:0]last_cmd;reg[15:0]last_value;
+always @(posedge clk)if(valid && ready)begin writes<=writes+1;last_cmd<=cmd;last_value<=value;end
+task point(input integer px,py);begin
+ @(negedge clk);points=0;points[20:0]={1'b1,10'(px),10'(py)};update=1;
+ @(negedge clk);update=0;repeat(4)@(negedge clk);
+end endtask
+task lift;begin @(negedge clk);points=0;update=1;@(negedge clk);update=0;repeat(4)@(negedge clk);end endtask
+task tap(input integer px,py);begin point(px,py);lift();end endtask
+initial begin
+ repeat(4)@(negedge clk);rst=0;
+ point(950,550);if(page!=1 || !blocked || last_cmd!=5)$fatal(1,"enter stop");
+ point(300,350);if(page!=1)$fatal(1,"entry finger selected submenu");lift();
+ tap(300,350);if(page!=2 || cat!=1)$fatal(1,"envelope category");
+ tap(300,350);if(page!=3 || item!=1)$fatal(1,"attack editor");
+ point(0,300);if(last_cmd!=8'h24 || last_value!=0)$fatal(1,"attack min");
+ point(1023,300);if(last_value!=65535)$fatal(1,"attack max");lift();
+ // Back twice, pitch category, choose note, then cents.
+ tap(40,550);tap(40,550);tap(600,350);tap(100,350);
+ point(470,220);if(note!=17)$fatal(1,"selected note %d",note);lift();
+ tap(40,550);tap(300,350);point(0,300);
+ if(last_cmd!=8'h30 || $signed(last_value)!=-200)$fatal(1,"cents min");
+ point(1023,300);if(last_value!=200)$fatal(1,"cents max");lift();
+ // Producer holds command and payload while decoder is servicing UART.
+ ready=0;point(512,300);if(!valid || cmd!=8'h30 || $signed(value)!=0)$fatal(1,"pending");
+ point(100,300);if(value!=0)$fatal(1,"payload overwritten under backpressure");
+ ready=1;repeat(4)@(negedge clk);lift();
+ tap(40,550);tap(600,350);
+ point(0,300);if(last_cmd!=8'h23 || $signed(last_value)!=-3575)$fatal(1,"bend minimum");
+ point(512,300);if(last_value!=0)$fatal(1,"bend centre");
+ point(1023,300);if(last_value!=4013)$fatal(1,"bend maximum");lift();
+ point(950,550);if(page!=0 || !blocked)$fatal(1,"exit quarantine");
+ point(100,100);if(!blocked)$fatal(1,"drag after exit unmuted");lift();if(blocked)$fatal(1,"release quarantine");
+ // Multi-touch cannot enter or operate menus.
+ @(negedge clk);points[20:0]={1'b1,10'd950,10'd550};points[41:21]={1'b1,10'd100,10'd100};update=1;
+ @(negedge clk);update=0;repeat(3)@(negedge clk);if(page!=0)$fatal(1,"multi-touch entered menu");
+ lift();$display("PASS touch menu: navigation, quarantine, limits, note selection, arbitration");$finish;
+end
+initial begin #1000000;$fatal(1,"timeout");end
+endmodule

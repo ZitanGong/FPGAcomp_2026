@@ -6,7 +6,8 @@ module mpr121_bus_scan #(
     // A full snapshot refreshes all baselines and checks ECR. Stagger it across
     // the three chips instead of putting every maintenance read in one round.
     parameter FAST_READ=1, REFRESH_POLLS=4, BASE_MAX_N=CLK_HZ/20,
-    parameter RAW_DEBUG=0
+    parameter RAW_DEBUG=0,
+    parameter [7:0] TOUCH_THRESHOLD=12, RELEASE_THRESHOLD=6
 )(
     input clk, input rst, inout scl, inout sda,
     output reg [287:0] delta,
@@ -52,7 +53,8 @@ module mpr121_bus_scan #(
         .rx_v(rx_v),.rx_idx(rx_idx),.rx_data(rx_data));
 
     // Analog filter/charge settings match the working STM32 firmware.
-    // Set explicit digital thresholds as well (visualization uses raw delta).
+    // The touch state also selects the chip baseline filter. Film thresholds
+    // must match weak touches even though the FPGA uses raw analog samples.
     function [15:0] config_word;
         input [5:0] n;
         begin
@@ -69,7 +71,7 @@ module mpr121_bus_scan #(
                 41:config_word=16'h5c10;
                 42:config_word=16'h5d20;
                 43:config_word=16'h5e8f;
-                default:config_word={8'h41+(n-6'd16),n[0] ? 8'd6 : 8'd12};
+                default:config_word={8'h41+(n-6'd16),n[0] ? RELEASE_THRESHOLD : TOUCH_THRESHOLD};
             endcase
         end
     endfunction

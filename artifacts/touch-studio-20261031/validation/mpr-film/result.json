@@ -1,0 +1,24 @@
+{
+  "tb_touch_scan_film0": {
+    "passed": true,
+    "inputs": {
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\src\\touch\\mpr121_bus_scan.v": "0ee2d2124724e4c328b78cf9357623d8cd6128052ef12aa6d27a73288508bfde",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\src\\touch\\i2c_reg.v": "595f8f1d802b65e11cdc840d891bf1ce936929a0a8eea90186298fe30aef7c2e",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\sim\\mpr_model.sv": "8a66c90c59af1a75b5ddd1ef0cfa576524cf69749a2ca78cb25d7f73de2310e8",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\sim\\tb_touch_scan.sv": "7836782f260eadda336f5d330d11d131b7d7e3cd356b39fcce7ff62f6eb36e7c",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\tools\\check_mpr_film.py": "0061d5ba5f2757baaa7abeb229c819036595dc831d3f5711223b0ddd265942da"
+    },
+    "log": "scan: initialized at          54087625000\nscan: transient NACK recovered at          77915375000\nscan: corrupt data recovered at         120442875000\nscan: persistent NACK recovered at         163861375000\nscan: ECR loss recovered at         226427875000\nPASS nine-chip scan FILM=0: 108 electrode thresholds, multi-touch, transient/persistent NACK, corrupt data, ECR loss, confirmed OVCF, stuck SCL and isolated recovery\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\sim\\tb_touch_scan.sv:105: $finish called at 370800625000 (1ps)\n"
+  },
+  "tb_touch_scan_film1": {
+    "passed": true,
+    "inputs": {
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\src\\touch\\mpr121_bus_scan.v": "0ee2d2124724e4c328b78cf9357623d8cd6128052ef12aa6d27a73288508bfde",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\src\\touch\\i2c_reg.v": "595f8f1d802b65e11cdc840d891bf1ce936929a0a8eea90186298fe30aef7c2e",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\sim\\mpr_model.sv": "8a66c90c59af1a75b5ddd1ef0cfa576524cf69749a2ca78cb25d7f73de2310e8",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\sim\\tb_touch_scan.sv": "7836782f260eadda336f5d330d11d131b7d7e3cd356b39fcce7ff62f6eb36e7c",
+      "C:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\tools\\check_mpr_film.py": "0061d5ba5f2757baaa7abeb229c819036595dc831d3f5711223b0ddd265942da"
+    },
+    "log": "scan: initialized at          54087625000\nscan: transient NACK recovered at          77915375000\nscan: corrupt data recovered at         120442875000\nscan: persistent NACK recovered at         163861375000\nscan: ECR loss recovered at         226427875000\nPASS nine-chip scan FILM=1: 108 electrode thresholds, multi-touch, transient/persistent NACK, corrupt data, ECR loss, confirmed OVCF, stuck SCL and isolated recovery\nC:\\Users\\25364\\Desktop\\FPGA\\FPGAcomp-1030-touch-menu-controls\\sim\\tb_touch_scan.sv:105: $finish called at 370800625000 (1ps)\n"
+  }
+}

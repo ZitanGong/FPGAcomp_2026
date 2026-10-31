@@ -1,0 +1,2 @@
+PASS video timing: two complete 720p rasters, exact one-cycle coordinate/HS/VS/DE alignment, unchanged frame and line lengths
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1030-touch-menu-controls\sim\tb_video_timing_pipeline.sv:16: $finish called at 24750030000 (1ps)

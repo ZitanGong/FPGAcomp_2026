@@ -10,6 +10,11 @@ set_false_path -to [get_regs {u_top/u_scope/u_wave/capture/sync_0*}]
 # Bound the bundled data to less than its two-pixel-clock settling window.
 set_max_delay 20.000 -from [get_regs {u_top/u_scope/u_wave/capture/held*}] -to [get_regs {u_top/u_scope/u_wave/capture/samp*}]
 set_false_path -from [get_regs {u_top/u_scope/u_touch_snapshot/held*}] -to [get_regs {u_top/u_scope/u_touch_snapshot/back*}]
+# DIRECT_COMMIT mailbox: held is frozen before acknowledgement, followed by
+# two ack synchronizer clocks and three settling clocks; commit is at frame
+# start. Bound the data route to 20 ns, inside even two 75 MHz pixel clocks.
+# This is a bundled-data constraint, not a cut of synchronous pixel logic.
+set_max_delay 20.000 -from [get_regs {u_top/u_scope/u_touch_snapshot/held*}] -to [get_regs {u_top/u_scope/u_touch_snapshot/front*}]
 
 # OSER10 RESET timing exception (2026-10-21 HDMI reset repair).
 #

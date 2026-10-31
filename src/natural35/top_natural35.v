@@ -1,6 +1,6 @@
 module top_natural35 #(
     parameter GAIN=3, parameter SHIFT=6, parameter TOUCH_CAPTURE=0, TOUCH_PATCH=0, TOUCH_AUDIO=0, TOUCH_VELOCITY=1,
-    parameter DB_N=3, parameter MATRIX32=0,
+    parameter DB_N=3, parameter MATRIX32=0, parameter TOUCH_MENU=0, parameter TOUCH_FILM=0,
     parameter A_N=51, parameter D_N=2563,
     parameter S_LV=32768, parameter R_N=5127,
     parameter TOUCH_ON=12, TOUCH_OFF=7,
@@ -11,6 +11,7 @@ module top_natural35 #(
     input key0_n, input key1_n, input key2_n,
     inout [2:0] touch_scl, inout [2:0] touch_sda,
     input uart_rx_pin, output uart_tx_pin,
+    output led_data, output led_clk, output led_lat,
     output hp_bclk, output hp_ws, output hp_sd, output pa_n,
     output ext_i2s_bclk, output ext_i2s_lrck, output ext_i2s_din, output ext_i2s_mclk,
     output dbg_key, output dbg_err,
@@ -20,6 +21,21 @@ module top_natural35 #(
     output tmds_clk_n_0, output tmds_clk_p_0,
     output [2:0] tmds_d_n_0, output [2:0] tmds_d_p_0
 );
+    wire ui_valid,ui_ready,ui_block;wire[7:0]ui_cmd,ui_selected_cmd;
+    wire[15:0]ui_value,ui_edit_value;wire[1:0]ui_page;wire[2:0]ui_category,ui_item;
+    wire[5:0]ui_note;wire[9:0]ui_x,ui_y;
+    wire note_we;wire[5:0]note_index,note_query;wire signed[15:0]note_cents,note_read;
+    wire[314:0]note_offsets;
+    wire signed[15:0]ui_note_cents;
+    wire[15:0]ui_display_value;
+    wire[1:0]note_snapshot;
+    wire[15:0]note_revision;
+    reg remote_present,matrix_remote_present;
+    always @(posedge clk)begin
+      if(rst)begin remote_present<=0;matrix_remote_present<=0;end
+      else begin remote_present<=|remote_gate;matrix_remote_present<=|matrix_remote;end
+    end
+    localparam EV=MATRIX32?10:4;
     wire [20:0] play_gate,remote_gate;
     wire expression_mode;
     reg auto_mode=0;
@@ -55,10 +71,10 @@ module top_natural35 #(
     wire[255:0]matrix_alloc_gain,matrix_gain;
     wire[191:0]matrix_note_ids;
 wire[34:0]legacy_natural_keys;
-    wire[34:0]recent_activity;wire[23:0]expression_note_ids;reg[34:0]expression_activity;integer ai;
+    wire[34:0]recent_activity;wire[EV*6-1:0]expression_note_ids;reg[34:0]expression_activity;integer ai;
     always @*begin
         expression_activity=0;
-        for(ai=0;ai<4;ai=ai+1)if(matrix_audible[ai] && expression_note_ids[ai*6+:6]<35)
+        for(ai=0;ai<EV;ai=ai+1)if(matrix_audible[ai] && expression_note_ids[ai*6+:6]<35)
             expression_activity[expression_note_ids[ai*6+:6]]=1;
     end
 assign legacy_natural_keys[0]=1'b0;
@@ -98,16 +114,19 @@ assign legacy_natural_keys[33]=1'b0;
 assign legacy_natural_keys[34]=1'b0;
     wire[5:0]matrix_waiting;
     wire matrix_active=MATRIX32 && !TOUCH_CAPTURE; // Layout is reset to 1; only 1..3 are accepted.
-    wire matrix_expression_active=matrix_active && expression_mode && !(|matrix_remote);
-    wire have_matrix_remote=|matrix_remote;
+    reg matrix_expression_active;
+    always @(posedge clk)if(rst)matrix_expression_active<=0;else matrix_expression_active<=matrix_active && expression_mode && !matrix_remote_present;
+    wire have_matrix_remote=matrix_remote_present;
     // Preselect local data independently of the remote-key reduction.
     // remote & (|remote) == remote: no reduction is needed on that data arm.
     wire[34:0]local_requests=(auto_mode && song_sel)?full_song_gate[34:0]:
-        (auto_mode || |remote_gate)?legacy_natural_keys:matrix_touch_keys;
+        (auto_mode || remote_present)?legacy_natural_keys:matrix_touch_keys;
     wire allow_local=!have_matrix_remote && !expression_mode;
-    wire[34:0]matrix_requests={35{matrix_active}} &
+    wire[34:0]matrix_requests={35{matrix_active && !ui_block}} &
         (matrix_remote | ({35{allow_local}} & local_requests));
     wire[34:0]matrix_display=matrix_expression_active?matrix_expr_keys:matrix_active?matrix_playing_keys:35'd0;
+    keyboard_led42 u_keyboard_led(.clk(clk),.rst(rst),.layout(matrix_layout),
+        .keys(matrix_display),.data(led_data),.sclk(led_clk),.lat(led_lat));
     function[5:0]pop32;input[31:0]bits;integer pb;begin pop32=0;for(pb=0;pb<32;pb=pb+1)pop32=pop32+bits[pb];end endfunction
     wire[5:0]matrix_count_tree[1:127];
     genvar mc;
@@ -155,7 +174,11 @@ assign legacy_natural_keys[34]=1'b0;
     reg [15:0] scope_peak=0;
     reg [7:0]  scope_div=0;
     reg [15:0] por=16'hffff;
-    assign rst=|por;
+    // Register the reset reduction once instead of placing a 16-bit OR tree
+    // ahead of every synth state/RAM-enable path. Hold counter at zero.
+    reg reset_q=1'b1;
+    always @(posedge clk)reset_q<=!audio_lock_sync[2] || (por!=0);
+    assign rst=reset_q;
     wire key0_short,key0_long,key1_short,key1_long,key2_short,key2_long;
     reg paused=0;
     wire [20:0] song_gate_raw;
@@ -186,36 +209,55 @@ assign legacy_natural_keys[34]=1'b0;
     wire [167:0] patch_velocity,patch_audio_velocity;
     wire [79:0] patch_track_velocity;
     wire patch_done;
-    wire [3:0] expression_gate;
-    reg [3:0] expression_sampled_gate=0;
-    wire [127:0] expression_target,expression_fcw;
-    wire[23:0]expression_chromatic;
-    wire[127:0]expression_smoothed;
+    wire [EV-1:0] expression_gate;
+    reg [EV-1:0] expression_sampled_gate=0;
+    wire [EV*32-1:0] expression_target,expression_fcw;
+    wire[EV*6-1:0]expression_chromatic;
+    wire[EV*32-1:0]expression_smoothed;
     assign expression_fcw=timbre[1]?expression_target:expression_smoothed;
-    wire[127:0]expression_base;
-    wire[83:0]expression_points;
+    wire[EV*32-1:0]expression_base;
+    wire[EV*21-1:0]expression_points;
     wire expression_done;
-    wire [31:0] expression_velocity;
+    wire [EV*8-1:0] expression_velocity;
     localparam DISPLAY_TOUCHES=TOUCH_PATCH ? 10 : 4;
     wire [DISPLAY_TOUCHES*21-1:0] display_points;
+    generate if(TOUCH_MENU)begin: local_controls
+      touch_menu menu(.clk(clk),.rst(rst),.update(patch_done),.points(display_points),
+       .cfg_ready(ui_ready),.cfg_valid(ui_valid),.cfg_cmd(ui_cmd),.cfg_value(ui_value),.cfg_note(),
+       .page(ui_page),.category(ui_category),.item(ui_item),.note(ui_note),.blocked(ui_block),
+       .a_n(demo_a),.d_n(demo_d),.s_lv(demo_s),.r_n(demo_r),.cursor_x(ui_x),.cursor_y(ui_y),
+       .selected_cmd(ui_selected_cmd),.edit_value(ui_edit_value));
+      natural35_note_tuning tuning(.clk(clk),.rst(rst),.we(note_we),.index(note_index),.cents(note_cents),
+       .read_index(note_query),.read_cents(note_read),.offsets(note_offsets),.ui_index(ui_note),.ui_cents(ui_note_cents),.snapshot_action(note_snapshot),.revision(note_revision));
+      menu_value values(.clk(clk),.rst(rst),.category(ui_category),.item(ui_item),.note(ui_note),
+       .timbre(timbre),.layout(matrix_layout),.volume(volume),.expression(expression_enabled),.enabled(demo_enable),
+       .a(demo_a),.d(demo_d),.s(demo_s),.r(demo_r),.bend(demo_bend),.note_cents(ui_note_cents),
+       .fx_enable(fx_enable),.delay_n(fx_delay),.feedback(fx_feedback),.fx_wet(fx_wet),
+       .rv_enable(rv_enable),.rv_wet(rv_wet),.decay(rv_decay),.damping(rv_damping),.value(ui_display_value));
+    end else begin
+      assign ui_valid=0;assign ui_cmd=0;assign ui_value=0;assign ui_page=0;assign ui_category=0;assign ui_item=0;
+      assign ui_note=14;assign ui_block=0;assign ui_x=0;assign ui_y=0;assign ui_selected_cmd=0;assign ui_edit_value=0;
+      assign note_read=0;assign note_offsets=0;assign ui_note_cents=0;assign ui_display_value=0;assign note_revision=0;
+    end endgenerate
+
     // Fixed-key performance uses the same physical voice and modal parameters
     // as the web keyboard. Legacy four-slot continuous FCWs remain isolated.
-    wire touch_mode=(TOUCH_AUDIO || (!TOUCH_PATCH && timbre==2'd3)) && !auto_mode && !(|remote_gate);
-    assign expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && touch_mode;
+    wire touch_mode=(TOUCH_AUDIO || (!TOUCH_PATCH && timbre==2'd3)) && !auto_mode && !remote_present;
+    assign expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && touch_mode && !ui_block;
     reg touch_active_q=0;
     reg owner_changed_q=0;
     reg [20:0] touch_gate_r=0;
     reg [4:0] pitch_idx=21;
     reg [31:0] base_fcw [0:20];
     initial $readmemh("rom/notes.hex",base_fcw);
-    wire [31:0] live_fcw=expression_active_q && pitch_idx<4 ? expression_fcw[pitch_idx*32 +: 32] :
+    wire [31:0] live_fcw=expression_active_q && pitch_idx<EV ? expression_fcw[pitch_idx*32 +: 32] :
         !TOUCH_AUDIO && touch_active_q && pitch_idx<4 ? touch_fcw[pitch_idx*32 +: 32] : base_fcw[pitch_idx];
     assign play_gate = engine_gate;
     wire [20:0] all_keys = keys | song_gate | remote_gate | (touch_active_q ? (TOUCH_AUDIO ? patch_audio_gate : touch_notes) : 21'd0);
     // Existing strike_gain latches this relative touch intensity at note-on.
     // Remote/autoplay retain unity; capacitance is not calibrated physical force.
     wire [167:0] key_vel = touch_active_q
-        ? (TOUCH_AUDIO ? (expression_active_q ? {{17{8'd128}},expression_velocity} :
+        ? (TOUCH_AUDIO ? (expression_active_q ? {{(21-EV){8'd128}},expression_velocity} :
             (TOUCH_VELOCITY ? patch_audio_velocity : {21{8'd128}})) : touch_vel)
         : {21{8'd128}};
     wire [15:0] pcm_abs = pcm[15] ? (~pcm + 1'b1) : pcm;
@@ -240,7 +282,7 @@ assign legacy_natural_keys[34]=1'b0;
             else if(expression_active_q)begin
                 // Match the gate sampled by the smoother on CE: a mapper
                 // completion just after CE must wait for its first FCW load.
-                if(pitch_idx==4)touch_gate_r<={17'd0,expression_gate & expression_sampled_gate};
+                if(pitch_idx==EV)touch_gate_r<={{(21-EV){1'b0}},expression_gate & expression_sampled_gate};
             end
             else if(TOUCH_AUDIO) touch_gate_r<=patch_audio_gate;
             else if(pitch_idx==20) begin
@@ -264,12 +306,12 @@ assign legacy_natural_keys[34]=1'b0;
         .mapped(layout_points),.screen(screen_points),.gains(layout_velocity),.done(layout_done));
     generate if(TOUCH_AUDIO && TOUCH_PATCH)begin: continuous_touch
       if(MATRIX32)begin: stable_mapping
-        natural35_expression mapper(.clk(clk),.rst(rst || layout_changed),.enable(expression_mode),.ce(ce),.update(layout_done),
+        natural35_expression #(.VOICES(EV)) mapper(.clk(clk),.rst(rst || layout_changed || ui_block),.enable(expression_mode),.ce(ce),.update(layout_done),
             .points(layout_points),.track_velocity(layout_velocity),.gate(expression_gate),
             .target(expression_target),.velocity(expression_velocity),.busy(),.done(expression_done),.overrun(),
             .layout(matrix_active?2'd1:2'd0),.display_keys(matrix_expr_keys),.voice_notes(expression_note_ids),
             .voice_points(expression_points),.stepped(timbre[1]),.chromatic_notes(expression_chromatic));
-        organ_rub gesture(.clk(clk),.rst(rst || layout_changed),.ce(ce),
+        organ_rub #(.VOICES(EV)) gesture(.clk(clk),.rst(rst || layout_changed || ui_block),.ce(ce),
             .enable(matrix_expression_active && timbre==1),.update(expression_done),
             .gate(expression_gate),.points(expression_points),.target(expression_target),
             .base(expression_base),.overrun(gesture_overrun));
@@ -282,27 +324,27 @@ assign legacy_natural_keys[34]=1'b0;
         assign expression_chromatic=0;
         assign expression_points=0;assign expression_done=0;assign gesture_overrun=0;
       end
-        touch_glide smoothing(.clk(clk),.rst(rst),.ce(ce),.gate(expression_gate),
+        touch_glide #(.VOICES(EV)) smoothing(.clk(clk),.rst(rst),.ce(ce),.gate(expression_gate),
             .target(expression_base),.fcw(expression_smoothed));
     end else begin: no_continuous_touch
         assign expression_gate=0;assign expression_target=0;assign expression_smoothed=0;assign expression_chromatic=0;
-        assign expression_velocity={4{8'd128}};
+        assign expression_velocity={EV{8'd128}};
         assign matrix_expr_keys=0;assign expression_note_ids=0;
         assign expression_base=0;
         assign expression_points=0;assign expression_done=0;assign gesture_overrun=0;
     end endgenerate
     generate if(MATRIX32)begin: matrix_performance
-        natural35_keymap keymap(.clk(clk),.rst(rst || layout_changed),.layout(matrix_active?2'd1:2'd0),.update(layout_done),
+        natural35_keymap keymap(.clk(clk),.rst(rst || layout_changed || ui_block),.layout(matrix_active?2'd1:2'd0),.update(layout_done),
             .points(layout_points),.velocity(layout_velocity),.keys(matrix_touch_keys),.gains(matrix_touch_gain),.done());
         assign matrix_alloc_gate=0;assign matrix_alloc_fcw=0;assign matrix_alloc_gain=0;
         assign matrix_note_ids=0;assign matrix_waiting=0;assign matrix_playing_keys=matrix_requests;
-        assign matrix_gate=matrix_active?(matrix_expression_active?{28'd0,expression_gate & expression_sampled_gate}:matrix_alloc_gate):32'd0;
-        assign matrix_pitch=matrix_expression_active?{896'd0,expression_fcw}:matrix_alloc_fcw;
-        assign matrix_gain=matrix_expression_active?{{28{8'd128}},expression_velocity}:matrix_alloc_gain;
+        assign matrix_gate=matrix_active?(matrix_expression_active?{{(32-EV){1'b0}},expression_gate & expression_sampled_gate}:matrix_alloc_gate):32'd0;
+        assign matrix_pitch=matrix_expression_active?{{((32-EV)*32){1'b0}},expression_fcw}:matrix_alloc_fcw;
+        assign matrix_gain=matrix_expression_active?{{(32-EV){8'd128}},expression_velocity}:matrix_alloc_gain;
         // Continuous pitch uses the same voice ROM, ADSR and mixer as fixed keys.
         // The first four voice slots receive the four existing legato FCWs.
         assign matrix_pcm=0;assign matrix_valid=0;assign matrix_fault=0;
-        assign matrix_audible=matrix_expression_active?{28'd0,recent_activity[3:0]}:32'd0;
+        assign matrix_audible=matrix_expression_active?{{(32-EV){1'b0}},recent_activity[EV-1:0]}:32'd0;
     end else begin: no_matrix
         assign matrix_touch_keys=0;assign matrix_touch_gain=0;assign matrix_playing_keys=0;
         assign matrix_alloc_gate=0;assign matrix_alloc_fcw=0;assign matrix_alloc_gain=0;
@@ -378,7 +420,7 @@ assign legacy_natural_keys[34]=1'b0;
     assign song_elapsed = song_sel ? el_s1 : el_s0;
     always @(posedge clk) begin
         if(!audio_lock_sync[2]) por<=16'hffff;
-        else if(rst) por<=por-1'b1;
+        else if(por!=0) por<=por-1'b1;
         if(rst) begin
             matrix_previous_layout<=0;
             expression_enabled<=0;expression_chord_used<=0;expression_chord_release<=0;
@@ -441,13 +483,24 @@ assign legacy_natural_keys[34]=1'b0;
             end
         end
     end
-    natural35_audio_core #(.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/natural35_fcw.hex"),.VEL_EN(1),.WAVE_COMPACT(TOUCH_AUDIO),
-        .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(TOUCH_AUDIO),.TX_OVERRIDE(1),.EXPRESSION(MATRIX32),
+    // Cut menu/source arbitration before the high-fanout voice controls.
+    // One fabric clock (19 ns); the audio sample schedule is unchanged.
+    wire[34:0]core_gate_next=ui_block?35'd0:matrix_expression_active?
+        {{(35-EV){1'b0}},expression_gate & expression_sampled_gate}:matrix_requests;
+    wire[2:0]extra_gate_next=ui_block?3'd0:full_song_gate[37:35];
+    (* syn_preserve=1 *) reg[34:0]core_gate_q;
+    (* syn_preserve=1 *) reg[2:0]extra_gate_q;
+    always @(posedge clk)begin
+        if(rst)begin core_gate_q<=0;extra_gate_q<=0;end
+        else begin core_gate_q<=core_gate_next;extra_gate_q<=extra_gate_next;end
+    end
+    natural35_audio_core #(.NOTE_TUNING(TOUCH_MENU),.CLK_HZ(52500000),.PT_MODE(1),.NOTES("rom/natural35_fcw.hex"),.VEL_EN(1),.WAVE_COMPACT(TOUCH_AUDIO),
+        .GAIN(GAIN),.SHIFT(SHIFT),.DB_N(DB_N),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(TOUCH_AUDIO),.TX_OVERRIDE(1),.EXPR_VOICES(EV),.EXPRESSION(MATRIX32),
         .A_N(A_N),.D_N(D_N),.S_LV(S_LV),.R_N(R_N)) u_core(
         .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
-        .extra_gate(full_song_gate[37:35]),.ext_gate(matrix_expression_active?{31'd0,expression_gate & expression_sampled_gate}:matrix_requests),
-        .key_vel(matrix_expression_active?{{31{8'd128}},expression_velocity}:
-            (|matrix_remote || auto_mode || |remote_gate)?{35{8'd128}}:matrix_touch_gain),
+        .note_offsets(note_offsets),.note_revision(note_revision),.extra_gate(TOUCH_MENU?extra_gate_q:extra_gate_next),.ext_gate(TOUCH_MENU?core_gate_q:core_gate_next),
+        .key_vel(matrix_expression_active?{{(35-EV){8'd128}},expression_velocity}:
+            (matrix_remote_present || auto_mode || remote_present)?{35{8'd128}}:matrix_touch_gain),
         .expression_active(matrix_expression_active),.expression_fcw(expression_fcw),.expression_notes(expression_note_ids),.expression_chromatic(expression_chromatic),
         .pitch_bend(demo_enable && timbre<2 ? demo_bend : 16'sd0),
         .demo_enable(demo_enable),.demo_a(demo_a),.demo_d(demo_d),.demo_s(demo_s),.demo_r(demo_r),
@@ -464,7 +517,9 @@ assign legacy_natural_keys[34]=1'b0;
     wire [17:0] touch_reason;
     genvar bus;
     generate for(bus=0;bus<3;bus=bus+1) begin: touch_bus
-        mpr121_bus_scan #(.BUS_HZ(200000),.RAW_DEBUG(TOUCH_CAPTURE || TOUCH_PATCH)) scanner(
+        mpr121_bus_scan #(.BUS_HZ(200000),.RAW_DEBUG(TOUCH_CAPTURE || TOUCH_PATCH),
+            .TOUCH_THRESHOLD(TOUCH_FILM ? 7 : 12),
+            .RELEASE_THRESHOLD(TOUCH_FILM ? 4 : 6)) scanner(
             .clk(clk),.rst(rst),.scl(touch_scl[bus]),.sda(touch_sda[bus]),
             .delta(touch_delta[bus*288 +: 288]),.oor(touch_oor[bus*36 +: 36]),
             .ready(touch_ready[bus*3 +: 3]),.fault(touch_fault[bus*3 +: 3]),
@@ -488,7 +543,7 @@ assign legacy_natural_keys[34]=1'b0;
     wire [8:0] patch_calibrated;
     wire [2:0] patch_error;
     generate if(TOUCH_PATCH)begin: patch_visual
-        touch_patch_frontend #(.PIPELINED_READ(TOUCH_AUDIO),.VELOCITY_EN(TOUCH_AUDIO && TOUCH_VELOCITY)) frontend(.clk(clk),.rst(rst),.raw(touch_raw_debug),
+        touch_patch_frontend #(.FILM(TOUCH_FILM),.PIPELINED_READ(TOUCH_AUDIO),.VELOCITY_EN(TOUCH_AUDIO && TOUCH_VELOCITY)) frontend(.clk(clk),.rst(rst),.raw(touch_raw_debug),
             .ready(touch_ready),.fault(touch_fault),.fresh(touch_fresh),.oor(touch_oor),
             .calibrated(patch_calibrated),.error(patch_error),.points(display_points),
             .strength(),.owners(),.notes(patch_notes),.done(patch_done),.velocity(patch_velocity),.track_velocity(patch_track_velocity));
@@ -506,7 +561,8 @@ assign legacy_natural_keys[34]=1'b0;
         assign patch_audio_gate[bus*7 +: 7]={patch_notes[bus*7+2:bus*7],patch_notes[bus*7+6:bus*7+3]};
         assign patch_audio_velocity[bus*56 +: 56]={patch_velocity[bus*56 +: 24],patch_velocity[bus*56+24 +: 32]};
     end endgenerate
-    natural35_scope_hdmi #(.MAX_TOUCH(DISPLAY_TOUCHES),.MATRIX_EN(MATRIX32)) u_scope(
+    natural35_scope_hdmi #(.MENU_EN(TOUCH_MENU),.MAX_TOUCH(DISPLAY_TOUCHES),.MATRIX_EN(MATRIX32)) u_scope(
+        .ui_data({demo_r,demo_s,demo_d,demo_a,ui_y,ui_x,ui_display_value,ui_note,ui_item,ui_category,ui_page}),
         .touch_clk(clk),.touch_rst(rst),
         .touch_data({touch_reason,touch_fault,touch_ready,touch_oor,touch_delta}),
         .touch_points(screen_points),
@@ -580,7 +636,10 @@ assign legacy_natural_keys[34]=1'b0;
             .reason(touch_reason),.fresh(touch_fresh),.points(touch_points),
             .raw_points(touch_raw_points),.notes(touch_notes),.mapping_update(touch_update));
     end else begin: performance_link
-    natural35_ble_link #(.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.PHYSICAL_SEMITONES(TOUCH_AUDIO && TOUCH_PATCH && MATRIX32),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
+    natural35_ble_link #(.LOCAL_UI(TOUCH_MENU),.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.PHYSICAL_SEMITONES(TOUCH_AUDIO && TOUCH_PATCH && MATRIX32),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
+        .local_valid(ui_valid),.local_ready(ui_ready),.local_cmd(ui_cmd),.local_value(ui_value),.local_note(ui_note),
+        .note_we(note_we),.note_index(note_index),.note_cents(note_cents),.note_query(note_query),.note_read(note_read),.note_snapshot(note_snapshot),
+        .menu_page(ui_page),.menu_category(ui_category),.menu_item(ui_item),.menu_note(ui_note),
         .rv_enable(rv_enable),.rv_wet(rv_wet),.stat_rv_active(rv_active),
         .rv_decay(rv_decay),.rv_damping(rv_damping),.stat_rv_decay(rv_current_decay),.stat_rv_damping(rv_current_damping),
         .stat_rv_wet(rv_current_wet),.stat_rv_overrun(rv_overrun),

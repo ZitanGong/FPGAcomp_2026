@@ -4,7 +4,7 @@
 // Cost = 128 per patch + squared signal for each unexplained electrode.
 // DP ties prefer fewer patches, then the first option. No approximate multiply.
 module touch_patch_cover #(
-    parameter CELLS=12, OPTIONS=5, MAX_TOUCH=10, SNAPSHOT=1
+    parameter CELLS=12, OPTIONS=5, MAX_TOUCH=10, SNAPSHOT=1, PATCH_COST=128
 )(
     input clk,input rst,input start,
     input [3:0] cell_count,
@@ -93,7 +93,7 @@ module touch_patch_cover #(
         end
     end
     wire legal=option_id==0 || (candidate_valid && candidate_mask[bit_id]);
-    wire [16:0] added=option_id==0 ? {1'b0,bit_energy_q} : 17'd128;
+    wire [16:0] added=option_id==0 ? {1'b0,bit_energy_q} : PATCH_COST;
     wire [16:0] trial_cost={5'd0,read_data[11:0]}+added;
     wire [3:0] trial_count=read_data[15:12]+(option_id!=0);
     always @(posedge clk) begin

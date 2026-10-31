@@ -1,5 +1,13 @@
 # FPGA 合成器控制台（网页端）
 
+## Touch Studio 更新（2026-10-31）
+
+当前入口为 `natural35.html`，采用 Touch Studio 面板与配色，并增加固件能力回读、单音微调及预设控制。保留原有演奏、曲库、音游、包络与效果功能。模拟预览不发声。
+
+在仓库根目录运行 `python -m http.server 8137 --bind 127.0.0.1 --directory web`，打开 http://127.0.0.1:8137/natural35.html。实际连接时选择蓝牙 BLE／ATK-BLE02。单音微调和预设需要本次新固件；旧固件缺少对应回读时控件保持禁用。详见 [根目录说明](../README.md)及[更新日志](../CHANGELOG.md)。
+
+部署时复制完整 `web/`，包括 `studio.css`、`studio-controls.js`；回归入口为 `python tools/check_studio_web.py`。
+
 ## v40 网页更新（2026-10-30）
 
 入口：启动 `serve.ps1` 后打开 **http://localhost:8123/natural35.html**。`index.html` 是历史页面，不是当前 v40 入口。

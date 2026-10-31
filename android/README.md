@@ -4,8 +4,8 @@
 
 ## 安装与构建
 
-- 安装包：`dist/xianyu-native-v1.6.apk`，Android 8.0（API 26）及以上。
-- 包名沿用 `com.zitan.fpga.matrix`，版本号 47，使用原有开发签名，便于覆盖同签名旧版。
+- 安装包：`dist/xianyu-native-v1.7.apk`，Android 8.0（API 26）及以上。
+- 包名沿用 `com.zitan.fpga.matrix`，版本号 48，使用原有开发签名，便于覆盖同签名旧版。
 - 在本机运行 `./build-native.ps1`。也可显式传入 `-SdkRoot` 与 `-JdkPath`。
 - `build-v32.ps1` 现在转到原生构建入口，不再把网页复制进 APK。
 - 首次打开选择「连接乐器」，允许附近设备权限，选择 ATK-BLE02。Android 11 及以下还需要定位权限及系统定位开关。
@@ -18,9 +18,16 @@ keytool -genkeypair -keystore debug.keystore -alias androiddebugkey -storepass a
 ./build-native.ps1 -SdkRoot '你的 Android SDK 目录' -JdkPath '你的 JDK 目录'
 ```
 
-新密钥构建的 APK 不能覆盖原签名应用；需要覆盖安装时使用仓库内已签名的 `dist/xianyu-native-v1.6.apk`，或在本机使用原签名密钥构建。
+新密钥构建的 APK 不能覆盖原签名应用；需要覆盖安装时使用仓库内已签名的 `dist/xianyu-native-v1.7.apk`，或在本机使用原签名密钥构建。
 
 ## 页面与功能
+
+### 1.7 拖动互换键位
+
+演奏页「键位设置」支持长按拖动两个位置互换，亦可依次点击两格；例如把 C6 拖到 C3 后两者对调。拖动自动勾选自定义映射，点击「保存」才写入手机。取消、拖到区域外不会更改已保存键位。保留单格音符指定和恢复顺序；旧映射含重复音符也可继续使用。
+
+编辑页不发送音符，进入或保存时先释放手机门控。实体触摸板仍按固件预设布局；拖动只修改手机触发位置。钢琴／拨弦半音能力仍以板卡回包为准。本版已通过 Android 35 模拟器真实触屏 C6→C3 拖放、点击互换、草稿隔离和原有页面／播放回归，尚未进行真实手机蓝牙测试。
+
 
 ### 1.6 五排固定音高音游
 

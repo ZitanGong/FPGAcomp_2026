@@ -32,8 +32,10 @@ def timing(path):
     hold=slacks('3.1.2 Hold Paths Table','3.1.3 Recovery Paths Table')
     pulse=slacks('3.2 Minimum Pulse Width Table','3.3 Timing Report')
     assert setup and hold and pulse
-    return dict(setup_min_ns=min(map(float,setup)),hold_min_ns=min(map(float,hold)),pulse_min_ns=min(map(float,pulse)),
-                ordinary_data_timing_pass=all(not v.startswith('-') and float(v)>=0 for v in setup+hold+pulse))
+    setup_violations=int(re.search(r'<Numbers of Setup Violated Endpoints>:(\d+)',text).group(1))
+    hold_violations=int(re.search(r'<Numbers of Hold Violated Endpoints>:(\d+)',text).group(1))
+    return dict(setup_violated_endpoints=setup_violations,hold_violated_endpoints=hold_violations,setup_min_ns=min(map(float,setup)),hold_min_ns=min(map(float,hold)),pulse_min_ns=min(map(float,pulse)),
+                ordinary_data_timing_pass=setup_violations==0 and hold_violations==0 and all(not v.startswith('-') and float(v)>=0 for v in setup+hold+pulse))
 
 
 def export_result(directory):

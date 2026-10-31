@@ -1,0 +1,2 @@
+PASS menu/BLE: shared state, signed tuning, real UART CRC/readback, presets, collision arbitration
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1030-touch-menu-controls\sim\tb_menu_ble.sv:47: $finish called at 1241800000 (1ps)

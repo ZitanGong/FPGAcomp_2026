@@ -1,0 +1,19 @@
+PASS FX frontend protocol: bounds, little-endian, CRC, fragmented frames, requested/actual distinction. No browser or hardware claim.
+✔ web\effects-controls.test.cjs (72.719ms)
+PASS reverb web: CRC, fragmented frames, bounds, actual/requested status.
+PASS advanced reverb: decay/damping ranges, independent actual settings, gain capability.
+✔ web\reverb-controls.test.cjs (71.0212ms)
+PASS: judgement windows, countdown, wrong/miss, 35-bit gates, repeated-note release, arrangement, six synchronized charts
+PASS: exact pitch, wrong octave, octave chords and timed key guidance
+PASS: seven-lane octave preview and chord folding; full mode preserves both octaves
+✔ web\rhythm-core.test.cjs (69.9275ms)
+✔ menu capability decodes signed cents and selected note (0.8385ms)
+✔ unknown and malformed tuning frames do not enable writes (0.1152ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.225

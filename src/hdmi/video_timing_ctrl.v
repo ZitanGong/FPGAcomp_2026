@@ -1,7 +1,7 @@
 
 
 module video_timing_ctrl #(
-	
+	parameter OUTPUT_PIPELINE = 0,
 	parameter video_hlength		= 1650,
 	parameter video_vlength		= 750,
 	parameter video_hsync_pol	= 1,
@@ -98,18 +98,26 @@ module video_timing_ctrl #(
 	assign x_int = (h_visible & v_visible) ? (h_pos - t_hvis_begin) : 0;
 	assign y_int = (v_visible) ? (v_pos - t_vvis_begin) : 0;
 	
-	assign video_den = (h_visible & v_visible);
+	wire den_int = (h_visible & v_visible);
 	assign video_line_start = (v_visible & (h_pos == 0)) ? 1'b1 : 1'b0;
 	
 	assign vsync_pos = (v_pos <= t_vsync_end) ? 1'b1 : 1'b0;
 	assign hsync_pos = (h_pos <= t_hsync_end) ? 1'b1 : 1'b0;
 	
-	assign video_vsync = (video_vsync_pol) ? vsync_pos : ~vsync_pos;
-	assign video_hsync = (video_hsync_pol) ? hsync_pos : ~hsync_pos;
+	wire vsync_int = (video_vsync_pol) ? vsync_pos : ~vsync_pos;
+	wire hsync_int = (video_hsync_pol) ? hsync_pos : ~hsync_pos;
 	
 	assign timing_h_pos = h_pos;
 	assign timing_v_pos = v_pos;
-	assign pixel_x = x_int;
-	assign pixel_y = y_int;
+	// Keep coordinates and all output sync signals in the same stage. This
+	// separates counter/range/subtraction logic from the pixel classifiers.
+	generate if(OUTPUT_PIPELINE)begin: REGISTERED
+		(* syn_preserve=1 *) reg[30:0] raster;
+		always @(posedge pixel_clock)
+			if(reset)raster<=0;else raster<={x_int,y_int,vsync_int,hsync_int,den_int};
+		assign {pixel_x,pixel_y,video_vsync,video_hsync,video_den}=raster;
+	end else begin
+		assign {pixel_x,pixel_y,video_vsync,video_hsync,video_den}={x_int,y_int,vsync_int,hsync_int,den_int};
+	end endgenerate
 	
 endmodule

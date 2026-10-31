@@ -1,0 +1,2 @@
+PASS touch menu: navigation, quarantine, limits, note selection, arbitration
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1030-touch-menu-controls\sim\tb_touch_menu.sv:45: $finish called at 2650000 (1ps)

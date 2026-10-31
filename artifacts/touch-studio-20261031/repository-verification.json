@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "fpga_inputs_verified": 181,
+  "rtl_regressions": 17,
+  "web_regressions": 1,
+  "regression_source_files_verified": 230,
+  "external_simulation_library_paths_recorded_not_copied": [
+    "D:/Gowin/Gowin_V1.9.12.03_x64/IDE/simlib/gw5a/prim_sim.v"
+  ],
+  "android_build_and_emulator_proof_verified": true,
+  "bitstream_and_archive_verified": true,
+  "setup_violated_endpoints": 0,
+  "hold_violated_endpoints": 0,
+  "hardware_tested": false
+}

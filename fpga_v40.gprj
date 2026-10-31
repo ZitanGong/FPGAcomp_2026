@@ -5,6 +5,12 @@
     <Version>5</Version>
     <Device name="GW5AST-138B" pn="GW5AST-LV138PG484AC1/I0">gw5ast138b-011</Device>
     <FileList>
+        <File path="src/natural35/touch_menu.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/envelope_plot.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/menu_value.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/touch_menu_hdmi.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural35_note_tuning.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/natural38_tuning_bank.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/natural35_activity.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/short_delay.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/room_reverb.v" type="file.verilog" enable="1"/>
@@ -59,6 +65,7 @@
         <File path="src/touch/mpr121.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_map.v" type="file.verilog" enable="1"/>
         <File path="src/touch/led595.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/keyboard_led42.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_led.v" type="file.verilog" enable="1"/>
         <File path="src/touch/touch_expr.v" type="file.verilog" enable="1"/>
         <File path="src/hdmi/touch_scope_hdmi.v" type="file.verilog" enable="1"/>

@@ -12,14 +12,14 @@ module natural38_piano_bank #(
     parameter integer VPV  = 6,
     parameter SINE_FILE = "rom/piano_sine.hex",
     parameter integer RELEASE_SAMPLES = 31232,
-    parameter TRANSIENT_ENABLE = 1, parameter EXPRESSION=0
+    parameter TRANSIENT_ENABLE = 1, parameter EXPR_VOICES=4, parameter EXPRESSION=0
 )(
     input clk, input rst, input ce,
     input [NVOX-1:0] v_gate,
     input [NVOX-1:0] v_enable,
     input [NVOX*32-1:0] v_fcw,
     output [NVOX*16-1:0] v_pcm,
-    input expression_active,input[23:0]expression_notes
+    input expression_active,input[EXPR_VOICES*6-1:0]expression_notes
 );
 function integer reference_index;input integer n;begin case(n)
 0:reference_index=4;
@@ -186,23 +186,24 @@ default:reference_index=3;endcase end endfunction
         wire[31:0]expression_pitch;
         wire expression_retrigger;
         wire[15:0]expression_seed;
-        if(EXPRESSION && e==0)begin: PHYSICAL_EXPRESSION
-            reg[23:0]notes_q;
-            reg[127:0]pitch_q;
-            reg[3:0]retrigger_q;
+        if(EXPRESSION && e*VPV<EXPR_VOICES)begin: PHYSICAL_EXPRESSION
+            localparam EV=(EXPR_VOICES-e*VPV<VPV)?EXPR_VOICES-e*VPV:VPV;
+            reg[EV*6-1:0]notes_q;
+            reg[EV*32-1:0]pitch_q;
+            reg[EV-1:0]retrigger_q;
             reg active_q;
             integer pn;
             always @(posedge clk)begin
                 if(rst)begin notes_q<=0;pitch_q<=0;retrigger_q<=0;active_q<=0;end
                 else if(ce)begin
-                    notes_q<=expression_notes;pitch_q<=v_fcw[127:0];active_q<=expression_active;
-                    for(pn=0;pn<4;pn=pn+1)retrigger_q[pn]<=v_fcw[pn*32+:32]!=pitch_q[pn*32+:32];
+                    notes_q<=expression_notes[e*VPV*6+:EV*6];pitch_q<=v_fcw[e*VPV*32+:EV*32];active_q<=expression_active;
+                    for(pn=0;pn<EV;pn=pn+1)retrigger_q[pn]<=v_fcw[(e*VPV+pn)*32+:32]!=pitch_q[pn*32+:32];
                 end
             end
-            assign expression_slot=active_q && slot<4;
+            assign expression_slot=active_q && slot<EV;
             assign expression_pitch=pitch_q[slot*32+:32];
             assign expression_retrigger=expression_slot && retrigger_q[slot];
-            wire[5:0]note_id=expression_slot?notes_q[slot*6+:6]:{3'd0,slot};
+            wire[5:0]note_id=expression_slot?notes_q[slot*6+:6]:(e*VPV+slot);
             assign expression_seed=ks_delay(note_id);
             wire[4:0]reference_id=reference_index(note_id);
             reg[207:0]model[0:511] /* synthesis syn_romstyle="block_rom" */;

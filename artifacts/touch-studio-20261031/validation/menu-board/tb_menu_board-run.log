@@ -1,0 +1,3 @@
+WARNING: C:\Users\25364\Desktop\FPGA\FPGAcomp-1030-touch-menu-controls\src\song\song_player.v:22: $readmemh's file name argument (vpiParameter) is not a valid string.
+PASS board menu: actual point pipeline, mute, ADSR/BLE shared state, exit quarantine and resumed performance, song LEDs in all layouts
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1030-touch-menu-controls\sim\tb_menu_board.sv:43: $finish called at 2760539448 (1ps)

@@ -18,6 +18,7 @@ for f in project.findall('FileList/File'):
     assert (root/p).is_file() and f.attrib['enable']=='1'
     assert f.attrib['type']=='file.'+('verilog' if p.endswith('.v') else p.rsplit('.',1)[1])
 cfg=json.loads((root/'impl/fpga_v40_process_config.json').read_text())
+from rebuild_touch_menu_release import PHYSICAL_OPTIONS
 mapping={'top_module':('TopModule','top_natural35_board'),
  'output_base_name':('OUTPUT_BASE_NAME','synth_natural35_v40'),
  'place_option':('Place_Option','4'),'route_option':('Route_Option','0'),
@@ -28,8 +29,9 @@ for opt,key,value in [('use_cpu_as_gpio','CPU',True),('use_sspi_as_gpio','SSPI',
  ('gen_text_timing_rpt','Generate_Plain_Text_Timing_Report',True),
  ]:
     assert f'set_option -{opt} {int(value)}' in tcl and cfg[key] is value
-replicate=re.search(r'^set_option -replicate_resources ([01])$',tcl,re.M)
-assert replicate and cfg['Replicate_Resources'] is bool(int(replicate.group(1)))
+assert cfg['Place_Option']==str(PHYSICAL_OPTIONS['place'])
+assert cfg['Route_Option']==str(PHYSICAL_OPTIONS['route'])
+assert cfg['Replicate_Resources'] is bool(PHYSICAL_OPTIONS['replicate'])
 assert cfg['Verilog_Standard']=='Vlg_Std_2001' and 'set_option -verilog_std v2001' in tcl
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--manifest',type=Path,help='Compare GUI inputs with this synthesis/build manifest')
@@ -38,7 +40,8 @@ args=parser.parse_args()
 if args.structure_only:
     print(f'PASS GUI project structure: {len(actual)} files, relative paths, device/top/options; no build hashes checked.')
     raise SystemExit(0)
-current=root/'artifacts/reverb-precision-organ-20261027/validation.json'
+current=root/'artifacts/touch-studio-20261031/build-result.json'
+if not current.is_file():current=root/'artifacts/reverb-precision-organ-20261027/validation.json'
 if not current.is_file():current=root/'artifacts/reverb-controls-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/organ-rub-20261026/validation.json'
 if not current.is_file():current=root/'artifacts/waveform-20261026/validation.json'

@@ -3,7 +3,7 @@ module natural35_synth #(
     parameter FILE = "rom/timbres4.hex",
     parameter NOTES = "rom/natural35_fcw.hex",
     parameter SHIFT = 5, parameter GAIN=1, parameter VEL_EN=0, parameter WAVE_COMPACT=0,
-    parameter EXTRA_EN=0, parameter FCW_WRITABLE=21, parameter PIANO_FIXED_FCW=0,parameter WAVE_SHARED=1, parameter EXPRESSION=0
+    parameter EXTRA_EN=0, parameter FCW_WRITABLE=21, parameter PIANO_FIXED_FCW=0,parameter WAVE_SHARED=1, parameter EXPR_VOICES=4, parameter EXPRESSION=0, parameter NOTE_TUNING=0
 )(
     input clk, input rst, input ce, input [34:0] keys,
     input [1:0] timbre, input [2:0] volume,
@@ -13,7 +13,7 @@ module natural35_synth #(
     input [15:0] s_lv, input [15:0] r_n,
     output signed [15:0] pcm, output valid, output clip,
     input[2:0]extra_gate,input [279:0] key_vel,output[34:0]recent_activity,
-    input expression_active,input[127:0]expression_fcw,input[23:0]expression_notes,input[23:0]expression_chromatic
+    input expression_active,input[EXPR_VOICES*32-1:0]expression_fcw,input[EXPR_VOICES*6-1:0]expression_notes,input[EXPR_VOICES*6-1:0]expression_chromatic, input[314:0]note_offsets,input[15:0]note_revision
 );
     // A source switch used to select a separate engine. Clear this shared
     // voice pool at that boundary so a releasing voice cannot jump to the
@@ -72,7 +72,11 @@ module natural35_synth #(
     end endgenerate
     wire[1215:0]tuned;wire bend_busy;
     generate if(FCW_WRITABLE==0)begin: SHARED_BEND
-      natural38_bend_bank bend_bank(clk,synth_rst,ce,pitch_bend,tuned,bend_busy);
+      if(NOTE_TUNING)begin: PER_NOTE
+        natural38_tuning_bank bend_bank(clk,synth_rst,ce,pitch_bend,tuned,bend_busy,note_offsets,note_revision);
+      end else begin: GLOBAL
+        natural38_bend_bank bend_bank(clk,synth_rst,ce,pitch_bend,tuned,bend_busy);
+      end
     end else begin assign tuned=0;assign bend_busy=0;end endgenerate
     wire [34:0] vv;
     initial $readmemh(NOTES,init_fcw);
@@ -248,10 +252,10 @@ default:ks_blend=13'd2048;endcase end endfunction
     // piano_modal instances (see src/synth/piano_bank.v).
     wire [42*16-1:0] piano_pcm;
     wire [42*32-1:0] piano_fcw;
-    wire[327:0]physical_params;
-    wire[23:0]physical_notes;
+    wire[EXPR_VOICES*82-1:0]physical_params;
+    wire[EXPR_VOICES*6-1:0]physical_notes;
     genvar ep;
-    generate for(ep=0;ep<4;ep=ep+1)begin: PHYSICAL_PARAMS
+    generate for(ep=0;ep<EXPR_VOICES;ep=ep+1)begin: PHYSICAL_PARAMS
         if(EXPRESSION)begin
             reg[81:0]params[0:63] /* synthesis syn_romstyle="block_rom" */;
             reg[81:0]q;
@@ -271,12 +275,12 @@ default:ks_blend=13'd2048;endcase end endfunction
         // Continuous performance is restricted to sine/organ. The touch build
         // must not route the new mutable pitch bus through the modal piano;
         // its physical-key parameter bank remains tuned to its original key.
-        if(EXPRESSION && pg<4)begin
+        if(EXPRESSION && pg<EXPR_VOICES)begin
             assign piano_fcw[pg*32+:32]=expression_active ? physical_params[pg*82+50+:32] :
                 (PIANO_FIXED_FCW ? init_fcw[pg] : fcw[pg]);
         end else assign piano_fcw[pg*32 +: 32] = PIANO_FIXED_FCW ? init_fcw[pg] : fcw[pg];
     end endgenerate
-    natural38_piano_bank #(.EXPRESSION(EXPRESSION)) u_piano_bank(
+    natural38_piano_bank #(.EXPR_VOICES(EXPR_VOICES),.EXPRESSION(EXPRESSION)) u_piano_bank(
         .clk(clk),.rst(synth_rst),.ce(ce),
         .v_gate({4'd0,EXTRA_EN?extra_gate:3'd0,keys}),
         .v_enable({4'd0,{3{EXTRA_EN && timbre==2'd3}},{35{timbre==2'd3}}}),
@@ -302,17 +306,25 @@ default:ks_blend=13'd2048;endcase end endfunction
         wire[31:0]voice_fcw;
         wire[15:0]expression_gain;
         wire[43:0]pluck_params;
-        if(EXPRESSION && g<4)begin: CONTINUOUS_PITCH
+        if(EXPRESSION && g<EXPR_VOICES)begin: CONTINUOUS_PITCH
             assign voice_fcw=expression_active ? (timbre[1]?physical_params[g*82+50+:32]:expression_fcw[g*32+:32]) :
                 (FCW_WRITABLE==0?tuned[g*32+:32]:fcw[g]);
-            assign expression_gain=note_gain(timbre[1]?physical_notes[g*6+:6]:expression_notes[g*6+:6]);
+            if(NOTE_TUNING)begin: GAIN_STAGE
+                (* syn_preserve=1 *) reg[5:0]note_q;
+                (* syn_preserve=1 *) reg[15:0]gain_q;
+                always @(posedge clk)begin
+                    note_q<=timbre[1]?physical_notes[g*6+:6]:expression_notes[g*6+:6];
+                    gain_q<=note_gain(note_q);
+                end
+                assign expression_gain=gain_q;
+            end else assign expression_gain=note_gain(timbre[1]?physical_notes[g*6+:6]:expression_notes[g*6+:6]);
             assign pluck_params=physical_params[g*82+6+:44];
         end else begin
             assign voice_fcw=FCW_WRITABLE==0?tuned[g*32+:32]:fcw[g];
             assign expression_gain=note_gain(g);
             assign pluck_params=0;
         end
-        natural35_voice #(.EXPRESSION_GAIN(EXPRESSION && g<4),.EXTERNAL_WAVE(WAVE_SHARED && g<34),.ENV_CFG_REGISTERED(1),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
+        natural35_voice #(.CONTROL_PIPELINE(NOTE_TUNING),.EXPRESSION_GAIN(EXPRESSION && g<EXPR_VOICES),.EXTERNAL_WAVE(WAVE_SHARED && g<34),.ENV_CFG_REGISTERED(1),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
                 .KS_DELAY(ks_delay(g)),.KS_BLEND(ks_blend(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
             .clk(clk),.rst(synth_rst),.ce(ce),.gate(keys[g]),
@@ -326,7 +338,7 @@ default:ks_blend=13'd2048;endcase end endfunction
     natural35_activity u_activity(.clk(clk),.rst(synth_rst),.valid(vv[0]),.samples(voices),.volume(volume),.active(recent_activity));
     wire[47:0]extra_samples;wire extra_fault;
     generate if(EXTRA_EN)begin: score_voices
-      natural35_extra_synth #(.WAVE_SHARED(WAVE_SHARED),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.EXTERNAL_PIANO(1),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(1),.WAVE_COMPACT(WAVE_COMPACT)) extra(
+      natural35_extra_synth #(.CONTROL_PIPELINE(NOTE_TUNING),.WAVE_SHARED(WAVE_SHARED),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(FCW_WRITABLE==0),.EXTERNAL_PIANO(1),.FCW_WRITABLE(0),.PIANO_FIXED_FCW(1),.WAVE_COMPACT(WAVE_COMPACT)) extra(
        .clk(clk),.rst(synth_rst),.ce(ce),.keys(extra_gate),.timbre(timbre),.volume(volume),.pitch_bend(pitch_bend),
        .cfg_we(1'b0),.cfg_idx(5'd0),.cfg_fcw(32'd0),.a_n(a_n),.d_n(d_n),.s_lv(s_lv),.r_n(r_n),
        .physical_adsr(physical_adsr),.tuned_fcw(tuned[35*32+:96]),.external_piano(piano_pcm[35*16+:48]),.samples(extra_samples),.sample_valid(),.clip(extra_fault),.key_vel({3{8'd128}}));

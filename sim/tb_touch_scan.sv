@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module tb_touch_scan #(parameter CLK_HZ=4000000, BUS_HZ=100000);
+module tb_touch_scan #(parameter CLK_HZ=4000000, BUS_HZ=100000, FILM=0);
     reg clk=0, rst=1;
     always #(500000000.0/CLK_HZ) clk=~clk;
     tri1 [2:0] scl,sda;
@@ -16,6 +16,7 @@ module tb_touch_scan #(parameter CLK_HZ=4000000, BUS_HZ=100000);
     genvar b,c;
     generate for(b=0;b<3;b=b+1) begin: buses
         mpr121_bus_scan #(.CLK_HZ(CLK_HZ),.BUS_HZ(BUS_HZ),
+            .TOUCH_THRESHOLD(FILM ? 7 : 12),.RELEASE_THRESHOLD(FILM ? 4 : 6),
             .BOOT_N(10),.RESET_N(5),.SETTLE_N(20),.RETRY_N(CLK_HZ/200)) dut(
             .clk(clk),.rst(rst),.scl(scl[b]),.sda(sda[b]),
             .delta(delta[b*288 +: 288]),.oor(oor[b*36 +: 36]),
@@ -23,8 +24,19 @@ module tb_touch_scan #(parameter CLK_HZ=4000000, BUS_HZ=100000);
         for(c=0;c<3;c=c+1) begin: chips
             mpr_model #(.ADDR(7'h5a+c)) slave(.scl(scl[b]),.sda(sda[b]),.present(present[b*3+c]));
             integer e, f;
+            integer threshold_e;
+            // Inspect the actual I2C slave registers, after initialization and
+            // every recovery that reconfigures a sensor. Covers 108 electrodes.
+            always @(posedge ready[b*3+c]) begin
+                for(threshold_e=0;threshold_e<12;threshold_e=threshold_e+1) begin
+                    if(slave.mem[8'h41+threshold_e*2] !== (FILM ? 8'd7 : 8'd12))
+                        $fatal(1,"touch threshold bus=%0d chip=%0d electrode=%0d",b,c,threshold_e);
+                    if(slave.mem[8'h42+threshold_e*2] !== (FILM ? 8'd4 : 8'd6))
+                        $fatal(1,"release threshold bus=%0d chip=%0d electrode=%0d",b,c,threshold_e);
+                end
+            end
             // Sensor outputs change independently of I2C control registers.
-            always @(negedge clk) if(slave.mem[8'h5e]==8'h8f) begin
+            always @(slave.mem[8'h5e] or inject_oc[b*3+c] or inject_bad[b*3+c]) if(slave.mem[8'h5e]==8'h8f) begin
                 slave.mem[0]=8'hff;
                 slave.mem[1]=inject_oc[b*3+c] ? 8'h80 : 8'h0f;
                 slave.mem[2]=8'h04; slave.mem[3]=0;
@@ -89,7 +101,7 @@ module tb_touch_scan #(parameter CLK_HZ=4000000, BUS_HZ=100000);
         hold_scl[1]=1; wait(fault[3]);
         #20000000; if((ready & 9'h1c7)!==9'h1c7) $fatal(1,"stuck bus blocked other buses");
         hold_scl[1]=0; wait(ready==9'h1ff); #10000; check();
-        $display("PASS nine-chip scan: multi-touch, transient/persistent NACK, corrupt data, ECR loss, confirmed OVCF, stuck SCL and isolated recovery");
+        $display("PASS nine-chip scan FILM=%0d: 108 electrode thresholds, multi-touch, transient/persistent NACK, corrupt data, ECR loss, confirmed OVCF, stuck SCL and isolated recovery",FILM);
         $finish;
     end
     initial begin #1000000000; $fatal(1,"scan timeout ready=%h fault=%h reason=%h step=%0d state=%0d",ready,fault,reason,buses[0].dut.step,buses[0].dut.state); end

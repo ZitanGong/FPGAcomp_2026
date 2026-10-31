@@ -1,0 +1,2 @@
+PASS HDMI menu: 1843200 known pixels, eight-stage region alignment
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1030-touch-menu-controls\sim\tb_menu_hdmi.sv:22: $finish called at 18432246000 (1ps)

@@ -1,5 +1,5 @@
 module natural35_extra_synth #(
-    parameter OUTER_ADSR=0,parameter EXTERNAL_BEND=0,
+    parameter OUTER_ADSR=0,parameter EXTERNAL_BEND=0,parameter CONTROL_PIPELINE=0,
     parameter FILE = "rom/timbres4.hex",
     parameter NOTES = "rom/natural35_extra_fcw.hex",
     parameter SHIFT = 5, parameter GAIN=1, parameter VEL_EN=0, parameter WAVE_COMPACT=0,
@@ -186,7 +186,7 @@ default:ks_blend=13'd2048;endcase end endfunction
     end endgenerate
     genvar g;
     generate for(g=0;g<3;g=g+1) begin: V
-        natural35_voice #(.EXTERNAL_WAVE(WAVE_SHARED && g<2),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(EXTERNAL_BEND),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
+        natural35_voice #(.CONTROL_PIPELINE(CONTROL_PIPELINE),.EXTERNAL_WAVE(WAVE_SHARED && g<2),.OUTER_ADSR(OUTER_ADSR),.EXTERNAL_BEND(EXTERNAL_BEND),.FILE(FILE),.PIANO_FILE(piano_file(g)),.NOTE_GAIN(note_gain(g)),.WAVE_COMPACT(WAVE_COMPACT),
                 .KS_DELAY(ks_delay(g)),.KS_BLEND(ks_blend(g)),.KS_LOSS_SHIFT(ks_loss_shift(g)),
                 .KS_NOTE_GAIN(ks_note_gain(g))) u_voice(
             .clk(clk),.rst(rst),.ce(ce),.gate(keys[g]),

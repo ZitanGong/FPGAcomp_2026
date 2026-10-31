@@ -71,7 +71,7 @@
     "RECONFIG_N": false,
     "ROM_Style": "Auto",
     "Ram_RW_Check": false,
-    "Replicate_Resources": false,
+    "Replicate_Resources": true,
     "Report_Auto-Placed_Io_Information": false,
     "Route_Maxfan": "25",
     "Route_Option": "0",
