@@ -32,7 +32,7 @@ def main():
  assert set(board)=={'tb_ten_touch','tb_menu_board','tb_ten_semitones'}
  for record in board.values():check(record)
  film=json.loads((ROOT/'sim_out/film-led/result.json').read_text())
- assert set(film)=={'tb_film_frontend','tb_touch_velocity_tracks','tb_keyboard_led42','tb_voice_control_pipeline','tb_video_timing_pipeline','tb_rub_pipeline','tb_delay_controls_pipeline'}
+ assert set(film)=={'tb_audio_prefetch','tb_film_frontend','tb_touch_velocity_tracks','tb_keyboard_led42','tb_voice_control_pipeline','tb_video_timing_pipeline','tb_rub_pipeline','tb_delay_controls_pipeline'}
  for record in film.values():check(record)
  sensor=json.loads((ROOT/'sim_out/mpr-film/result.json').read_text())
  assert set(sensor)=={'tb_touch_scan_film0','tb_touch_scan_film1'}
@@ -59,7 +59,7 @@ def main():
   files.add(previous)
  for folder in ['src','rom','constraints','web','sim','docs']:
   files.update(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
- for name in ['README.md','fpga_v40.gprj','impl/fpga_v40_process_config.json','build_natural35.tcl','android/assets/rhythm-library.json']:
+ for name in ['README.md','CHANGELOG.md','fpga_v40.gprj','impl/fpga_v40_process_config.json','build_natural35.tcl','android/assets/rhythm-library.json']:
   files.add(ROOT/name)
  for folder in ['src','res','tests','tools','scores','assets']:
   files.update(p for p in (ROOT/'android'/folder).rglob('*') if p.is_file())
@@ -68,6 +68,7 @@ def main():
  for name in ['build_touch_menu.py','rebuild_touch_menu_release.py','build_natural35.py','build_touch_performance_pnr.py','gen_touch_menu.py','report_touch_menu.py','package_touch_menu.py','check_touch_menu.py','check_menu_board.py','check_menu_hdmi.py','check_film_led.py','check_ten_touch.py','check_studio_web.py']:
   files.add(ROOT/'tools'/name)
  files.add(ROOT/'tools/check_mpr_film.py')
+ for name in ['check_gui_project.py','diagnose_ble_windows.py','summarize_ble_hci.py','make_web_ble_fixture.py']:files.add(ROOT/'tools'/name)
  for folder in ['touch-menu','menu-board','studio-web','film-led','mpr-film']:
   files.update(p for p in (ROOT/'sim_out'/folder).iterdir() if p.suffix in ['.json','.log','.png'])
  for name in ['build-result.json','summary.json']:

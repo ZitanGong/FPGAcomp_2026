@@ -7,7 +7,7 @@ wire[1:0]page;wire[2:0]cat,item;wire[5:0]note;wire[9:0]x,y;
 touch_menu dut(.clk(clk),.rst(rst),.update(update),.points(points),.cfg_ready(ready),.cfg_valid(valid),
  .cfg_cmd(cmd),.cfg_value(value),.cfg_note(),.page(page),.category(cat),.item(item),.note(note),.blocked(blocked),
  .a_n(16'd256),.d_n(16'd5127),.s_lv(16'd32768),.r_n(16'd10254),.cursor_x(x),.cursor_y(y),.selected_cmd(sel),.edit_value(edit_value));
-integer writes=0;reg[7:0]last_cmd;reg[15:0]last_value;
+integer writes=0,c,t,n,cols,rows;reg[7:0]last_cmd;reg[15:0]last_value;
 always @(posedge clk)if(valid && ready)begin writes<=writes+1;last_cmd<=cmd;last_value<=value;end
 task point(input integer px,py);begin
  @(negedge clk);points=0;points[20:0]={1'b1,10'(px),10'(py)};update=1;
@@ -42,7 +42,35 @@ initial begin
  // Multi-touch cannot enter or operate menus.
  @(negedge clk);points[20:0]={1'b1,10'd950,10'd550};points[41:21]={1'b1,10'd100,10'd100};update=1;
  @(negedge clk);update=0;repeat(3)@(negedge clk);if(page!=0)$fatal(1,"multi-touch entered menu");
- lift();$display("PASS touch menu: navigation, quarantine, limits, note selection, arbitration");$finish;
+ lift();
+ // Independent display-space fixtures. All card centres map to their labels;
+ // the gutters and header title cannot silently choose another parameter.
+ tap(950,550);
+ tap(256,350);if(page!=1)$fatal(1,"column gutter accepted");
+ tap(100,240);if(page!=1)$fatal(1,"row gutter accepted");
+ tap(100,470);if(page!=1)$fatal(1,"title accepted");
+ for(c=0;c<6;c=c+1)begin
+  tap((c%4)*256+128,575-(c<4?232:440));
+  if(page!=2 || cat!=c)$fatal(1,"category centre %d",c);
+  cols=c==0?3:c==1?6:c==2?3:c==3?8:c==4?2:7;
+  for(t=0;t<cols;t=t+1)begin
+   tap((t%4)*256+128,575-(t<4?232:440));
+   if(page!=3 || item!=t)$fatal(1,"item centre %d/%d",c,t);
+   if(c==2 && t==0)begin
+    for(n=0;n<35;n=n+1)begin
+     tap(80+(n%7)*144,575-(196+(4-n/7)*72));
+     if(note!=n)$fatal(1,"note label centre %d got %d",n,note);
+    end
+   end
+   if(c==1 && t==0)begin
+    point(640,79);if(last_cmd!=8'h26 || last_value!=0)$fatal(1,"sustain handle bottom");
+    point(640,334);if(last_value!=65535)$fatal(1,"sustain handle top");lift();
+   end
+   tap(40,550);
+  end
+  tap(40,550);
+ end
+ $display("PASS touch menu: 6 categories, 29 items, 35 note centres, gutters, sustain geometry, quarantine and arbitration");$finish;
 end
 initial begin #1000000;$fatal(1,"timeout");end
 endmodule

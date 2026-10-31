@@ -35,13 +35,13 @@
    <small>新固件湿声返回增益为旧版的4倍，建议从15%～25%开始；干声持续保留。时长按标准阻尼标定，实际听感随音色与阻尼变化，单声道输出。较大混响量可能限幅。修改后点击应用。</small>`;
   document.querySelector('main').append(panel);
   $('rvDecay').value='2';$('rvDamping').value='1';
-  const usable=()=>ctx.linked()&&!ctx.mock()&&actual&&Date.now()-lastRx<=3000;
-  const advanced=()=>usable()&&extra&&Date.now()-lastExtra<=3000;
+  const usable=()=>ctx.linked()&&!ctx.mock()&&actual;
+  const advanced=()=>usable()&&extra;
   function draw(){
    $('rvValue').textContent=$('rvWet').value+'%';
    for(const id of ['rvApply','rvOff','rvSync'])$(id).disabled=!usable();
    for(const id of ['rvDecay','rvDamping'])$(id).disabled=!advanced();
-   $('rvStatus').textContent=!ctx.linked()?'未连接：仅编辑设置。':ctx.mock()?'模拟模式：未连接混响硬件。':!actual?'等待板卡混响能力回读；需要配套新固件。':!usable()?'回读超时，请检查连接。':pending?'已发送，等待板卡确认。':dirty?'设置尚未应用。':'已同步板卡设置。';
+   $('rvStatus').textContent=!ctx.linked()?'未连接：仅编辑设置。':ctx.mock()?'模拟模式：未连接混响硬件。':!actual?'等待板卡混响能力回读；需要配套新固件。':(Date.now()-lastRx>3000 || extra&&Date.now()-lastExtra>3000)?'混响状态回读延迟；仍可发送设置，等待板卡确认。':pending?'已发送，等待板卡确认。':dirty?'设置尚未应用。':'已同步板卡设置。';
   }
   function sync(){if(!actual)return;$('rvEnable').checked=actual.enabled;$('rvWet').value=Math.round(actual.wet*100/32768);if(extra){$('rvDecay').value=extra.decay;$('rvDamping').value=extra.damping;}dirty=false;draw();}
   function confirm(){if(pending&&actual&&Object.entries(pending).every(([k,v])=>k==='decay'?extra?.actualDecay===v:k==='damping'?extra?.actualDamping===v:actual[k]===v)){pending=null;sync();}else if(!pending&&!dirty)sync();}

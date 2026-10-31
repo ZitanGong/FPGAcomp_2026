@@ -30,11 +30,11 @@
    $('fx'+id).oninput=()=>{dirty=true;$('fxPreset').value='';draw();};
    $('fx'+id).dataset.unit=unit;
   }
-  const usable=()=>ctx.linked()&&!ctx.mock()&&actual&&!expired;
+  const usable=()=>ctx.linked()&&!ctx.mock()&&actual;
   function draw(){
    for(const id of ['Delay','Feedback','Wet'])$('fx'+id+'Value').textContent=$('fx'+id).value+' '+$('fx'+id).dataset.unit;
    for(const id of ['fxApply','fxOff','fxSync'])$(id).disabled=!usable();
-   $('fxStatus').textContent=!ctx.linked()?'未连接：仅编辑草稿。':ctx.mock()?'模拟模式不提供效果器硬件回读，发送已禁用。':!actual?'等待 v38 效果协议 0x87；旧固件不能使用此面板。':expired?'效果回读已超过3秒未更新，发送暂时禁用。':pending?(Date.now()-stamp>3000?'参数尚未得到匹配回读，请检查连接或重新应用。':'指令已排队，等待匹配的板卡回读。'):dirty?'草稿尚未应用；下方显示实际板卡状态。':'已同步板卡效果状态。';
+   $('fxStatus').textContent=!ctx.linked()?'未连接：仅编辑草稿。':ctx.mock()?'模拟模式不提供效果器硬件回读，发送已禁用。':!actual?'等待 v38 效果协议 0x87；旧固件不能使用此面板。':expired?'效果状态回读延迟；仍可发送设置，等待板卡确认。':pending?(Date.now()-stamp>3000?'参数尚未得到匹配回读，请检查连接或重新应用。':'指令已排队，等待匹配的板卡回读。'):dirty?'草稿尚未应用；下方显示实际板卡状态。':'已同步板卡效果状态。';
   }
   function sync(){if(!actual)return;$('fxPreset').value='';$('fxMode').value=actual.mode;$('fxDelay').value=actual.delay/FS*1000;$('fxFeedback').value=actual.feedback/32768*100;$('fxWet').value=actual.wet/32768*100;dirty=false;draw();}
   $('fxMode').onchange=()=>{dirty=true;draw();};

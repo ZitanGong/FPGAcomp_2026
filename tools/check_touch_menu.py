@@ -9,7 +9,7 @@ results={}
 for name,modules in tests.items():
  files=[ROOT/'src/natural35'/f'{m}.v' for m in modules]+[ROOT/'sim'/f'{name}.sv']
  if name=='tb_menu_ble':files += [ROOT/'src/uart/uart_rx.v',ROOT/'src/uart/uart_tx.v']
- tracked=files+list((ROOT/'rom').glob('*.hex'))+[Path(__file__)];sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+ tracked=files+list((ROOT/'rom').glob('*.hex'))+[ROOT/'src/natural35/touch_menu_layout.vh',Path(__file__)];sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
  frozen={str(p.relative_to(ROOT)):sha(p) for p in tracked}
  subprocess.run([str(BIN/'iverilog.exe'),'-g2012','-s',name,'-o',str(OUT/f'{name}.vvp'),*map(str,files)],cwd=ROOT,check=True)
  r=subprocess.run([str(BIN/'vvp.exe'),str(OUT/f'{name}.vvp')],cwd=ROOT,text=True,capture_output=True)

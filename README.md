@@ -11,6 +11,12 @@
 | Android 1.7 | [xianyu-native-v1.7.apk](android/dist/xianyu-native-v1.7.apk) |
 | 时序、资源与交付哈希 | [交付索引](artifacts/touch-studio-20261031/README.md) |
 
+## 41.2 当前开发状态
+
+源码已更新为中文 HDMI 卡片、统一触摸坐标及网页播放修正。新版像素检查和音频等价回归通过；首轮物理构建 setup −1.006 ns，未合格，正在对坐标、混音选择及钢琴模型地址长路径优化后重建。**上方下载表是上一版合格交付，不包含本次 41.2 菜单。** 新版合格位流完成后另行归档。
+
+电脑 BLE 已由 Windows 原生只接收测试复现约 43 秒断线，HCI 原因码为 **0x22：LL 应答超时**，当前尚未解决。详见[诊断证据](docs/BLE-DIAGNOSTICS.md)。网页误暂停修正不等于修复底层蓝牙。
+
 ## 打开工程
 
 - 开发板：Tang Mega 138K NEO；器件：GW5AST-LV138PG484AC1/I0。
@@ -23,13 +29,13 @@
 
 分步复现：先执行 `python tools/build_touch_menu.py --syn-only`，再运行 `python tools/try_touch_menu_physical.py --place 4 --route 0 --replicate 1`。脚本核对综合网表和源码记录后才开始布局布线，结果写入独立的 `sim_out/physical-final-时间戳/pnr-result.json`。仅当 `qualified` 为 true 时，使用 `python tools/try_touch_menu_physical.py --adopt 对应的pnr-result.json路径` 导出到工程，再运行报告和打包脚本；导出前会备份原位流和报告。
 
-交付检查：setup +0.046 ns，hold +0.152 ns，脉宽 +3.879 ns；建立／保持时序违规端点均为 0。17 项 RTL 回归、网页回归和 Android 模拟器回归通过。最终资源：Logic 109931，Register 57488，CLS 65057，BSRAM 320，DSP 178；完整摘要位于 [summary.json](artifacts/touch-studio-20261031/summary.json)。
+上一版交付检查：setup +0.046 ns，hold +0.152 ns，脉宽 +3.879 ns；建立／保持时序违规端点均为 0。17 项 RTL 回归、网页回归和 Android 模拟器回归通过。最终资源：Logic 109931，Register 57488，CLS 65057，BSRAM 320，DSP 178；完整摘要位于 [summary.json](artifacts/touch-studio-20261031/summary.json)。
 
-不运行高云构建即可检查工程文件、物理选项与 181 个构建输入哈希：`python tools/check_gui_project.py`。`impl/` 和 `sim_out/` 是忽略的本机构建目录；原始交付 ZIP 保留完整输出、综合网表和原始测试记录。
+当前源码结构检查：`python tools/check_gui_project.py --structure-only`；完成新版构建后可用 `--manifest sim_out/touch-menu-build/build-result.json` 核对输入哈希。`impl/` 和 `sim_out/` 是忽略的本机构建目录；原始交付 ZIP 保留完整输出、综合网表和原始测试记录。
 
 ## 打开网页
 
-在本目录运行 `python -m http.server 8137 --bind 127.0.0.1 --directory web`，打开 http://127.0.0.1:8137/natural35.html。设备页可以选择模拟预览；模拟模式不发声。实际 BLE 连接使用支持 Web Bluetooth 的浏览器。
+在本目录运行 `python -m http.server 8138 --bind 127.0.0.1 --directory web`，打开 http://127.0.0.1:8138/natural35.html。设备页可以选择模拟预览；模拟模式不发声。实际 BLE 连接使用支持 Web Bluetooth 的浏览器。
 
 Android 原生版在 `android/dist/xianyu-native-v1.7.apk`。演奏页进入「键位设置」，长按拖动两格互换；也可以依次点选两格。取消保留原布局，保存后启用新映射。此功能改变手机音垫，不改变实体传感器的位置映射。
 

@@ -12,6 +12,7 @@ module touch_menu(
  output reg[7:0]selected_cmd,
  output reg[15:0]edit_value
 );
+ `include "src/natural35/touch_menu_layout.vh"
  reg held,quarantine; reg[2:0]handle;
  reg[3:0]count_raw;reg[20:0]point_raw;integer i;
  always @* begin
@@ -24,9 +25,9 @@ module touch_menu(
   else begin update_q<=update;if(update)begin count<=count_raw;point<=point_raw;end end
  end
  wire[9:0]x=point[19:10],y=point[9:0];
- wire[2:0]tile={y<256,x[9:8]};
- wire valid_tile=category==0?tile<3:category==1?tile<6:category==2?tile<3:
-   category==3?1'b1:category==4?tile<2:tile<7;
+ wire[9:0]view_y=10'd575-y;
+ wire[2:0]tile=menu_tile(x,view_y);
+ wire valid_tile=menu_card(x,view_y) && tile<menu_count(page,category);
  wire fresh=!held && count==1;
  wire[9:0]sx=x<64?0:x>959?895:x-64;
  // 10-bit x maps exactly to full 16-bit endpoint, no general divider.
@@ -35,8 +36,7 @@ module touch_menu(
  wire signed[15:0]cents=$signed({1'b0,cents_scaled[18:10]})-16'sd200;
  wire[23:0]delay_scaled=x*14'd12816;
  wire[24:0]feedback_scaled=x*15'd24576;
- wire[12:0]note_row=y*3'd5,note_col=x*3'd7;
- wire[9:0]sustain_position=y-10'd80;
+ wire[9:0]sustain_position=y-10'd79;
  wire[21:0]bend_down=(10'd512-x)*12'd3575;
  wire[21:0]bend_up=(x-10'd512)*12'd4013;
  assign blocked=page!=0 || quarantine;
@@ -57,7 +57,7 @@ module touch_menu(
      case(pick)
       0:begin command=8'h24;value=x>=255?16'hffff:{x[7:0],x[7:0]};end
       1:begin command=8'h25;value=x<=256?0:x>=511?16'hffff:{x[7:0],x[7:0]};end
-      2:begin command=8'h26;value=y<=80?0:y>=335?16'hffff:{sustain_position[7:0],sustain_position[7:0]};end
+      2:begin command=8'h26;value=y<=79?0:y>=334?16'hffff:{sustain_position[7:0],sustain_position[7:0]};end
       default:begin command=8'h27;value=x<=768?0:{x[7:0],x[7:0]};end
      endcase
     end else if(item<5)begin command=8'h23+item;value=linear;end
@@ -105,15 +105,15 @@ module touch_menu(
       if(x>=896)begin page<=0;quarantine<=1;end
       else if(x<128)begin page<=page-1'b1;quarantine<=1;end
      end else if(!quarantine && y<480)begin
-      if(page==1 && fresh && tile<6)begin category<=tile;page<=2;quarantine<=1;end
+      if(page==1 && fresh && valid_tile)begin category<=tile;page<=2;quarantine<=1;end
       else if(page==2 && fresh && valid_tile)begin
        item<=tile;page<=3;quarantine<=1;
        if(category==5 && (!cfg_valid || cfg_ready))begin cfg_valid<=1;cfg_cmd<=8'h31;cfg_value<=tile;end
       end
-      else if(page==3)begin
+      else if(page==3 && view_y>=160 && view_y<528)begin
        if(category==2 && item==0)begin
         // 7 columns x 5 rows, C2 at the near left corner.
-        note<=note_row[12:9]*6'd7+note_col[12:10];
+        if(menu_note_hit(x,view_y))note<=menu_note_row(view_y)*6'd7+menu_note_col(x);
        end else if((!cfg_valid || cfg_ready) && command!=0)begin
         cfg_valid<=1;cfg_cmd<=command;cfg_value<=value;
         selected_cmd<=command;edit_value<=value;handle<=pick;

@@ -1,39 +1,44 @@
-"""Deterministic fonts, menu labels and equal-tempered cents lookup."""
+"""Build compact Chinese/ASCII glyph ROMs, without a framebuffer.
+
+Uses installed Microsoft YaHei. Committed ROMs make synthesis independent of
+Pillow and the font installation; the font itself is not redistributed.
+"""
 from pathlib import Path
-import math
+import math,json,hashlib
+from PIL import Image,ImageFont,ImageDraw
 ROOT=Path(__file__).resolve().parents[1]
-FONT={
-'A':'0E11111F111111','B':'1E11111E11111E','C':'0F10101010100F','D':'1E11111111111E',
-'E':'1F10101E10101F','F':'1F10101E101010','G':'0F10101711110F','H':'1111111F111111',
-'I':'0E04040404040E','J':'0702020212120C','K':'11121418141211','L':'1010101010101F',
-'M':'111B1515111111','N':'11191513111111','O':'0E11111111110E','P':'1E11111E101010',
-'Q':'0E11111115120D','R':'1E11111E141211','S':'0F10100E01011E','T':'1F040404040404',
-'U':'1111111111110E','V':'11111111110A04','W':'11111115151B11','X':'11110A040A1111',
-'Y':'11110A04040404','Z':'1F01020408101F','0':'0E11131519110E','1':'040C040404040E',
-'2':'0E11010204081F','3':'1E01010E01011E','4':'02060A121F0202','5':'1F10101E01011E',
-'6':'0E10101E11110E','7':'1F010204040404','8':'0E11110E11110E','9':'0E11110F01010E',
-'-':'0000001F000000','+':'0004041F040400','/':'01010204081010',':':'00040400040400',
-'.':'00000000000C0C','<':'02040810080402','>':'08040201020408','=':'00001F001F0000','%':'19190204081313'}
-glyph=[0]*1024
-for c,h in FONT.items():
- for row in range(7):glyph[ord(c)*8+row]=int(h[row*2:row*2+2],16)<<3
-(ROOT/'rom/menu_font.hex').write_text(''.join(f'{x:02x}\n' for x in glyph))
-categories=['SOUND','ENVELOPE','PITCH','EFFECTS','LAYOUT','PRESETS']
-items=[['TIMBRE','VOLUME','TOUCH'],['GRAPH','ATTACK','DECAY','SUSTAIN','RELEASE','ENABLE'],
+categories=['声音','包络','音高','效果','键盘','预设']
+items=[['音色','音量','半音模式'],['曲线编辑','起音','衰减','保持','释音','包络开关'],
+ ['选择音符','单音微调','整体弯音'],['延迟开关','延迟时间','反馈','延迟混合','混响开关','混响混合','混响衰减','高频阻尼'],
+ ['键盘布局','半音模式'],['钢琴','拨弦','风琴','氛围','默认','保存','读取']]
+english=[['TIMBRE','LEVEL','TOUCH'],['GRAPH','ATTACK','DECAY','SUSTAIN','RELEASE','ENABLE'],
  ['NOTE','CENTS','BEND'],['DELAY','TIME','FEEDBACK','MIX','REVERB','MIX','DECAY','DAMPING'],
  ['KEY GRID','TOUCH'],['PIANO','PLUCK','ORGAN','PAD','DEFAULT','SAVE','RECALL']]
-pages=[['TOUCH STUDIO','LIVE PERFORMANCE','MENU: TOP RIGHT','35 KEYS / 10 TOUCHES','SINE ORGAN PLUCK PIANO','HDMI CONTROL DISPLAY','',''],
- ['< BACK                      EXIT','SETTINGS','SOUND   ENVELOPEPITCH   EFFECTS','','LAYOUT  PRESETS','','','LIFT BETWEEN SELECTIONS']]
-for cat,labels in zip(categories,items):
- pages.append(['< BACK                      EXIT',cat,''.join(t.ljust(8) for t in labels[:4]),'',
-  ''.join(t.ljust(8) for t in labels[4:]),'','','SELECT A PARAMETER'])
-for cat in categories:pages.append(['< BACK                      EXIT',cat+' / EDIT','','DRAG TO CHANGE','','','VALUE:','LIFT THEN BACK OR EXIT'])
-data=[]
-for p in pages:
- for line in p:data.extend(line[:32].ljust(32).encode('ascii'))
+def row(labels):return ''.join(s.ljust(8) for s in labels)
+header='返回'.ljust(28)+'退出'
+pages=[['触摸演奏','TOUCH STUDIO','右上角进入设置','35 KEYS / 10 TOUCHES','贴膜灵敏','C3-B5 LED','','抬指后再选择'],
+ [header,'设置',row(categories[:4]),row(['SOUND','ENVELOPE','PITCH','EFFECTS']),row(categories[4:]),row(['LAYOUT','PRESETS']),'','点击卡片选择 / 右上角退出']]
+for cat,labels,sub in zip(categories,items,english):
+ pages.append([header,cat,row(labels[:4]),row(sub[:4]),row(labels[4:]),row(sub[4:]),'','抬指后选择下一项 / 左上角返回'])
+for cat in categories:pages.append([header,cat+'设置','','左右滑动调节',row(['起音','衰减','保持','释音']),'上下滑动调节保持音量','当前值','抬指后返回 / 右上角回到演奏'])
+extra='CDEFGAB0123456789-+.% /:毫秒音分'
+chars=sorted(set(''.join(''.join(p) for p in pages)+extra)-set(map(chr,range(128))))
+assert len(chars)<=128,len(chars)
+codes={chr(i):i for i in range(128)}|{c:i+128 for i,c in enumerate(chars)}
+font_path=Path('C:/Windows/Fonts/msyh.ttc');font=ImageFont.truetype(str(font_path),15,index=0)
+glyph=[0]*4096
+for char,index in codes.items():
+ if ord(char)<32:continue
+ im=Image.new('L',(16,16));draw=ImageDraw.Draw(im)
+ box=font.getbbox(char);width,height=box[2]-box[0],box[3]-box[1]
+ draw.text(((16-width)//2-box[0],(16-height)//2-box[1]),char,font=font,fill=255)
+ for y in range(16):glyph[index*16+y]=sum((im.getpixel((x,y))>=100)<<(15-x) for x in range(16))
+(ROOT/'rom/menu_font.hex').write_text(''.join(f'{v:04x}\n' for v in glyph),encoding='ascii')
+data=[codes[c] for p in pages for line in p for c in line[:32].ljust(32)]
 data.extend([32]*(4096-len(data)))
-(ROOT/'rom/menu_text.hex').write_text(''.join(f'{x:02x}\n' for x in data))
+(ROOT/'rom/menu_text.hex').write_text(''.join(f'{v:02x}\n' for v in data),encoding='ascii')
+(ROOT/'rom/menu_glyphs.json').write_text(json.dumps({'font_sha256':hashlib.sha256(font_path.read_bytes()).hexdigest(),'codes':codes},ensure_ascii=False,indent=2),encoding='utf-8')
 values=[round((2**((i-200)/1200)-1)*32768)&65535 if i<=400 else 0 for i in range(512)]
 (ROOT/'rom/note_cents.hex').write_text(''.join(f'{x:04x}\n' for x in values))
-print('PASS: menu font, 14 text pages, 401 cents ratios')
 (ROOT/'rom/bend_display.hex').write_text(''.join(f'{max(-200,min(200,round(1200*math.log2(1+(i*16-4088)/32768))))&65535:04x}\n' for i in range(512)))
+print(f'PASS: {len(chars)} Chinese glyphs, 14 menu pages, 401 cents ratios')

@@ -1,0 +1,35 @@
+{
+  "source": "Windows BTHPORT HCI ETW / tracerpt XML",
+  "trace_events_lost": 0,
+  "connection_count": 1,
+  "events": [
+    {
+      "event": "connection_update_complete",
+      "status": 0,
+      "interval_ms": 15.0,
+      "latency_events": 0,
+      "supervision_timeout_ms": 9600,
+      "seconds_after_hci_connection": 1.513998
+    },
+    {
+      "event": "connection_update_complete",
+      "status": 0,
+      "interval_ms": 60.0,
+      "latency_events": 0,
+      "supervision_timeout_ms": 9600,
+      "seconds_after_hci_connection": 3.395925
+    },
+    {
+      "event": "disconnect_complete",
+      "status": 0,
+      "reason_hex": "0x22",
+      "seconds_after_hci_connection": 45.156996
+    }
+  ],
+  "packet_counts": {
+    "outgoing_acl_packets": 24,
+    "incoming_acl_packets": 773
+  },
+  "contains_device_addresses": false,
+  "contains_acl_payloads": false
+}

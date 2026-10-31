@@ -205,7 +205,14 @@ default:reference_index=3;endcase end endfunction
             assign expression_retrigger=expression_slot && retrigger_q[slot];
             wire[5:0]note_id=expression_slot?notes_q[slot*6+:6]:(e*VPV+slot);
             assign expression_seed=ks_delay(note_id);
-            wire[4:0]reference_id=reference_index(note_id);
+            // Swap-in already provides six clocks before this voice runs. Resolve
+            // its model in that window, splitting slot -> note -> ROM address.
+            reg[5:0]model_note;
+            reg[4:0]reference_id;
+            always @(posedge clk)begin
+                if(rst)begin model_note<=0;reference_id<=0;end
+                else begin model_note<=note_id;reference_id<=reference_index(model_note);end
+            end
             reg[207:0]model[0:511] /* synthesis syn_romstyle="block_rom" */;
             reg[207:0]model_q;
             initial $readmemh("rom/expression_piano_models.hex",model);

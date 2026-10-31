@@ -4,10 +4,11 @@ ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'sim_out/film-led';OUT.mkdir(p
 BIN=ROOT.parent/'tmp/iverilog12/app/bin'
 PRIM=Path('D:/Gowin/Gowin_V1.9.12.03_x64/IDE/simlib/gw5a/prim_sim.v')
 project=[ROOT/f.attrib['path'] for f in ET.parse(ROOT/'fpga_v40.gprj').iter('File') if f.attrib.get('enable')=='1' and f.attrib['path'].endswith('.v')]+[PRIM]
-tests=[('tb_delay_controls_pipeline',[]),('tb_voice_control_pipeline',[]),('tb_rub_pipeline',[]),('tb_film_frontend',[]),('tb_touch_velocity_tracks',['-Ptb_touch_velocity_tracks.FILM=1']),('tb_keyboard_led42',[]),('tb_video_timing_pipeline',[])]
+tests=[('tb_audio_prefetch',[]),('tb_delay_controls_pipeline',[]),('tb_voice_control_pipeline',[]),('tb_rub_pipeline',[]),('tb_film_frontend',[]),('tb_touch_velocity_tracks',['-Ptb_touch_velocity_tracks.FILM=1']),('tb_keyboard_led42',[]),('tb_video_timing_pipeline',[])]
 result={}
 for name,options in tests:
  files=project+[ROOT/'sim'/f'{name}.sv']
+ if name=='tb_audio_prefetch':files+=[ROOT/'sim/reference/natural38_mix_before_onehot.v',ROOT/'sim/reference/natural38_piano_bank_before_prefetch.v']
  if name=='tb_rub_pipeline':files+=[ROOT/'sim/reference/organ_rub_before_context.v']
  if name=='tb_delay_controls_pipeline':files+=[ROOT/'sim/reference/short_delay_before_controls.v']
  tracked=files+list((ROOT/'rom').glob('*.hex'))+[Path(__file__)]
