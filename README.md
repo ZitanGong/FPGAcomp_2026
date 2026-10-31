@@ -37,6 +37,8 @@
 
 ## 打开网页
 
+推荐下载 [TouchStudio-Web-41.2.zip](artifacts/touch-studio-web-41.2/TouchStudio-Web-41.2.zip)，完整解压后双击 `Start-Touch-Studio.cmd`。启动器校验文件并自动打开新端口、新路径的网页，无需 Python；保留启动窗口，按 Ctrl+C 结束。它避免从多个同名工程目录中选错网页，也不会复用已有服务器。无需连接蓝牙即可导出诊断，确认 `version` 为 `touch-studio-41.2` 后再测试。详见[独立包说明及验证](artifacts/touch-studio-web-41.2/README.md)。
+
 在本目录运行 `python -m http.server 8138 --bind 127.0.0.1 --directory web`，打开 http://127.0.0.1:8138/natural35.html。设备页可以选择模拟预览；模拟模式不发声。实际 BLE 连接使用支持 Web Bluetooth 的浏览器。
 
 Android 原生版在 `android/dist/xianyu-native-v1.7.apk`。演奏页进入「键位设置」，长按拖动两格互换；也可以依次点选两格。取消保留原布局，保存后启用新映射。此功能改变手机音垫，不改变实体传感器的位置映射。

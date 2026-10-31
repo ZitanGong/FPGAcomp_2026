@@ -1,0 +1,11 @@
+{
+  "http_files_verified": 37,
+  "no_store": true,
+  "new_port_and_path": true,
+  "unlisted_files_blocked": true,
+  "head_and_method_checks": true,
+  "actual_export_button_verified": true,
+  "old_script_rejected": true,
+  "passed": true,
+  "archive_sha256": "ce983e703fc57f7ae567d619d8bedebc00455dd213c46f057b6604ef23706d0b"
+}
