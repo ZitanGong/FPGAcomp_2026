@@ -35,7 +35,7 @@ $apk=Join-Path $testRoot 'instrumentation.apk'
 if($LASTEXITCODE -ne 0){throw 'Test signing failed'}
 if($RunOnEmulator){
  $adb=Join-Path $sdk 'platform-tools/adb.exe'
- & $adb -s emulator-5556 install -r (Join-Path $PSScriptRoot 'dist/xianyu-native-v1.7.apk')
+ & $adb -s emulator-5556 install -r (Join-Path $PSScriptRoot 'dist/xianyu-native-v1.8.apk')
  if($LASTEXITCODE -ne 0){throw 'App install failed'}
  & $adb -s emulator-5556 install -r $apk
  if($LASTEXITCODE -ne 0){throw 'Test install failed'}
@@ -46,5 +46,5 @@ if($RunOnEmulator){
  if($LASTEXITCODE -ne 0 -or $uiText -notmatch 'PASS:' -or $uiText -match 'FAIL:|Process crashed|INSTRUMENTATION_FAILED'){throw 'Android UI regression failed'}
  $sourceHashes=@{}
  foreach($file in @(Get-ChildItem (Join-Path $PSScriptRoot 'src') -File -Recurse)+@(Get-ChildItem (Join-Path $PSScriptRoot 'tests') -File -Recurse)){$sourceHashes[$file.FullName.Substring($PSScriptRoot.Length+1).Replace('\','/')]=(Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant()}
- [ordered]@{passed=$true;emulator_tested=$true;hardware_tested=$false;apk_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $PSScriptRoot 'dist/xianyu-native-v1.7.apk')).Hash.ToLowerInvariant();inputs=$sourceHashes;ui_log=$uiText} | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $PSScriptRoot 'dist/xianyu-native-verification.json') -Encoding utf8
+ [ordered]@{passed=$true;emulator_tested=$true;hardware_tested=$false;apk_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $PSScriptRoot 'dist/xianyu-native-v1.8.apk')).Hash.ToLowerInvariant();inputs=$sourceHashes;ui_log=$uiText} | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $PSScriptRoot 'dist/xianyu-native-verification.json') -Encoding utf8
 }

@@ -11,8 +11,8 @@ function menu_card;
 endfunction
 function [3:0] menu_count;
  input [1:0] page;input [2:0] category;
- begin menu_count=page==1?6:category==0?3:category==1?6:
-   category==2?3:category==3?8:category==4?2:7;end
+ begin menu_count=page==1?7:category==0?3:category==1?6:
+   category==2?3:category==3?8:category==4?2:category==6?5:7;end
 endfunction
 function [2:0] menu_note_col;
  input [9:0] x;

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "mutopia-161",
+    "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=161",
+    "url": "https://www.mutopiaproject.org/ftp/HandelGF/Aylesford/12-menuet/12-menuet.mid",
+    "bytes": 2599,
+    "sha256": "77f4f3d12ecd183a2d2bbdf949e63fb8bd6b1c4218fe304eea93ccbfb69e7967",
+    "license": "Public Domain",
+    "cors": null
+  },
+  {
+    "id": "mutopia-1",
+    "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1",
+    "url": "https://www.mutopiaproject.org/ftp/ArbeauT/Orch/belle/belle.mid",
+    "bytes": 2981,
+    "sha256": "c74442dd887bea1bafecac1a6ec5e5a1bf97e39f22e1a13c2e9eac2869b34cba",
+    "license": "Public Domain",
+    "cors": null
+  },
+  {
+    "id": "mutopia-68",
+    "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=68",
+    "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV786/bach-invention-15/bach-invention-15.mid",
+    "bytes": 4152,
+    "sha256": "4b629b29d815d9f253600836a2801444780f20718b74892c502a044da6f85a88",
+    "license": "Public Domain",
+    "cors": null
+  },
+  {
+    "id": "mutopia-777",
+    "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=777",
+    "url": "https://www.mutopiaproject.org/ftp/BeethovenLv/O49/LVB_Sonate_49no2_2/LVB_Sonate_49no2_2.mid",
+    "bytes": 11560,
+    "sha256": "bbc781ca46ebd2e22e4fc9976a5fd5647c1da43dc7d545525c4b87d0244e251f",
+    "license": "Public Domain",
+    "cors": null
+  }
+]

@@ -1,0 +1,2 @@
+PASS delay control pipeline: 4000 exact sample pairs, two slew rates, ring wrap, zero/max delay, clamps, enable/length changes and mid-sample controls
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim\tb_delay_controls_pipeline.sv:35: $finish called at 640050000 (1ps)

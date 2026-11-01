@@ -1,0 +1,14 @@
+✔ CRC16 CCITT-FALSE standard vector (0.5744ms)
+✔ range adaptation is explicit and preserves durations and repeated attacks (1.3467ms)
+✔ JSON bounds, event capacity and file parser reject malformed input (9.0469ms)
+✔ verified Mutopia samples parse and compile with bounded excerpts (11.8035ms)
+✔ transfer acknowledges every event and requires final committed state (1.2205ms)
+✔ disconnect cancels pending upload and ignores foreign acknowledgements (0.2838ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.3625

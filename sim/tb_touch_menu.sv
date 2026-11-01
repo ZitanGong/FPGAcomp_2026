@@ -70,7 +70,14 @@ initial begin
   end
   tap(40,550);
  end
- $display("PASS touch menu: 6 categories, 29 items, 35 note centres, gutters, sustain geometry, quarantine and arbitration");$finish;
+ tap(640,135);if(cat!=6 || page!=2)$fatal(1,"practice category");
+ tap(128,343);if(page!=3 || item!=0)$fatal(1,"practice songs");
+ tap(640,343);if(last_cmd!=8'h51 || last_value!=2)$fatal(1,"practice song selection");
+ tap(40,550);tap(384,343);point(1023,300);
+ if(last_cmd!=8'h52 || last_value!=240)$fatal(1,"practice tempo");lift();
+ tap(40,550);tap(640,343);
+ if(last_cmd!=8'h50 || last_value!=1 || page!=0)$fatal(1,"practice start and exit");
+ $display("PASS touch menu: 7 categories, 34 items, practice song/tempo/start, 35 note centres, gutters, sustain geometry, quarantine and arbitration");$finish;
 end
 initial begin #1000000;$fatal(1,"timeout");end
 endmodule

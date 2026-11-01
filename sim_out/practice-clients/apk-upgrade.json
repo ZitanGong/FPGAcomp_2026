@@ -1,0 +1,9 @@
+{
+  "inputs": {
+    "android/dist/xianyu-native-v1.8.apk": "aff8c21b6b9e7735ea2db4f9c8b43f539f685c79adee7e55cf710eb73692affa"
+  },
+  "passed": true,
+  "baseline_apk_sha256": "810c32658c631dbe9c579210d7ad035c94a7f628cc9bf60fce9a09d1c9fe023f",
+  "certificate_sha256": "1902c3b85f764cbbc61ce06d50ffe113946026044b5666859a331a4543134cd5",
+  "same_signer": true
+}

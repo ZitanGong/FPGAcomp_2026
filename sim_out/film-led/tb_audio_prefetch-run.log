@@ -1,0 +1,2 @@
+PASS audio prefetch: 262140 cycle comparisons, 2047 mix frames, expression/fixed models, volume, velocity, reset and sample timing
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim\tb_audio_prefetch.sv:57: $finish called at 2621520000 (1ps)

@@ -110,6 +110,30 @@ public final class ConsoleSmokeInstrumentation extends Instrumentation {
         snapshot("09-key-swap");
         runOnMainSync(()->{editor.pads[7].performClick();editor.pads[28].performClick();check(editor.draft.note(7)==7&&editor.draft.note(28)==28,"accessible tap swap failed");activity.setContentView(console.root);});waitForIdleSync();
     }
+    @SuppressWarnings("unchecked") private void offlineRegression()throws Exception{
+        OfflinePracticeScreen screen=(OfflinePracticeScreen)field(console,"offline");
+        runOnMainSync(()->{try{console.event("connected","练习测试 · 无实体板卡");screen.open((List<RhythmEngine.Chart>)field(console,"rhythmCharts"));}catch(Exception e){throw new RuntimeException(e);}});
+        waitForIdleSync();snapshot("10-offline-library");
+        OnlineScores source=(OnlineScores)field(screen,"catalog");
+        byte[] midi=source.download(source.entries.get(0)); // real HTTPS or verified production cache
+        OfflineScore parsed=new OfflineScore(new MidiScore(midi));
+        Method show=OfflinePracticeScreen.class.getDeclaredMethod("showPreview",OfflineScore.class,String.class,String.class);show.setAccessible(true);
+        runOnMainSync(()->{try{show.invoke(screen,parsed,"Menuet","Mutopia · Public Domain · 缓存已校验");check(!((Button)field(screen,"upload")).isEnabled(),"old firmware must not upload");incoming(0x8b,1,0,0,120,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);}catch(Exception e){throw new RuntimeException(e);}});
+        waitForIdleSync();snapshot("11-offline-adaptation");
+        runOnMainSync(()->{try{
+            Button upload=(Button)field(screen,"upload");check(upload.isEnabled(),"new firmware upload disabled");check(upload.getHeight()>=px(48),"upload touch target too short");
+            int before=sent.size();upload.performClick();int received=0,total=0,token=0;boolean committed=false;
+            for(int i=before;i<sent.size();i++){byte[] packet=sent.get(i);int c=packet[1]&255;
+                if(c==0x53){total=(packet[4]&255)|((packet[5]&255)<<8);token=packet[10]&255;incoming(0x8b,1,8,0,120,0,0,0,total&255,total>>8,token,0,0,0,0,0,0,0,0,0,0);}
+                else if(c==0x54){int index=(packet[4]&255)|((packet[5]&255)<<8);check(index==received,"UI upload sequence");received++;incoming(0x8b,1,8,0,120,0,received&255,received>>8,total&255,total>>8,token,0,0,0,0,0,0,0,0,0,0);}
+                else if(c==0x55){check(received==total,"UI commit before complete");committed=true;incoming(0x8b,1,4,3,120,0,received&255,received>>8,total&255,total>>8,token,0,0,0,0,0,0,0,0,0,0);}
+            }
+            check(committed,"UI never committed");TextView confirmed=(TextView)field(screen,"transferText");check(confirmed.getText().toString().contains("已校验"),"UI success before board validation");
+            confirmed.requestRectangleOnScreen(new android.graphics.Rect(0,0,confirmed.getWidth(),confirmed.getHeight()),true);
+        }catch(Exception e){throw new RuntimeException(e);}});
+        waitForIdleSync();snapshot("12-offline-upload-confirmed");
+        runOnMainSync(()->{try{((Dialog)field(screen,"dialog")).dismiss();console.event("disconnected","测试结束");}catch(Exception e){throw new RuntimeException(e);}});
+    }
     public void onStart(){Bundle result=new Bundle();try{
         Intent intent=new Intent(Intent.ACTION_MAIN).setClassName(getTargetContext(),"com.zitan.fpga.matrix.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         activity=(MainActivity)startActivitySync(intent);
@@ -126,6 +150,7 @@ public final class ConsoleSmokeInstrumentation extends Instrumentation {
         runOnMainSync(()->{byte[] latest=null;for(byte[] p:sent)if((p[1]&255)==0x21)latest=p;check(latest!=null&&latest[3]==0&&latest[4]==0&&latest[5]==0&&latest[6]==0&&latest[7]==0,"accessibility click must release");console.pause();console.resume();console.event("disconnected","测试断开");});
         runOnMainSync(()->{try{playbackRegression();}catch(Exception e){throw new RuntimeException(e);}});
         click("音色");click("包络");runOnMainSync(()->check(!find(console.root,"应用包络").isEnabled(),"disconnected apply enabled"));
-        result.putString("stream","PASS: native C6/C3 drag and tap swaps, draft isolation, four native pages, sound tabs, local score creation/validation, 35-bit remote gates, bounded accessibility notes, disconnect guard. Screenshots saved in external files/native-review.\n");finish(Activity.RESULT_OK,result);
+        offlineRegression();
+        result.putString("stream","PASS: native C6/C3 drag and tap swaps, draft isolation, four native pages, sound tabs, local score validation, remote gates, disconnect guard, online MIDI/cache, offline adaptation, capability guard and complete upload acknowledgement. Screenshots saved in external files/native-review.\n");finish(Activity.RESULT_OK,result);
     }catch(Throwable e){result.putString("stream","FAIL: "+android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,result);}}
 }

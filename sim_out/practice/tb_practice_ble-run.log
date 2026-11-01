@@ -1,0 +1,2 @@
+PASS practice BLE: real UART, CRC8/CRC16, 11-byte payload, committed acknowledgement, local BPM/start, pause
+sim/tb_practice_ble.sv:54: $finish called at 2162720000 (1ps)

@@ -50,13 +50,14 @@ public final class NativeConsole {
     private final List<RhythmEngine.Chart> importedCharts=new ArrayList<>();
     private String rhythmImportTitle="";
     private ScorePlayer player;
+    private final OfflinePracticeScreen offline;
     private boolean playbackWaiting,playbackResuming;
     private long playbackWaitAt,playbackSentAt,playbackMask=-1;
     private String playbackMessage="";
     private final Runnable playbackLoop=new Runnable(){public void run(){if(!destroyed&&foreground){advancePlayback();if(playbackWaiting||player!=null&&player.state==ScorePlayer.PLAYING)handler.postDelayed(this,20);}}};
     private final Runnable ticker=new Runnable(){public void run(){if(destroyed)return;tick();handler.postDelayed(this,100);}};
     NativeConsole(Activity a,Transport t){
-        activity=a;transport=t;prefs=a.getSharedPreferences("native-console",0);
+        activity=a;transport=t;offline=new OfflinePracticeScreen(a,this::send,()->linked);prefs=a.getSharedPreferences("native-console",0);
         for(int n=0;n<35;n++)keyMap[n]=Math.max(0,Math.min(34,prefs.getInt("key"+n,n)));
         customKeys=prefs.getBoolean("customKeys",false);
         try{String saved=prefs.getString("score",null);if(saved!=null)score=validateScore(new JSONObject(saved));}catch(Exception ignored){}
@@ -320,6 +321,7 @@ public final class NativeConsole {
     }
     private void copyEffects(){if(fresh(state.delayAt)){delayEnabled=state.delayMode==1;delayMs=(int)Math.round(state.delaySamples*1000/InstrumentProtocol.SAMPLE_RATE);delayFeedback=(int)Math.round(state.feedback*100.0/32768);delayWet=(int)Math.round(state.delayWet*100.0/32768);}if(fresh(state.reverbAt)){rvEnabled=state.reverbEnabled==1;rvWet=(int)Math.round(state.reverbWet*100.0/32768);}if(fresh(state.extraAt)){rvDecay=state.roomDecay;rvDamping=state.damping;}}
     private void scores(){
+        add(content,button("在线曲库 / 脱机练习",true,()->{stopPlayback();release();List<RhythmEngine.Chart> all=new ArrayList<>(rhythmCharts);all.addAll(importedCharts);offline.open(all);}));space(content,12);
         LinearLayout heading=row();weighted(heading,text(scoreTools?"曲谱管理":"曲库",23,INK,true));heading.addView(button(scoreTools?"返回曲库":"管理",false,()->{scoreTools=!scoreTools;build();}));add(content,heading);space(content,14);
         LinearLayout playbackOptions=row();Switch loop=new Switch(activity);loop.setText("单曲循环");loop.setTextColor(RhythmStage.WHITE);loop.setChecked(playbackLooping);loop.setOnCheckedChangeListener((v,on)->playbackLooping=on);playbackOptions.addView(loop);Switch melody=new Switch(activity);melody.setText("仅主旋律");melody.setTextColor(RhythmStage.WHITE);melody.setChecked(melodyPlayback);melody.setOnCheckedChangeListener((v,on)->melodyPlayback=on);playbackOptions.addView(melody);add(content,playbackOptions);
         add(content,button("旋律分界：第 "+(melodyCutoff+1)+" 键 "+InstrumentProtocol.note(melodyCutoff),false,()->{String[] values=new String[35];for(int i=0;i<35;i++)values[i]="第 "+(i+1)+" 键 "+InstrumentProtocol.note(i);new AlertDialog.Builder(activity).setTitle("该键及以上作为主旋律候选，下次播放生效").setSingleChoiceItems(values,melodyCutoff,(d,n)->{melodyCutoff=n;d.dismiss();build();}).show();}));space(content,8);
@@ -356,8 +358,8 @@ public final class NativeConsole {
             LinearLayout edit=row();weighted(edit,button("编辑信息",false,this::editScore));Button ex=button("导出曲谱",false,()->exportDocument(score.toString(),"score.json"));LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(0,-2,1);ep.leftMargin=dp(8);edit.addView(ex,ep);add(library,edit);space(library,12);
         }
         LinearLayout importRow=row();weighted(importRow,button("导入曲谱",true,this::importScore));Button create=button("新建练习",false,()->{if(score!=null)new AlertDialog.Builder(activity).setTitle("替换当前曲谱？").setMessage("可先导出当前曲谱保存。新建会替换 App 内的曲谱草稿。").setNegativeButton("取消",null).setPositiveButton("新建",(d,w)->createScore()).show();else createScore();});LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-2,1);cp.leftMargin=dp(8);importRow.addView(create,cp);add(library,importRow);space(library,14);
-        Button transfer=button("传输到板卡 · 待固件接入",false,()->{});transfer.setEnabled(false);transfer.setAlpha(.45f);add(library,transfer);space(library,10);add(library,label("当前固件仅预留曲谱上传指令，未实现接收和确认。曲谱会保存在手机，暂不发送。"));cardToPage(library);
-        LinearLayout practice=card();heading(practice,"练习与板卡能力","当前音游由 App 显示谱面和评分");capability(practice,"触屏 / 实体琴跟弹","倒计时、连击、成绩与变速",true);capability(practice,"LED 跟弹指引","待板卡灯光控制协议",false);capability(practice,"FPGA 本地音游计时与判定","待固件接口；当前使用 App 判定",false);space(practice,8);add(practice,label("音游不播放预录音频。实体琴本地实时发声，手机音垫连接后发送音符给 FPGA 合成。离线手机练习只有画面与触觉反馈。"));cardToPage(practice);
+        Button transfer=button("检查音域并传入板卡",false,()->{try{List<RhythmEngine.Chart> all=new ArrayList<>(rhythmCharts);all.addAll(importedCharts);if(score!=null)all.add(RhythmLibrary.imported(score));stopPlayback();release();offline.open(all);}catch(Exception e){toast(e.getMessage());}});add(library,transfer);space(library,10);add(library,label("在在线／脱机练习中选择本地曲谱，检查 C3–B5 适配结果后传入。板卡校验完整后才显示可用；需支持练习能力的新固件。"));cardToPage(library);
+        LinearLayout practice=card();heading(practice,"两种练习方式","App 音游与板卡脱机练习");capability(practice,"触屏 / 实体琴音游","App 显示谱面、连击和成绩",true);capability(practice,"LED 脱机跟弹","新固件：左灯目标、右灯实按",true);capability(practice,"FPGA 本地节拍与判定","新固件：偏早、偏晚和漏音",true);space(practice,8);add(practice,label("进入在线／脱机练习使用板卡指引。曲谱经校验后保存在板卡 RAM，断开手机仍可继续；断电需重新传入。三首内置练习无需下载。"));cardToPage(practice);
     }
     private String durationText(long ms){return String.format(Locale.ROOT,"%d:%02d",ms/60000,ms/1000%60);}
     private boolean playbackReady(long after){return usable()&&fresh(state.statusAt)&&state.statusAt>=after&&state.matrixAt>=after&&!state.playing&&!state.expression&&!state.expressionActive&&state.layout==1;}
@@ -438,7 +440,7 @@ public final class NativeConsole {
         LinearLayout sensors=card();heading(sensors,"触摸与可视化","108 通道电容阵列");capability(sensors,"触摸热力图 / 触点","HDMI 本地显示；App 暂无回传",false);capability(sensors,"波形","HDMI 本地显示；App 暂无回传",false);capability(sensors,"音高活动","App 可接收 C3–B5 活动柱",true);capability(sensors,"FFT 频谱","待板卡频谱分析与回传",false);space(sensors,8);add(sensors,label("位置和触摸强度是独立演奏维度。App 不把按键数量当作触点数，也不把屏幕按压力当作传感器强度。"));cardToPage(sensors);
         LinearLayout latency=card();heading(latency,"低延迟目标","触摸至发声 < 10 ms");add(latency,label("这是系统设计目标，尚需在实板上测量确认。蓝牙通信往返时间不等同于触摸至音频输出延迟。"));cardToPage(latency);
         LinearLayout diagnostics=card();heading(diagnostics,"连接诊断","本次会话，不包含设备地址");TextView detail=label("");add(diagnostics,detail);updates.add(()->detail.setText("接收 "+rxBytes+" B    发送 "+txBytes+" B\n校验失败 "+parser.badCrc+" 次\n"+(lastRx>0?"上次接收 "+Math.max(0,(now()-lastRx)/1000)+" 秒前":"尚未收到数据")+"\n"+message));space(diagnostics,16);add(diagnostics,button("导出诊断记录",false,this::exportDiagnostics));cardToPage(diagnostics);
-        add(content,label("弦域 1.7 · 原生 Android\n全部声音由 FPGA 根据演奏指令生成。App 不播放预录音频。"));
+        add(content,label("弦域 1.8 · 原生 Android\n全部声音由 FPGA 根据演奏指令生成。App 不播放预录音频。"));
     }
     private void capability(LinearLayout parent,String title,String value,boolean available){LinearLayout r=row();TextView dot=text(available?"●":"○",14,available?TEAL:MUTED,true);r.addView(dot);TextView t=text("  "+title,14,INK,true);r.addView(t);add(parent,r);space(parent,6);add(parent,label(value));space(parent,16);}
     private void keySettings(){
@@ -459,20 +461,20 @@ public final class NativeConsole {
     private void await(String action,java.util.function.BooleanSupplier check){pending=action;pendingAt=now();confirmation=check;refresh();}
     private void publish(){requested=0;for(int n:fingers.values())requested|=1L<<n;if(usable()){send(0x21,InstrumentProtocol.mask(requested));lastGate=now();}refresh();}
     private void release(){fingers.clear();requested=0;if(linked){send(0x21,0,0,0,0,0);if(state.bend!=0)send(0x23,0,0);lastGate=now();}refresh();}
-    private void received(int cmd,byte[] data){int oldLayout=state.layout;boolean had=state.matrix;
+    private void received(int cmd,byte[] data){if(cmd==0x8b){offline.frame(data);return;}int oldLayout=state.layout;boolean had=state.matrix;
         if(!state.accept(cmd,data,now())){if(cmd==0x86){fingers.clear();requested=0;message="固件矩阵协议不兼容，演奏已禁用";}return;}
         if(cmd==0x86){previewTimbre=state.timbre;if(recordingOn&&state.keys!=lastRecorded){recording.add(new long[]{now()-recordStart,state.keys});lastRecorded=state.keys;if(recording.size()>=10000){recordingOn=false;toast("已达到一万条记录，自动结束");}}if(oldLayout!=state.layout||!had){fingers.clear();requested=0;shownLayout=state.layout;if(page==0&&game==null)build();}if(game!=null)game.boardFrame();}
         if(confirmation!=null&&now()>=pendingAt&&confirmation.getAsBoolean()){pending+=" · 板卡已确认";confirmation=null;pendingAt=now();}
         refresh();
     }
     void event(String type,String value){
-        if(type.equals("connected")){linked=true;deviceName=value;state=new InstrumentProtocol.State();parser.reset();connectedAt=now();lastRx=0;rxBytes=txBytes=0;message="已连接，等待能力回读";send(0x43);send(0x41);send(0x44);send(0x45);send(0x46);send(0x42);build();}
+        if(type.equals("connected")){linked=true;deviceName=value;state=new InstrumentProtocol.State();parser.reset();connectedAt=now();lastRx=0;rxBytes=txBytes=0;message="已连接，等待能力回读";send(0x43);send(0x41);send(0x44);send(0x45);send(0x46);send(0x42);send(0x48);build();}
         else if(type.equals("data")&&linked){try{byte[] bytes=new byte[value.length()/2];for(int i=0;i<bytes.length;i++)bytes[i]=(byte)Integer.parseInt(value.substring(i*2,i*2+2),16);lastRx=now();rxBytes+=bytes.length;parser.feed(bytes);}catch(Exception e){message="收到无法解析的数据";}}
-        else if(type.equals("disconnected")){linked=false;pausePlayback("蓝牙已断开 · 播放暂停");if(game!=null)game.unavailable();fingers.clear();requested=0;recordingOn=false;state=new InstrumentProtocol.State();parser.reset();confirmation=null;pending="";message=value;build();}
+        else if(type.equals("disconnected")){linked=false;offline.disconnected();pausePlayback("蓝牙已断开 · 播放暂停");if(game!=null)game.unavailable();fingers.clear();requested=0;recordingOn=false;state=new InstrumentProtocol.State();parser.reset();confirmation=null;pending="";message=value;build();}
         else if(type.equals("log")){message=value;toast(value);}
         if(!type.equals("data")){logs.add((now()-connectedAt)+"ms "+type+": "+value.replaceAll("(?i)([0-9a-f]{2}:){5}[0-9a-f]{2}","[设备地址已隐藏]"));if(logs.size()>200)logs.remove(0);}refresh();
     }
-    private void tick(){if(!foreground)return;
+    private void tick(){offline.tick();if(!foreground)return;
         if(linked&&usable()&&requested!=0&&now()-lastGate>=100){send(0x21,InstrumentProtocol.mask(requested));lastGate=now();}
         if(linked&&!usable()&&requested!=0)release();
         if(linked&&now()-lastQuery>1200){lastQuery=now();send(0x42);}
@@ -499,11 +501,11 @@ public final class NativeConsole {
     void resume(){foreground=true;}
     void relayout(){if(game!=null)game.pause("屏幕方向已改变 · 点击继续");if(player==null||player.state!=ScorePlayer.PLAYING)release();build();}
     boolean back(){if(game!=null){game.exit();return true;}if(page!=0){changePage(0);return true;}return false;}
-    void destroy(){destroyed=true;stopPlayback();if(game!=null)game.close();handler.removeCallbacksAndMessages(null);}
+    void destroy(){destroyed=true;offline.destroy();stopPlayback();if(game!=null)game.close();handler.removeCallbacksAndMessages(null);}
     private void toast(String s){Toast.makeText(activity,s,Toast.LENGTH_SHORT).show();}
     private void toggleRecording(){if(recordingOn){recordingOn=false;toast("记录已结束");}else if(usable()){recording.clear();recordStart=now();lastRecorded=state.keys;recording.add(new long[]{0,state.keys});recordingOn=true;}refresh();}
     private void exportRecording(){try{JSONObject o=new JSONObject();o.put("format","xy-performance-1");o.put("source","FPGA confirmed key masks");o.put("audioIncluded",false);JSONArray events=new JSONArray();for(long[] p:recording){JSONObject e=new JSONObject();e.put("ms",p[0]);e.put("mask35",Long.toString(p[1]));events.put(e);}o.put("events",events);exportDocument(o.toString(2),"performance.json");}catch(Exception e){toast("无法导出记录");}}
-    private void exportDiagnostics(){try{JSONObject o=new JSONObject();o.put("app","弦域 1.7");o.put("rxBytes",rxBytes);o.put("txBytes",txBytes);o.put("badCrc",parser.badCrc);o.put("events",new JSONArray(logs));exportDocument(o.toString(2),"connection-diagnostics.json");}catch(Exception e){toast("无法导出诊断");}}
+    private void exportDiagnostics(){try{JSONObject o=new JSONObject();o.put("app","弦域 1.8");o.put("rxBytes",rxBytes);o.put("txBytes",txBytes);o.put("badCrc",parser.badCrc);o.put("events",new JSONArray(logs));exportDocument(o.toString(2),"connection-diagnostics.json");}catch(Exception e){toast("无法导出诊断");}}
     private void exportDocument(String body,String filename){exportPayload=body;exportName=filename;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,filename);activity.startActivityForResult(i,92);}
     private void importScore(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/json","text/plain","application/octet-stream"});i.addCategory(Intent.CATEGORY_OPENABLE);activity.startActivityForResult(i,91);}
     void activityResult(int request,int result,Intent data){if(result!=Activity.RESULT_OK||data==null||data.getData()==null)return;

@@ -1,5 +1,5 @@
 module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0,parameter MENU_EN=0)(
-    input hdmi_clk,input[113:0]ui_data,
+    input hdmi_clk,input[113:0]ui_data,input[205:0]practice_data,
     input touch_clk, input touch_rst, input [1007:0] touch_data,
     input [MAX_TOUCH*21-1:0] touch_points,
     input [11:0] touch_status,
@@ -46,7 +46,8 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0,parame
     localparam [23:0] COL_LABEL  = 24'hC8D8E8;
 
     localparam TOUCH_BASE=1020+MAX_TOUCH*21;
-    wire [TOUCH_BASE+78+114-1:0] touch_front;
+    wire [TOUCH_BASE+78+114+206-1:0] touch_front;
+    wire[205:0]practice_front=touch_front[TOUCH_BASE+78+114+:206];
     wire[113:0]ui_front=touch_front[TOUCH_BASE+78+:114];
 
     wire pixel_clk;
@@ -408,8 +409,8 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0,parame
         if(hdmi_rst) video_vsync_last<=0;
         else video_vsync_last<=video_vsync;
     end
-    touch_snapshot_cdc #(.WIDTH(TOUCH_BASE+78+114),.DIRECT_COMMIT(MATRIX_EN)) u_touch_snapshot(
-        .src_clk(touch_clk),.src_rst(touch_rst),.src_data({MENU_EN?ui_data:114'd0,sounding_keys,output_db,MATRIX_EN?matrix_layout:2'd0,MATRIX_EN?matrix_keys:35'd0,touch_status,touch_points,touch_data}),
+    touch_snapshot_cdc #(.WIDTH(TOUCH_BASE+78+114+206),.DIRECT_COMMIT(MATRIX_EN)) u_touch_snapshot(
+        .src_clk(touch_clk),.src_rst(touch_rst),.src_data({MENU_EN?practice_data:206'd0,MENU_EN?ui_data:114'd0,sounding_keys,output_db,MATRIX_EN?matrix_layout:2'd0,MATRIX_EN?matrix_keys:35'd0,touch_status,touch_points,touch_data}),
         .dst_clk(pixel_clk),.dst_rst(hdmi_rst),
         .request(video_vsync && !video_vsync_last),
         .commit(touch_frame_commit),.front(touch_front));
@@ -447,7 +448,7 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0,parame
     wire[23:0]ui_color;wire ui_region;
     generate if(MENU_EN)begin: menu_view
       touch_menu_hdmi menu(.clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
-       .page(ui_front[1:0]),.category(ui_front[4:2]),.item(ui_front[7:5]),.note(ui_front[13:8]),
+       .practice_data(practice_front),.page(ui_front[1:0]),.category(ui_front[4:2]),.item(ui_front[7:5]),.note(ui_front[13:8]),
        .value(ui_front[29:14]),.cursor_x(ui_front[39:30]),.cursor_y(ui_front[49:40]),
        .a_n(ui_front[65:50]),.d_n(ui_front[81:66]),.s_lv(ui_front[97:82]),.r_n(ui_front[113:98]),
        .color(ui_color),.region(ui_region));

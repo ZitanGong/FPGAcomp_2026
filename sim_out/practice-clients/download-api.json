@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "inputs": {
+    "tools/serve_practice.py": "f9ee280cd7f7c609f35771bd0fb1eaf2e299c82d61f84f251c778724a043bb64",
+    "tools/check_download_api.py": "f7d98ce8d1c1186eea4becb6c68f8c683800e962942b5f522f4a802131cce430",
+    "web/online-scores.json": "6f737e93cbec06aeb2274b50159e4925df519a0696ba1a07e5b5c663b11aef11",
+    "web/practice-ui.js": "df5ee32baa05ecc4215599675156acfebd5dc4d2f288aae441b40cc4c085540d",
+    "web/practice-codec.js": "315a40dcbcd537f084ec5aab2b26d84577cc4a9b47913fbe59bb1961f4363dfb",
+    "web/practice-transfer.js": "72dec99df9f69088d89dd46689d1217a3747fb0fcf1f7dd39ef4d1c4ae286991",
+    "web/natural35.html": "37dc785c18c7653e90710ad36b66e1b0082e2e96e8e0d9a0365ab00a21a8869b"
+  },
+  "scores": [
+    {
+      "id": "mutopia-161",
+      "bytes": 2599,
+      "sha256": "77f4f3d12ecd183a2d2bbdf949e63fb8bd6b1c4218fe304eea93ccbfb69e7967"
+    },
+    {
+      "id": "mutopia-1",
+      "bytes": 2981,
+      "sha256": "c74442dd887bea1bafecac1a6ec5e5a1bf97e39f22e1a13c2e9eac2869b34cba"
+    },
+    {
+      "id": "mutopia-68",
+      "bytes": 4152,
+      "sha256": "4b629b29d815d9f253600836a2801444780f20718b74892c502a044da6f85a88"
+    },
+    {
+      "id": "mutopia-777",
+      "bytes": 11560,
+      "sha256": "bbc781ca46ebd2e22e4fc9976a5fd5647c1da43dc7d545525c4b87d0244e251f"
+    }
+  ],
+  "fixed_catalog_rejections": [
+    404,
+    404,
+    403
+  ],
+  "served_files_match": true
+}

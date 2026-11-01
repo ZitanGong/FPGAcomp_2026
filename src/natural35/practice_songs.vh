@@ -1,0 +1,3 @@
+localparam SONG0_BASE=0, SONG0_COUNT=30;
+localparam SONG1_BASE=30, SONG1_COUNT=56;
+localparam SONG2_BASE=86, SONG2_COUNT=30;

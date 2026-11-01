@@ -23,6 +23,7 @@ initial begin
  force dut.u_top.u_scope.pixel_clk=1'b0;force dut.u_top.u_scope.pixel_clk_5x=1'b0;
  force dut.u_top.display_points=points;force dut.u_top.patch_done=update;
  wait(dut.u_top.audio_pll_lock);wait(!dut.u_top.rst);repeat(3)frame();
+ if(dut.u_top.practice_active!==0)$fatal(1,"practice reset/clock connection");
  sendpoint(100,100,1);if(dut.u_top.u_core.gates==0)$fatal(1,"normal pad silent");sendpoint(0,0,0);
  sendpoint(950,550,1);if(dut.u_top.ui_page!=1 || dut.u_top.u_core.gates!=0)$fatal(1,"menu entry did not mute");
  sendpoint(300,350,1);if(dut.u_top.ui_page!=1)$fatal(1,"held entry finger navigated");sendpoint(0,0,0);
@@ -39,6 +40,13 @@ initial begin
   led_layout=l;repeat(4)frame();
   if(dut.u_top.u_keyboard_led.frame!==48'h000600000006)$fatal(1,"song LEDs do not select C3-B5 in layout %0d: %h",l,dut.u_top.u_keyboard_led.frame);
  end
+ release dut.u_top.auto_mode;release dut.u_top.song_sel;release dut.u_top.full_song_gate;release dut.u_top.matrix_layout;
+ sendpoint(0,0,0);tap(950,550);tap(640,135);tap(640,343);
+ if(dut.u_top.practice_active!==1 || dut.u_top.ui_page!=0 || dut.u_top.matrix_layout!=3)$fatal(1,"practice start through touch");
+ repeat(4)frame();
+ if(dut.u_top.u_core.gates!==0)$fatal(1,"score guidance must not generate sound");
+ sendpoint(100,100,1);if(dut.u_top.u_core.gates===0 || ^dut.u_top.u_core.gates===1'bx)$fatal(1,"practice physical sound missing");
+ sendpoint(0,0,0);if(dut.u_top.u_core.gates!==0)$fatal(1,"practice physical release");
  if(dut.u_top.fault)$fatal(1,"audio overrun");
  $display("PASS board menu: actual point pipeline, mute, ADSR/BLE shared state, exit quarantine and resumed performance, song LEDs in all layouts");$finish;
 end

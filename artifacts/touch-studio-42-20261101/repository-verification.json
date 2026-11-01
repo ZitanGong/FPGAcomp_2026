@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "base_commit": "7260d0cfd7df06e9dc7e70389ada0821e2114e52",
+  "branch": "feature/touch-studio-42-morning-20261101",
+  "source": "Original TouchStudio-Practice-42-20261101-014156.zip",
+  "original_archive_sha256": "f7f285320328737dd79f46e06ac4a432a4795a1a059b64d0b49fdc9ae5576003",
+  "original_manifest_files": 608,
+  "original_files_byte_identical": true,
+  "gui_project_files_checked": 105,
+  "recorded_regressions_input_hashes_verified": 23,
+  "android_apk_and_recorded_build_test_inputs_verified": true,
+  "private_signing_material_excluded": true,
+  "build_caches_excluded": true,
+  "new_synthesis_or_timing_run": false,
+  "hardware_programmed": false,
+  "hardware_tested": false
+}

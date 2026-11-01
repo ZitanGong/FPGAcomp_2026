@@ -20,6 +20,9 @@ def adopt(path):
  pnr=folder/'impl/pnr';fs=pnr/'synth_natural35_v40.fs';tr=fs.with_suffix('.tr')
  assert sha(fs)==result['bitstream_sha256'] and timing(tr)==result['timing']
  assert sha(ROOT/result['physical_script'])==result['physical_script_sha256']
+ if result.get('incremental_place'):
+  seed=result['incremental_place'];assert sha(ROOT/seed['path'])==seed['sha256']
+  assert sha(ROOT/seed['source_result'])==seed['source_result_sha256']
  header=fs.open('rb').read(400);assert b'GW5AST-138' in header
  backup=ROOT/'artifacts'/('before-physical-export-'+datetime.now().strftime('%Y%m%d-%H%M%S'));backup.mkdir(parents=True)
  for suffix in ['fs','tr','rpt.txt']:
@@ -27,6 +30,7 @@ def adopt(path):
   if old.exists():shutil.copy2(old,backup/old.name)
  current=ROOT/'sim_out/touch-menu-build/build-result.json'
  if current.exists():shutil.copy2(current,backup/'build-result.json')
+ (ROOT/'impl/pnr').mkdir(parents=True,exist_ok=True)
  for output in pnr.glob('synth_natural35_v40.*'):
   if output.is_file():
    target=ROOT/'impl/pnr'/output.name
@@ -39,7 +43,7 @@ def adopt(path):
  print('Exported matching timing-qualified bitstream:',result['bitstream_sha256'])
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--place',type=int,choices=range(5),default=4);ap.add_argument('--route',type=int,choices=range(3),default=0);ap.add_argument('--replicate',type=int,choices=[0,1],default=0);ap.add_argument('--adopt',type=Path);a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--place',type=int,choices=range(5),default=4);ap.add_argument('--route',type=int,choices=range(3),default=0);ap.add_argument('--replicate',type=int,choices=[0,1],default=0);ap.add_argument('--maxfan',type=int,choices=range(1,101),default=25);ap.add_argument('--inc-place',type=Path);ap.add_argument('--adopt',type=Path);a=ap.parse_args()
  if a.adopt:adopt(a.adopt);return
  frozen=build.inputs();stamp=datetime.now().strftime('%Y%m%d-%H%M%S')
  out=ROOT/'sim_out'/f'physical-final-{stamp}';out.mkdir()
@@ -50,6 +54,13 @@ def main():
  assert proof['qualified'] or b'GowinSynthesis finish' in synthesis_log,'Completed synthesis evidence required'
  shutil.copy2(proofpath,out/'synthesis-proof.json');(out/'synthesis.log').write_bytes(synthesis_log)
  imported=out/net.name;shutil.copy2(net,imported);assert sha(imported)==net_hash
+ seed=None
+ if a.inc_place:
+  prior=a.inc_place.resolve();assert prior.is_relative_to(ROOT/'sim_out') and prior.suffix=='.p'
+  prior_result=prior.parents[2]/'pnr-result.json';record=json.loads(prior_result.read_text())
+  assert record['source_unchanged'] and record['inputs']==frozen and record['netlist_sha256']==net_hash,'Placement seed must match exact netlist and constraints'
+  seed_file=out/'placement-seed.p';shutil.copy2(prior,seed_file)
+  seed={'path':seed_file.relative_to(ROOT).as_posix(),'sha256':sha(seed_file),'source_result':prior_result.relative_to(ROOT).as_posix(),'source_result_sha256':sha(prior_result)}
  script='set_device -name GW5AST-138B GW5AST-LV138PG484AC1/I0\n'
  for p in [imported,*[ROOT/'constraints'/n for n in ['neo31005.cst','audio.sdc','natural35_hdmi_capture.sdc']]]:
   assert not any(c in p.as_posix() for c in '{}\n\r')
@@ -62,20 +73,24 @@ set_option -gen_text_timing_rpt 1
 set_option -timing_driven 1
 set_option -place_option {a.place}
 set_option -route_option {a.route}
-set_option -route_maxfan 25
+set_option -route_maxfan {a.maxfan}
 set_option -replicate_resources {a.replicate}
-run pnr
 '''
+ if seed:
+  assert not any(c in seed_file.as_posix() for c in '{}\n\r')
+  script+='set_option -inc_place {'+seed_file.as_posix()+'}\n'
+ script+='run pnr\n'
  tcl=out/'physical.tcl';tcl.write_text(script);script_hash=sha(tcl)
  logpath=out/'physical.log';start=time.time()
  with logpath.open('w',encoding='utf-8') as log:r=subprocess.run([str(build.GW),str(tcl)],cwd=out,stdout=log,stderr=subprocess.STDOUT)
  fs=out/'impl/pnr/synth_natural35_v40.fs';tr=fs.with_suffix('.tr')
  fresh=fs.exists() and fs.stat().st_mtime>=start
  unchanged=build.inputs()==frozen and sha(net)==net_hash and sha(imported)==net_hash and sha(tcl)==script_hash
+ if seed:unchanged=unchanged and sha(ROOT/seed['path'])==seed['sha256'] and sha(ROOT/seed['source_result'])==seed['source_result_sha256']
  result=dict(returncode=r.returncode,source_unchanged=unchanged,inputs=frozen,elapsed_seconds=time.time()-start,
   log=logpath.relative_to(ROOT).as_posix(),fresh_bitstream=fresh,hardware_tested=False,synthesis_only=False,constraint_refresh=False,
-  netlist_sha256=net_hash,incremental_pnr=None,physical_script=tcl.relative_to(ROOT).as_posix(),physical_script_sha256=script_hash,
-  physical_options={'place':a.place,'route':a.route,'replicate':a.replicate},directory=out.relative_to(ROOT).as_posix())
+  netlist_sha256=net_hash,incremental_pnr=None,incremental_place=seed,physical_script=tcl.relative_to(ROOT).as_posix(),physical_script_sha256=script_hash,
+  physical_options={'place':a.place,'route':a.route,'replicate':a.replicate,'maxfan':a.maxfan},directory=out.relative_to(ROOT).as_posix())
  if tr.exists() and tr.stat().st_mtime>=start:result['timing']=timing(tr)
  if fresh:result['bitstream_sha256']=sha(fs)
  result['qualified']=bool(r.returncode==0 and unchanged and fresh and result.get('timing',{}).get('ordinary_data_timing_pass'))

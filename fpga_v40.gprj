@@ -5,6 +5,7 @@
     <Version>5</Version>
     <Device name="GW5AST-138B" pn="GW5AST-LV138PG484AC1/I0">gw5ast138b-011</Device>
     <FileList>
+        <File path="src/natural35/practice_engine.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/touch_menu.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/envelope_plot.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/menu_value.v" type="file.verilog" enable="1"/>

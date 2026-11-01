@@ -1,0 +1,17 @@
+{
+  "version": "Touch Studio 42",
+  "delivery": "2026-11-01 morning (original archive created 01:41:56 +08:00)",
+  "branch": "feature/touch-studio-42-morning-20261101",
+  "base_commit": "7260d0cfd7df06e9dc7e70389ada0821e2114e52",
+  "archive": "TouchStudio-Practice-42-20261101-014156.zip",
+  "archive_sha256": "f7f285320328737dd79f46e06ac4a432a4795a1a059b64d0b49fdc9ae5576003",
+  "files": 608,
+  "bitstream": "../../impl/pnr/synth_natural35_v40.fs",
+  "bitstream_sha256": "7fcf16c3350d83bc4c79de174920d3002fb7b2b15743c9d45ad9013b2ed7fce5",
+  "apk": "../../android/dist/xianyu-native-v1.8.apk",
+  "apk_sha256": "aff8c21b6b9e7735ea2db4f9c8b43f539f685c79adee7e55cf710eb73692affa",
+  "qualified": true,
+  "hardware_tested": false,
+  "build_record": "../../sim_out/touch-menu-build/build-result.json",
+  "summary": "../../sim_out/touch-menu-build/summary.json"
+}

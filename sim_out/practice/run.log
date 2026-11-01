@@ -1,0 +1,2 @@
+PASS practice: upload CRC/token/order/duplicate/timeout, builtins, count-in, timing, duration, pause, early/late/miss
+sim/tb_practice_engine.sv:55: $finish called at 1606930000 (1ps)

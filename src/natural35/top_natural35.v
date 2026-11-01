@@ -21,6 +21,12 @@ module top_natural35 #(
     output tmds_clk_n_0, output tmds_clk_p_0,
     output [2:0] tmds_d_n_0, output [2:0] tmds_d_p_0
 );
+    wire practice_valid,practice_changed,practice_active,practice_paused,practice_finished,practice_ready;
+    wire[7:0]practice_cmd,practice_len,practice_bpm;wire[95:0]practice_data;wire[159:0]practice_status;
+    wire[1:0]practice_song,practice_beat;wire[19:0]practice_elapsed;
+    wire practice_flash;wire[2:0]practice_feedback,practice_count;
+    wire[15:0]practice_hits,practice_misses;wire[20:0]practice_guide,practice_expected;
+    wire[20:0]practice_actual=ui_block?21'd0:matrix_touch_keys[27:7];
     wire ui_valid,ui_ready,ui_block;wire[7:0]ui_cmd,ui_selected_cmd;
     wire[15:0]ui_value,ui_edit_value;wire[1:0]ui_page;wire[2:0]ui_category,ui_item;
     wire[5:0]ui_note;wire[9:0]ui_x,ui_y;
@@ -115,7 +121,7 @@ assign legacy_natural_keys[34]=1'b0;
     wire[5:0]matrix_waiting;
     wire matrix_active=MATRIX32 && !TOUCH_CAPTURE; // Layout is reset to 1; only 1..3 are accepted.
     reg matrix_expression_active;
-    always @(posedge clk)if(rst)matrix_expression_active<=0;else matrix_expression_active<=matrix_active && expression_mode && !matrix_remote_present;
+    always @(posedge clk)if(rst)matrix_expression_active<=0;else matrix_expression_active<=matrix_active && expression_mode && !matrix_remote_present && !practice_active;
     wire have_matrix_remote=matrix_remote_present;
     // Preselect local data independently of the remote-key reduction.
     // remote & (|remote) == remote: no reduction is needed on that data arm.
@@ -125,8 +131,8 @@ assign legacy_natural_keys[34]=1'b0;
     wire[34:0]matrix_requests={35{matrix_active && !ui_block}} &
         (matrix_remote | ({35{allow_local}} & local_requests));
     wire[34:0]matrix_display=matrix_expression_active?matrix_expr_keys:matrix_active?matrix_playing_keys:35'd0;
-    keyboard_led42 u_keyboard_led(.clk(clk),.rst(rst),.layout(matrix_layout),
-        .keys(matrix_display),.data(led_data),.sclk(led_clk),.lat(led_lat));
+    keyboard_led42 #(.SPLIT_GUIDE(TOUCH_MENU)) u_keyboard_led(.clk(clk),.rst(rst),.layout(matrix_layout),
+        .keys(matrix_display),.practice(practice_active),.guide(practice_guide),.actual(practice_actual),.data(led_data),.sclk(led_clk),.lat(led_lat));
     function[5:0]pop32;input[31:0]bits;integer pb;begin pop32=0;for(pb=0;pb<32;pb=pb+1)pop32=pop32+bits[pb];end endfunction
     wire[5:0]matrix_count_tree[1:127];
     genvar mc;
@@ -221,6 +227,19 @@ assign legacy_natural_keys[34]=1'b0;
     wire [EV*8-1:0] expression_velocity;
     localparam DISPLAY_TOUCHES=TOUCH_PATCH ? 10 : 4;
     wire [DISPLAY_TOUCHES*21-1:0] display_points;
+    generate if(TOUCH_MENU)begin: offline_practice
+     practice_engine engine(.clk(clk),.rst(rst),.menu_block(ui_block),.actual(practice_actual),
+      .cmd_valid(practice_valid),.cmd(practice_cmd),.cmd_len(practice_len),.cmd_data(practice_data),
+      .status_changed(practice_changed),.status(practice_status),.active(practice_active),.paused(practice_paused),
+      .finished(practice_finished),.song(practice_song),.bpm(practice_bpm),.elapsed(practice_elapsed),
+      .beat(practice_beat),.beat_flash(practice_flash),.feedback(practice_feedback),.hits(practice_hits),.misses(practice_misses),
+      .guide(practice_guide),.expected(practice_expected),.count_in(practice_count),.uploaded_ready(practice_ready));
+    end else begin
+     assign practice_changed=0;assign practice_status=0;assign practice_active=0;assign practice_paused=0;
+     assign practice_finished=0;assign practice_song=0;assign practice_bpm=120;assign practice_elapsed=0;
+     assign practice_beat=0;assign practice_flash=0;assign practice_feedback=0;assign practice_hits=0;assign practice_misses=0;
+     assign practice_guide=0;assign practice_expected=0;assign practice_count=0;assign practice_ready=0;
+    end endgenerate
     generate if(TOUCH_MENU)begin: local_controls
       touch_menu menu(.clk(clk),.rst(rst),.update(patch_done),.points(display_points),
        .cfg_ready(ui_ready),.cfg_valid(ui_valid),.cfg_cmd(ui_cmd),.cfg_value(ui_value),.cfg_note(),
@@ -243,7 +262,7 @@ assign legacy_natural_keys[34]=1'b0;
     // Fixed-key performance uses the same physical voice and modal parameters
     // as the web keyboard. Legacy four-slot continuous FCWs remain isolated.
     wire touch_mode=(TOUCH_AUDIO || (!TOUCH_PATCH && timbre==2'd3)) && !auto_mode && !remote_present;
-    assign expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && touch_mode && !ui_block;
+    assign expression_mode=TOUCH_AUDIO && TOUCH_PATCH && expression_enabled && touch_mode && !ui_block && !practice_active;
     reg touch_active_q=0;
     reg owner_changed_q=0;
     reg [20:0] touch_gate_r=0;
@@ -485,9 +504,9 @@ assign legacy_natural_keys[34]=1'b0;
     end
     // Cut menu/source arbitration before the high-fanout voice controls.
     // One fabric clock (19 ns); the audio sample schedule is unchanged.
-    wire[34:0]core_gate_next=ui_block?35'd0:matrix_expression_active?
+    wire[34:0]core_gate_next=ui_block?35'd0:practice_active?matrix_touch_keys:matrix_expression_active?
         {{(35-EV){1'b0}},expression_gate & expression_sampled_gate}:matrix_requests;
-    wire[2:0]extra_gate_next=ui_block?3'd0:full_song_gate[37:35];
+    wire[2:0]extra_gate_next=(ui_block || practice_active)?3'd0:full_song_gate[37:35];
     (* syn_preserve=1 *) reg[34:0]core_gate_q;
     (* syn_preserve=1 *) reg[2:0]extra_gate_q;
     always @(posedge clk)begin
@@ -562,7 +581,8 @@ assign legacy_natural_keys[34]=1'b0;
         assign patch_audio_velocity[bus*56 +: 56]={patch_velocity[bus*56 +: 24],patch_velocity[bus*56+24 +: 32]};
     end endgenerate
     natural35_scope_hdmi #(.MENU_EN(TOUCH_MENU),.MAX_TOUCH(DISPLAY_TOUCHES),.MATRIX_EN(MATRIX32)) u_scope(
-        .ui_data({demo_r,demo_s,demo_d,demo_a,ui_y,ui_x,ui_display_value,ui_note,ui_item,ui_category,ui_page}),
+        .practice_data({practice_status,practice_count,practice_flash,practice_expected,practice_actual}),
+        .ui_data({demo_r,demo_s,demo_d,demo_a,ui_y,ui_x,(ui_category==6?(ui_item==0?{14'd0,practice_song}:{8'd0,practice_bpm}):ui_display_value),ui_note,ui_item,ui_category,ui_page}),
         .touch_clk(clk),.touch_rst(rst),
         .touch_data({touch_reason,touch_fault,touch_ready,touch_oor,touch_delta}),
         .touch_points(screen_points),
@@ -618,6 +638,7 @@ assign legacy_natural_keys[34]=1'b0;
     generate if(TOUCH_CAPTURE) begin: capture_link
         assign {set_timbre_w,set_volume_w,set_song_w,song_val_w,cmd_play_w,cmd_pause_w,cmd_stop_w}=0;
         assign timbre_val_w=0;
+        assign practice_valid=0;assign practice_cmd=0;assign practice_len=0;assign practice_data=0;
         assign volume_val_w=0;
         assign remote_gate=0;
         assign set_expression_w=0;assign expression_val_w=0;
@@ -636,7 +657,9 @@ assign legacy_natural_keys[34]=1'b0;
             .reason(touch_reason),.fresh(touch_fresh),.points(touch_points),
             .raw_points(touch_raw_points),.notes(touch_notes),.mapping_update(touch_update));
     end else begin: performance_link
-    natural35_ble_link #(.LOCAL_UI(TOUCH_MENU),.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.PHYSICAL_SEMITONES(TOUCH_AUDIO && TOUCH_PATCH && MATRIX32),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
+    natural35_ble_link #(.PRACTICE_EN(TOUCH_MENU),.LOCAL_UI(TOUCH_MENU),.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.PHYSICAL_SEMITONES(TOUCH_AUDIO && TOUCH_PATCH && MATRIX32),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
+        .practice_valid(practice_valid),.practice_cmd(practice_cmd),.practice_len(practice_len),.practice_data(practice_data),
+        .practice_changed(practice_changed),.practice_status(practice_status),
         .local_valid(ui_valid),.local_ready(ui_ready),.local_cmd(ui_cmd),.local_value(ui_value),.local_note(ui_note),
         .note_we(note_we),.note_index(note_index),.note_cents(note_cents),.note_query(note_query),.note_read(note_read),.note_snapshot(note_snapshot),
         .menu_page(ui_page),.menu_category(ui_category),.menu_item(ui_item),.menu_note(ui_note),

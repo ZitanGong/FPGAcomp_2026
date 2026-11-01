@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "inputs": {
+    "android/src/com/zitan/fpga/matrix/OfflineScore.java": "361b037e084d28e1c1f05d50df430d4e01c41691844f280f036211daf8ed42cf",
+    "android/src/com/zitan/fpga/matrix/MidiScore.java": "366cc4f947cbc8409cf4095b7e004771c8efd8d8d0d5d63d1fda6d2f151c0d52",
+    "android/src/com/zitan/fpga/matrix/RhythmEngine.java": "b0305e55c01de9cad2e0de094f630ee303bcb9e44a73793e1dea1afa99b57456",
+    "android/src/com/zitan/fpga/matrix/InstrumentProtocol.java": "f69a4e190caa158c9dbdb128c13f8f7ea4b4734292579c58ceebca81a3bb3e70",
+    "android/src/com/zitan/fpga/matrix/PracticeTransfer.java": "806f3b85901eacd80f6a9ef33dfad872a722de7d8452f0714a175fbc9396b8b0",
+    "android/tests/OfflinePracticeTest.java": "0748785e70545c8a053c320668a29a103784bfb216c2b61f1c9133db0232eff2",
+    "web/practice-codec.js": "315a40dcbcd537f084ec5aab2b26d84577cc4a9b47913fbe59bb1961f4363dfb",
+    "web/practice-codec.test.cjs": "57724c5107428df2142175af2c34697e188fb0e73eccb58f3abef2c4e30609d8",
+    "web/practice-transfer.js": "72dec99df9f69088d89dd46689d1217a3747fb0fcf1f7dd39ef4d1c4ae286991",
+    "web/online-scores.json": "6f737e93cbec06aeb2274b50159e4925df519a0696ba1a07e5b5c663b11aef11",
+    "tools/check_practice_clients.py": "be9f9335c40ec1f441da3890a469821623b10ebfe15c6bf381c2234bf48db6e9",
+    "android/assets/online-scores.json": "6f737e93cbec06aeb2274b50159e4925df519a0696ba1a07e5b5c663b11aef11",
+    "sim_out/catalog/1.mid": "c74442dd887bea1bafecac1a6ec5e5a1bf97e39f22e1a13c2e9eac2869b34cba",
+    "sim_out/catalog/161.mid": "77f4f3d12ecd183a2d2bbdf949e63fb8bd6b1c4218fe304eea93ccbfb69e7967",
+    "sim_out/catalog/68.mid": "4b629b29d815d9f253600836a2801444780f20718b74892c502a044da6f85a88",
+    "sim_out/catalog/777.mid": "bbc781ca46ebd2e22e4fc9976a5fd5647c1da43dc7d545525c4b87d0244e251f"
+  }
+}

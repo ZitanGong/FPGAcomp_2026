@@ -24,8 +24,10 @@ foreach($old in @(Get-ChildItem -LiteralPath $classRoot -Filter '*.class' -File 
 $sources=@(Get-ChildItem (Join-Path $appRoot 'src') -Filter '*.java' -Recurse -File | ForEach-Object FullName)
 & (Join-Path $env:JAVA_HOME 'bin/javac.exe') -encoding UTF-8 -source 8 -target 8 -classpath $androidJar -d $classRoot @sources
 if($LASTEXITCODE -ne 0){throw 'Native Java compilation failed'}
-$classes=@(Get-ChildItem $classRoot -Filter '*.class' -Recurse -File | ForEach-Object FullName)
-& (Join-Path $tools 'd8.bat') --lib $androidJar --min-api 26 --output $buildRoot @classes
+$classJar=Join-Path $buildRoot 'classes.jar'
+& (Join-Path $env:JAVA_HOME 'bin/jar.exe') --create --file $classJar -C $classRoot .
+if($LASTEXITCODE -ne 0){throw 'Class archive failed'}
+& (Join-Path $tools 'd8.bat') --lib $androidJar --min-api 26 --output $buildRoot $classJar
 if($LASTEXITCODE -ne 0){throw 'DEX conversion failed'}
 $unsigned=Join-Path $buildRoot 'unsigned.apk'
 & (Join-Path $tools 'aapt.exe') package -f -M (Join-Path $appRoot 'AndroidManifest.xml') -S (Join-Path $appRoot 'res') -A (Join-Path $appRoot 'assets') -I $androidJar -F $unsigned
@@ -35,12 +37,12 @@ try{& (Join-Path $tools 'aapt.exe') add $unsigned classes.dex;if($LASTEXITCODE -
 $aligned=Join-Path $buildRoot 'aligned.apk'
 & (Join-Path $tools 'zipalign.exe') -f 4 $unsigned $aligned
 if($LASTEXITCODE -ne 0){throw 'Alignment failed'}
-$apk=Join-Path $distRoot 'xianyu-native-v1.7.apk'
+$apk=Join-Path $distRoot 'xianyu-native-v1.8.apk'
 & (Join-Path $tools 'apksigner.bat') sign --ks (Join-Path $appRoot 'debug.keystore') --ks-pass pass:android --key-pass pass:android --out $apk $aligned
 if($LASTEXITCODE -ne 0){throw 'Signing failed'}
 $verification=@(& (Join-Path $tools 'apksigner.bat') verify --verbose $apk 2>&1)
 if($LASTEXITCODE -ne 0){throw 'Signature verification failed'}
 foreach($relative in $frozenInputs.Keys){if((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $appRoot $relative)).Hash.ToLowerInvariant() -ne $frozenInputs[$relative]){throw "Input changed: $relative"}}
-[ordered]@{passed=$true;hardware_tested=$false;min_sdk=26;target_sdk=35;apk='xianyu-native-v1.7.apk';apk_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash.ToLowerInvariant();source_sha256=$frozenInputs;signature_report=($verification -join "`n")} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $distRoot 'xianyu-native-build.json') -Encoding UTF8
+[ordered]@{passed=$true;hardware_tested=$false;min_sdk=26;target_sdk=35;apk='xianyu-native-v1.8.apk';apk_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash.ToLowerInvariant();source_sha256=$frozenInputs;signature_report=($verification -join "`n")} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $distRoot 'xianyu-native-build.json') -Encoding UTF8
 Write-Output $verification
 Write-Output "Verified native APK: $apk"

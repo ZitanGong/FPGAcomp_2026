@@ -1,0 +1,2 @@
+PASS HDMI menu: 6451200 known pixels, eight-stage region alignment
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim\tb_menu_hdmi.sv:30: $finish called at 64512596000 (1ps)

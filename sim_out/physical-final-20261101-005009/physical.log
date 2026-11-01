@@ -1,0 +1,38 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW5AST-138B  GW5AST-LV138PG484AC1/I0
+add new file: "C:/Users/25364/Desktop/FPGA/FPGAcomp-1031-offline-practice/sim_out/physical-final-20261101-005009/synth_natural35_v40.vg"
+add new file: "C:/Users/25364/Desktop/FPGA/FPGAcomp-1031-offline-practice/constraints/neo31005.cst"
+add new file: "C:/Users/25364/Desktop/FPGA/FPGAcomp-1031-offline-practice/constraints/audio.sdc"
+add new file: "C:/Users/25364/Desktop/FPGA/FPGAcomp-1031-offline-practice/constraints/natural35_hdmi_capture.sdc"
+NOTE (PJ2001) : Skip synthesis, because there is only one netlist file in this project
+Reading netlist file: "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim_out\physical-final-20261101-005009\synth_natural35_v40.vg"
+Parsing netlist file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim_out\physical-final-20261101-005009\synth_natural35_v40.vg" completed
+Processing netlist completed
+Reading constraint file: "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\constraints\neo31005.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+WARN  (PR1014) : Generic routing resource will be used to clock signal 'hdmi_clk_d' by the specified constraint. And then it may lead to the excessive delay or skew
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim_out\physical-final-20261101-005009\impl\pnr\synth_natural35_v40.power.html" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim_out\physical-final-20261101-005009\impl\pnr\synth_natural35_v40.pin.html" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim_out\physical-final-20261101-005009\impl\pnr\synth_natural35_v40.rpt.html" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim_out\physical-final-20261101-005009\impl\pnr\synth_natural35_v40.rpt.txt" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim_out\physical-final-20261101-005009\impl\pnr\synth_natural35_v40.tr.html" completed
+Generate file "C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim_out\physical-final-20261101-005009\impl\pnr\synth_natural35_v40.tr" completed
+Sun Nov  1 01:38:48 2026
+

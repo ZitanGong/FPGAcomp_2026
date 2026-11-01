@@ -36,6 +36,7 @@ module touch_menu(
  wire signed[15:0]cents=$signed({1'b0,cents_scaled[18:10]})-16'sd200;
  wire[23:0]delay_scaled=x*14'd12816;
  wire[24:0]feedback_scaled=x*15'd24576;
+ wire[17:0]tempo_scaled=x*8'd210;
  wire[9:0]sustain_position=y-10'd79;
  wire[21:0]bend_down=(10'd512-x)*12'd3575;
  wire[21:0]bend_up=(x-10'd512)*12'd4013;
@@ -82,6 +83,7 @@ module touch_menu(
     else begin command=8'h0f;value={15'd0,x[9]};end
    end
    5:begin command=8'h31;value={13'd0,item};end
+   6:if(item==1)begin command=8'h52;value=x==1023?240:30+tempo_scaled[17:10];end
   endcase
  end
  always @(posedge clk)begin
@@ -109,9 +111,17 @@ module touch_menu(
       else if(page==2 && fresh && valid_tile)begin
        item<=tile;page<=3;quarantine<=1;
        if(category==5 && (!cfg_valid || cfg_ready))begin cfg_valid<=1;cfg_cmd<=8'h31;cfg_value<=tile;end
+       if(category==6 && tile>=2 && (!cfg_valid || cfg_ready))begin
+        cfg_valid<=1;cfg_cmd<=8'h50;cfg_value<=tile==2?1:tile==3?2:0;
+        page<=tile==2?0:2;
+       end
       end
       else if(page==3 && view_y>=160 && view_y<528)begin
-       if(category==2 && item==0)begin
+       if(category==6 && item==0)begin
+        if(fresh && menu_card(x,view_y) && !tile[2] && (!cfg_valid || cfg_ready))begin
+         cfg_valid<=1;cfg_cmd<=8'h51;cfg_value<=tile;quarantine<=1;
+        end
+       end else if(category==2 && item==0)begin
         // 7 columns x 5 rows, C2 at the near left corner.
         if(menu_note_hit(x,view_y))note<=menu_note_row(view_y)*6'd7+menu_note_col(x);
        end else if((!cfg_valid || cfg_ready) && command!=0)begin

@@ -4,8 +4,8 @@ module tb_keyboard_led42;
  always #5 clk=~clk;
  reg [1:0] layout=3;
  reg [34:0] keys=0;
- wire data,sclk,lat;
- keyboard_led42 #(.CLK_HZ(100),.SHIFT_HZ(10),.REFRESH_N(100)) dut(.*);
+ wire data,sclk,lat;reg practice=0;reg[20:0]guide=0,actual=0;
+ keyboard_led42 #(.SPLIT_GUIDE(1),.CLK_HZ(100),.SHIFT_HZ(10),.REFRESH_N(100)) dut(.*);
  reg [47:0] shift=0,latched=0;
  integer edges=0,frames=0,k,r,c,bitidx,j,l;
  reg [47:0] expected;
@@ -46,6 +46,14 @@ module tb_keyboard_led42;
   layout=1;check(48'hfefefefefefe);layout=2;check(48'hfefefefefefe);layout=0;check(0);
   layout=3;keys=35'b1;check(0);keys=35'b1<<34;check(0);
   keys=35'h155555555;check(48'h3298cc663298);
+  practice=1;keys=0;
+  for(k=0;k<21;k=k+1)begin
+   r=2-k/7;c=k%7;bitidx=(r*14+c*2)/7*8+1+(r*14+c*2)%7;
+   guide=21'b1<<k;actual=0;expected=48'b1<<bitidx;check(expected);
+   bitidx=(r*14+c*2+1)/7*8+1+(r*14+c*2+1)%7;
+   guide=0;actual=21'b1<<k;expected=48'b1<<bitidx;check(expected);
+  end
+  practice=0;
   // Reset partway through a transfer: reset the external chain model too.
   @(negedge clk);rst=1;repeat(3)@(negedge clk);
   edges=0;keys=0;rst=0;check(0);

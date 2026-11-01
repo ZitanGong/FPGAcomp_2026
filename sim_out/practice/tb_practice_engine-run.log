@@ -1,0 +1,2 @@
+PASS practice: upload CRC/token/order/event+commit retry/timeout, builtins, count-in, timing, duration, pause, early/late/miss, staggered chords, modulo wrap, no held retrigger and 21-key counts
+sim/tb_practice_engine.sv:81: $finish called at 2263770000 (1ps)

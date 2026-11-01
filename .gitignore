@@ -9,3 +9,4 @@ __pycache__/
 *.gprj.user
 
 /artifacts/before-physical-export-*/
+/artifacts/before-compact-rom-*/

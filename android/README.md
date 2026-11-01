@@ -4,8 +4,8 @@
 
 ## 安装与构建
 
-- 安装包：`dist/xianyu-native-v1.7.apk`，Android 8.0（API 26）及以上。
-- 包名沿用 `com.zitan.fpga.matrix`，版本号 48，使用原有开发签名，便于覆盖同签名旧版。
+- 安装包：`dist/xianyu-native-v1.8.apk`，Android 8.0（API 26）及以上。
+- 包名沿用 `com.zitan.fpga.matrix`，版本号 49，使用经用户授权沿用的原开发签名，便于覆盖同签名旧版。
 - 在本机运行 `./build-native.ps1`。也可显式传入 `-SdkRoot` 与 `-JdkPath`。
 - `build-v32.ps1` 现在转到原生构建入口，不再把网页复制进 APK。
 - 首次打开选择「连接乐器」，允许附近设备权限，选择 ATK-BLE02。Android 11 及以下还需要定位权限及系统定位开关。
@@ -18,9 +18,17 @@ keytool -genkeypair -keystore debug.keystore -alias androiddebugkey -storepass a
 ./build-native.ps1 -SdkRoot '你的 Android SDK 目录' -JdkPath '你的 JDK 目录'
 ```
 
-新密钥构建的 APK 不能覆盖原签名应用；需要覆盖安装时使用仓库内已签名的 `dist/xianyu-native-v1.7.apk`，或在本机使用原签名密钥构建。
+新密钥构建的 APK 不能覆盖原签名应用；需要覆盖安装时使用交付包中已签名的 `dist/xianyu-native-v1.8.apk`，或在本机使用原签名密钥构建。私钥不随交付包或仓库发布。
 
 ## 页面与功能
+
+### 1.8 在线曲库与脱机练习
+
+「曲谱」→「在线曲库 / 脱机练习」：从 Mutopia 下载首批 4 首公开 MIDI，校验哈希并缓存；选音轨/片段，检查 C3–B5 音域适配，再传入 FPGA。复用 `MidiScore` 和原本地曲库；MIDI/JSON 仍从原曲谱页导入。
+
+上传有逐事件进度、重试、取消、超时和整谱 CRC16 提交确认。只有板卡返回新版能力时才启用控制，旧固件不能误上传。选曲、30–240 BPM、开始/暂停/停止均控制板上练习；手机关闭后板卡继续计时，上传槽断电清除。详见 [完整步骤](../docs/OFFLINE-PRACTICE.md) 与 [协议](../docs/PRACTICE-PROTOCOL.md)。
+
+已通过 Android 35 模拟器测试：真实下载器/缓存、音域分析、能力保护、完整事件发送和模拟板卡最终确认，以及原有拖动/播放/包络/音游回归。模拟回包不代表真实手机 BLE 稳定性验收。
 
 ### 1.7 拖动互换键位
 

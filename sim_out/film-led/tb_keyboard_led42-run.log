@@ -1,0 +1,2 @@
+PASS LED42: 21 pairs, 48 serial clocks, six QA holes, polyphony, all layouts C3-B5, outer octave blanking, reset
+C:\Users\25364\Desktop\FPGA\FPGAcomp-1031-offline-practice\sim\tb_keyboard_led42.sv:61: $finish called at 1128496000 (1ps)

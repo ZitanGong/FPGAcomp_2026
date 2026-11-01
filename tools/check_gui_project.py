@@ -20,9 +20,7 @@ for f in project.findall('FileList/File'):
 cfg=json.loads((root/'impl/fpga_v40_process_config.json').read_text())
 from rebuild_touch_menu_release import PHYSICAL_OPTIONS
 mapping={'top_module':('TopModule','top_natural35_board'),
- 'output_base_name':('OUTPUT_BASE_NAME','synth_natural35_v40'),
- 'place_option':('Place_Option','4'),'route_option':('Route_Option','0'),
- 'route_maxfan':('Route_Maxfan','25')}
+ 'output_base_name':('OUTPUT_BASE_NAME','synth_natural35_v40')}
 for opt,(key,value) in mapping.items():
     assert f'set_option -{opt} {value}' in tcl and cfg[key]==value
 for opt,key,value in [('use_cpu_as_gpio','CPU',True),('use_sspi_as_gpio','SSPI',True),
@@ -31,6 +29,7 @@ for opt,key,value in [('use_cpu_as_gpio','CPU',True),('use_sspi_as_gpio','SSPI',
     assert f'set_option -{opt} {int(value)}' in tcl and cfg[key] is value
 assert cfg['Place_Option']==str(PHYSICAL_OPTIONS['place'])
 assert cfg['Route_Option']==str(PHYSICAL_OPTIONS['route'])
+assert cfg['Route_Maxfan']==str(PHYSICAL_OPTIONS.get('maxfan',25))
 assert cfg['Replicate_Resources'] is bool(PHYSICAL_OPTIONS['replicate'])
 assert cfg['Verilog_Standard']=='Vlg_Std_2001' and 'set_option -verilog_std v2001' in tcl
 parser=argparse.ArgumentParser(description=__doc__)

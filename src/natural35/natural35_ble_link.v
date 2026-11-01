@@ -14,7 +14,7 @@ module natural35_ble_link #(
     parameter integer SPEC_HZ = 10,
     parameter integer GATE_TIMEOUT_MS = 750,
     parameter EXPRESSION_EN=0, parameter MATRIX_EN=0, parameter SPLIT_MATRIX_TELEMETRY=0, parameter FX_EN=0, parameter PHYSICAL_SEMITONES=0,
-    parameter REVERB_EN=0, parameter LOCAL_UI=0
+    parameter REVERB_EN=0, parameter LOCAL_UI=0, parameter PRACTICE_EN=0
 )(
     input  clk,
     input  rst,
@@ -71,7 +71,9 @@ module natural35_ble_link #(
     output reg note_we,output reg[5:0]note_index,output reg signed[15:0]note_cents,
     output reg[5:0]note_query,input signed[15:0]note_read,
     input[1:0]menu_page,input[2:0]menu_category,menu_item,input[5:0]menu_note,
-    output reg[1:0]note_snapshot
+    output reg[1:0]note_snapshot,
+    output reg practice_valid,output reg[7:0]practice_cmd,practice_len,output reg[95:0]practice_data,
+    input practice_changed,input[159:0]practice_status
 );
     // V27_TELEMETRY_BEGIN
     reg[46:0]matrix_meta_s1,matrix_meta_s2;
@@ -150,14 +152,14 @@ module natural35_ble_link #(
     reg [7:0]  rx_len;
     reg [4:0]  rx_cnt;
     reg [31:0] rx_data;         // 只保留前 4 个数据字节
-    reg[7:0]rx_fifth;
+    reg[7:0]rx_fifth;reg[95:0]rx_wide;
     reg [7:0]  crc_rx;
     reg        rx_exec;
 
     wire use_local=LOCAL_UI && local_valid && !rx_exec;
     assign local_ready=!rx_exec;
     wire[7:0]control_cmd=use_local?local_cmd:rx_cmd;
-    wire local_word=local_cmd==8'h23 || (local_cmd>=8'h24 && local_cmd<=8'h27) ||
+    wire local_word=local_cmd==8'h52 || local_cmd==8'h23 || (local_cmd>=8'h24 && local_cmd<=8'h27) ||
       (local_cmd>=8'h29 && local_cmd<=8'h2b) || local_cmd==8'h2d;
     wire[7:0]control_len=use_local?(local_cmd==8'h30 ?3:local_word?2:1):rx_len;
     wire[31:0]control_data=use_local?(local_cmd==8'h30 ?{8'd0,2'd0,local_note,local_value[7:0],local_value[15:8]}:
@@ -175,7 +177,7 @@ module natural35_ble_link #(
             rs <= RS_IDLE;
             rx_cnt <= 5'd0;
             rx_data <= 32'd0;
-            rx_fifth<=0;
+            rx_fifth<=0;rx_wide<=0;
             crc_rx <= 8'd0;
             rx_exec <= 1'b0;
             dbg_bad_frames <= 16'd0;
@@ -193,7 +195,7 @@ module natural35_ble_link #(
                         rx_len  <= rx_byte;
                         rx_cnt  <= 5'd0;
                         rx_data <= 32'd0;
-                        rx_fifth<=0;
+                        rx_fifth<=0;rx_wide<=0;
                         crc_rx  <= crc8_step(crc8_step(8'h00, rx_cmd), rx_byte);
                         // 命令参数最长 4 字节；更长的帧照样消费掉，保持同步。
                         // LEN=0 的帧（PING/播放等）直接进校验字节。
@@ -205,6 +207,7 @@ module natural35_ble_link #(
                         crc_rx <= crc8_step(crc_rx, rx_byte);
                         if (rx_cnt < 5'd4) rx_data <= {rx_data[23:0], rx_byte};
                         if(rx_cnt==4)rx_fifth<=rx_byte;
+                        if(rx_cnt<12)rx_wide[rx_cnt*8+:8]<=rx_byte;
                         rx_cnt <= rx_cnt + 1'b1;
                         if (rx_cnt + 1'b1 == {1'b0, rx_len}) rs <= RS_CRC;
                     end
@@ -220,6 +223,17 @@ module natural35_ble_link #(
     end
 
     // ------------------------------------------------------------- 命令
+    reg req_practice,take_practice;reg[159:0]practice_snapshot;
+    always @(posedge clk)begin
+     if(rst)begin practice_valid<=0;practice_cmd<=0;practice_len<=0;practice_data<=0;end
+     else begin
+      practice_valid<=0;
+      if(PRACTICE_EN && (rx_exec || use_local) && (control_cmd==8'h48 || (control_cmd>=8'h50 && control_cmd<=8'h56)))begin
+       practice_valid<=1;practice_cmd<=control_cmd;practice_len<=control_len;
+       practice_data<=use_local?{80'd0,local_value}:rx_wide;
+      end
+     end
+    end
     localparam C_TIMBRE = 8'h01, C_VOLUME = 8'h02, C_PLAY = 8'h03,
                C_PAUSE  = 8'h04, C_STOP   = 8'h05, C_SONG = 8'h06,
                C_GATE   = 8'h0E, C_EXPRESSION=8'h0F,
@@ -280,6 +294,10 @@ module natural35_ble_link #(
             if (rx_exec || use_local) begin
                 if(use_local && control_cmd>=8'h24 && control_cmd<=8'h27)demo_enable<=1;
                 case (control_cmd)
+                    8'h50:if(PRACTICE_EN && control_len==1 && d0==1)begin
+                        matrix_layout<=3;matrix_remote<=0;remote_gate<=0;matrix_lease<=0;gate_lease<=0;
+                        expression_val<=0;set_expression<=1;cmd_stop<=1;matrix_pulse<=1;
+                    end
                     8'h30:if(LOCAL_UI && control_len==3 && d0<35 && $signed(fx_u16)>=-200 && $signed(fx_u16)<=200)begin
                         note_we<=1;note_index<=d0[5:0];note_cents<=fx_u16;note_query<=d0[5:0];tune_pulse<=1;
                     end
@@ -399,7 +417,7 @@ module natural35_ble_link #(
     always @(posedge clk) begin
         if (rst) begin
             st_cnt <= ST_PERIOD[24:0] - 1'b1;
-            req_tune<=0;req_matrix<=0;
+            req_tune<=0;req_matrix<=0;req_practice<=0;
             req_fx<=0;
             req_rv<=0;
             req_rv_extra<=0;
@@ -411,6 +429,7 @@ module natural35_ble_link #(
         end else begin
             req_matrix<=MATRIX_EN && ((req_matrix && !take_matrix) || matrix_pulse || st_cnt==0);
             req_fx<=FX_EN && ((req_fx && !take_fx) || fx_pulse || st_cnt==0);
+            req_practice<=PRACTICE_EN && ((req_practice && !take_practice) || practice_changed || st_cnt==0);
             req_tune<=LOCAL_UI && ((req_tune && !take_tune) || tune_settle[2] || st_cnt==0);
             req_rv<=REVERB_EN && ((req_rv && !take_rv) || rv_pulse || st_cnt==0);
             req_rv_extra<=REVERB_EN && ((req_rv_extra && !take_rv_extra) || rv_extra_pulse || st_cnt==0);
@@ -504,7 +523,7 @@ module natural35_ble_link #(
 
     // --------------------------------------------------------- 发帧引擎
     localparam FK_PONG = 4'd0, FK_STATUS = 4'd1, FK_KEY = 4'd2,
-               FK_PROG = 4'd3, FK_SPEC = 4'd4, FK_MATRIX=4'd5, FK_FX=4'd6, FK_RV=4'd7,FK_RV_EXTRA=4'd8,FK_TUNE=4'd9;
+               FK_PROG = 4'd3, FK_SPEC = 4'd4, FK_MATRIX=4'd5, FK_FX=4'd6, FK_RV=4'd7,FK_RV_EXTRA=4'd8,FK_TUNE=4'd9,FK_PRACTICE=4'd10;
     localparam TS_IDLE = 2'd0, TS_LOAD = 2'd1, TS_WAIT = 2'd2, TS_SEND = 2'd3;
 
     reg [1:0]  ts;
@@ -516,7 +535,7 @@ module natural35_ble_link #(
     reg        tx_wait_seen;
     reg [13:0] tx_wait_cnt;
 
-    wire tx_pending = req_pong | req_status | req_key | req_prog | req_spec | req_matrix | req_fx | req_rv | req_rv_extra | req_tune;
+    wire tx_pending = req_practice | req_pong | req_status | req_key | req_prog | req_spec | req_matrix | req_fx | req_rv | req_rv_extra | req_tune;
     reg[79:0]tune_snapshot;
     reg[111:0]fx_snapshot;
     reg[63:0]rv_snapshot;
@@ -542,6 +561,7 @@ module natural35_ble_link #(
                     cur = crc_acc;
                 end else begin
                     case (tx_kind)
+                        FK_PRACTICE:cur=practice_snapshot[(tx_idx-3)*8+:8];
                         FK_TUNE:cur=tune_snapshot[(tx_idx-3)*8+:8];
                         FK_FX:cur=fx_snapshot[(tx_idx-3)*8+:8];
                         FK_RV:cur=rv_snapshot[(tx_idx-3)*8+:8];
@@ -588,7 +608,7 @@ module natural35_ble_link #(
     always @(posedge clk) begin
         if (rst) begin
             ts <= TS_IDLE; tx_start <= 1'b0;
-            take_tune<=0;tune_snapshot<=0;
+            take_tune<=0;tune_snapshot<=0;take_practice<=0;practice_snapshot<=0;
             take_matrix<=0;matrix_snapshot<=0;
             take_fx<=0;fx_snapshot<=0;
             take_rv<=0;rv_snapshot<=0;
@@ -600,7 +620,7 @@ module natural35_ble_link #(
             take_key <= 1'b0; take_prog <= 1'b0; take_spec <= 1'b0;
         end else begin
             tx_start <= 1'b0;
-            take_tune<=0;take_matrix<=0;
+            take_tune<=0;take_matrix<=0;take_practice<=0;
             take_fx<=0;
             take_rv<=0;
             take_rv_extra<=0;
@@ -611,6 +631,8 @@ module natural35_ble_link #(
                     if (req_pong) begin
                         tx_kind <= FK_PONG;  tx_cmd_r <= 8'hC0; tx_len_r <= 8'd4;
                         take_pong <= 1'b1;
+                    end else if(req_practice)begin
+                        tx_kind<=FK_PRACTICE;tx_cmd_r<=8'h8b;tx_len_r<=20;take_practice<=1;practice_snapshot<=practice_status;
                     end else if(req_tune)begin
                         tx_kind<=FK_TUNE;tx_cmd_r<=8'h8a;tx_len_r<=10;take_tune<=1;
                         tune_snapshot<={2'd0,menu_note,5'd0,menu_item,5'd0,menu_category,6'd0,menu_page,

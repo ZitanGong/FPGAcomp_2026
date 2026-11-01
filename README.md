@@ -1,58 +1,66 @@
-# 弦域 Touch Studio · FPGA 触摸菜单
+# 弦域 Touch Studio 42 · 脱机 LED 练习
 
-本工程将触摸板的分级设置菜单、HDMI 参数界面、ADSR 图形编辑和 35 音独立微调接入原有四音色／十指演奏系统。原 BLE 网页沿用 Touch Studio 的视觉风格，保留演奏、曲库、音游及效果控制。
+本版基于 `7260d0c`（41.2），保留已修正的中文 HDMI 菜单、统一触摸坐标、四音色十指演奏、贴膜响应和 C3–B5 LED。在此基础上增加 FPGA 本地曲谱指引、辅助节拍、双灯判定、在线 MIDI 下载和缓存。Android 更新到 1.8，网页为 42。
 
-本分支发布已通过时序检查的 Touch Studio 工程，基于 `app优化` 分支，包含十指触摸、42 LED、贴膜响应和 Android 1.7 更新。完整操作见 [触摸菜单说明](docs/TOUCH-MENU.md)，本次变更见 [更新日志](CHANGELOG.md)。尚未下载到板卡。
+## 使用
 
-| 下载／查看 | 文件 |
-| --- | --- |
-| 已通过时序检查的 FPGA 位流 | [synth_natural35_touch_studio_41.2.fs](artifacts/touch-studio-41.2-20261031/synth_natural35_touch_studio_41.2.fs) |
-| 41.2 完整交付包，包含源码、综合网表和验证记录 | [TouchStudio-FPGA-41.2.zip](artifacts/touch-studio-41.2-20261031/TouchStudio-FPGA-41.2.zip) |
-| Android 1.7 | [xianyu-native-v1.7.apk](android/dist/xianyu-native-v1.7.apk) |
-| 时序、资源与交付哈希 | [交付索引](artifacts/touch-studio-41.2-20261031/README.md) |
+- 网页：双击 [Start-Practice.cmd](Start-Practice.cmd)，打开 `http://127.0.0.1:8142/natural35.html`，进入「03 曲谱」。启动器需要 Python 3.10+；普通静态服务器没有在线下载接口。
+- Android：[xianyu-native-v1.8.apk](android/dist/xianyu-native-v1.8.apk)，进入「曲谱」→「在线曲库 / 脱机练习」。沿用经授权的原调试签名，可覆盖同签名旧版；私钥不打包。
+- 板卡：使用本版 [位流](impl/pnr/synth_natural35_v40.fs)。触摸右上角 →「练习」→ 选曲/速度 →「开始继续」，抬手开始四拍预备。
+- 完整说明：[脱机练习与在线曲谱](docs/OFFLINE-PRACTICE.md)；[触摸菜单](docs/TOUCH-MENU.md)；[新增协议](docs/PRACTICE-PROTOCOL.md)；[更新日志](CHANGELOG.md)。
 
-## 41.2 交付状态
+每键左灯提示应该按、右灯表示实际按，固定 C3–B5。HDMI 显示节拍和偏早/偏晚/漏音。跟弹由实际触摸发声；手机断开后计时仍继续。3 首内置练习常驻；下载槽最多 1024 个事件，断开手机保留、断电清除。
 
-中文 HDMI 卡片、统一触摸坐标及网页播放修正已完成，位流通过现有时序约束；18 项 RTL 回归和 14 项网页回归通过。菜单坐标增加预计算级，复用原 RGB 延迟级，保持总计八拍；混音采用独热选择，钢琴模型地址在原有换入阶段预取，输出时刻及 PCM 逐周期一致。[上一版交付](artifacts/touch-studio-20261031/README.md)保留作对照。
+在线源接入 Mutopia 首批4首公共领域 MIDI，下载后先看音域/音轨/片段适配，再传入。文件 SHA-256、逐帧 CRC8、整谱 CRC16、token 和顺序确认齐备；板卡完整校验后才显示可用。支持 MIDI/JSON 导入。四点节拍采用统一四拍分组，当前不显示原谱拍号。
 
-电脑 BLE 已由 Windows 原生只接收测试复现约 43 秒断线，HCI 原因码为 **0x22：LL 应答超时**，当前尚未解决。详见[诊断证据](docs/BLE-DIAGNOSTICS.md)。网页误暂停修正不等于修复底层蓝牙。
+## 工程与重建
 
-## 打开工程
+器件：Tang Mega 138K NEO / GW5AST-LV138PG484AC1/I0。Gowin IDE V1.9.12.03 打开 [fpga_v40.gprj](fpga_v40.gprj)，顶层 `top_natural35_board`。本轮没有下载到实板。
 
-- 开发板：Tang Mega 138K NEO；器件：GW5AST-LV138PG484AC1/I0。
-- Gowin IDE：V1.9.12.03；打开 fpga_v40.gprj，顶层 top_natural35_board。
-- 完整复现交付版本：在本目录运行 `python tools/rebuild_touch_menu_release.py`。脚本的 Gowin 安装路径在 tools/build_natural35.py 内，可按本机安装位置调整。
-- 本次交付记录位于 `artifacts/touch-studio-41.2-20261031/build-result.json`。本机重建记录位于 `sim_out/touch-menu-build/build-result.json`，位流输出为 `impl/pnr/synth_natural35_v40.fs`。只有 qualified: true 才表示该次构建满足现有约束。
-- 完成后用 `python tools/report_touch_menu.py` 生成资源／时序摘要，`python tools/package_touch_menu.py` 导出经过哈希核对的工程包。
+完整复现：`python tools/rebuild_touch_menu_release.py`。Gowin 路径在 `tools/build_natural35.py` 内可调整。脚本先综合，再以布局4、布线0、高扇出复制开启做物理构建，只有原约束下时序通过且源码/网表哈希匹配才导出。底层 `build_natural35.tcl` 保留综合时的原始配置用于溯源，完整复现请用上述入口。
 
-本次交付采用布局算法 4、布线算法 0、高扇出资源复制开启，IDE 已配置相同选项。重建入口会先综合，再用这组物理选项布局布线，确认时序后导出。`build_natural35.tcl` 保留本次综合时的原始内容用于哈希溯源；直接执行底层 `build_touch_menu.py` 的完整流程会使用其中旧的复制关闭选项，不是交付复现入口。
+分步流程：
 
-分步复现：先执行 `python tools/build_touch_menu.py --syn-only`，再运行 `python tools/try_touch_menu_physical.py --place 4 --route 0 --replicate 1`。脚本核对综合网表和源码记录后才开始布局布线，结果写入独立的 `sim_out/physical-final-时间戳/pnr-result.json`。仅当 `qualified` 为 true 时，使用 `python tools/try_touch_menu_physical.py --adopt 对应的pnr-result.json路径` 导出到工程，再运行报告和打包脚本；导出前会备份原位流和报告。
+```powershell
+python tools/build_touch_menu.py --syn-only
+python tools/try_touch_menu_physical.py --place 4 --route 0 --replicate 1
+# 检查该次 pnr-result.json 的 qualified=true，再替换下面路径
+python tools/try_touch_menu_physical.py --adopt sim_out/physical-final-时间戳/pnr-result.json
+python tools/report_touch_menu.py
+python tools/check_gui_project.py --manifest sim_out/touch-menu-build/build-result.json
+python tools/package_touch_menu.py
+```
 
-41.2 交付检查：setup +0.008 ns，hold +0.181 ns，脉宽 +3.879 ns；建立／保持时序违规端点均为 0。建立余量较小，任何后续 RTL／约束改动必须重新验证。资源：Logic 110243，Register 57574，CLS 65496，BSRAM 325，DSP 178.5；完整摘要位于 [summary.json](artifacts/touch-studio-41.2-20261031/summary.json)。Android 1.7 沿用原验证安装包，哈希再次核对。
+位流输出 `impl/pnr/synth_natural35_v40.fs`。最终时序、资源和哈希在 [summary.json](sim_out/touch-menu-build/summary.json) 与 [build-result.json](sim_out/touch-menu-build/build-result.json)。交付 ZIP 包含源码、网表、位流、APK、网页和回归证据，附 `MANIFEST.sha256.json`；可直接使用位流，无需重建。打包器拒绝未通过时序、源码变化、过期测试记录或签名私钥。
 
-运行 `python tools/check_gui_project.py` 检查工程结构、物理选项和 183 个构建输入哈希；本机重建后用 `--manifest sim_out/touch-menu-build/build-result.json` 指定新记录。`impl/` 和 `sim_out/` 是忽略的本机构建目录；原始交付 ZIP 保留完整输出、综合网表和原始测试记录。
+资源设计采用共享同步曲谱读取端口、无 RAM 复位、原有字库空闲编码位和既有八拍视频流水线；内置曲目使用无损 16bit 编码，上传曲目仍为 64bit。判定时间戳缩为 8bit 模计数并使用平衡计数树，覆盖回绕与 21 键同时击键。没有增加 HDMI 帧缓存，没有降低音频/像素时钟或放宽约束。新增功能的实际资源变化见摘要，不能将结构优化等同于总占用减少。
 
-完整 ZIP 解压后，位流位于 `impl/pnr/synth_natural35_v40.fs`，文件哈希清单为 `MANIFEST.sha256.json`。无需再次编译即可使用该位流。
+2026-11-01 最终构建 `physical-final-20261101-005009` 已通过，音频 52.5MHz、像素约 75MHz。建立余量 **+0.004ns**、保持 **+0.181ns**、脉宽 **+3.879ns**，建立/保持违规均为 0，恢复/移除检查无报告项。最紧路径在 HDMI 菜单背景绘制，建立余量仅 4ps，后续任何修改都需重新综合与布线验证。原有 `hdmi_clk_d` 普通布线告警仍保留；本版没有增加或放宽时序例外。
 
-## 打开网页
+| 资源 | 最终占用 / 器件总量 | 相对 41.2 净变化 |
+| --- | ---: | ---: |
+| Logic | 112034 / 138240 | +1791 |
+| Register | 58878 / 139095 | +1304 |
+| CLS | 65940 / 69120 | +444 |
+| BSRAM | 330 / 340 | +5 |
+| DSP | 179 / 298 | +0.5 |
 
-推荐下载 [TouchStudio-Web-41.2.zip](artifacts/touch-studio-web-41.2/TouchStudio-Web-41.2.zip)，完整解压后双击 `Start-Touch-Studio.cmd`。启动器校验文件并自动打开新端口、新路径的网页，无需 Python；保留启动窗口，按 Ctrl+C 结束。它避免从多个同名工程目录中选错网页，也不会复用已有服务器。无需连接蓝牙即可导出诊断，确认 `version` 为 `touch-studio-41.2` 后再测试。详见[独立包说明及验证](artifacts/touch-studio-web-41.2/README.md)。
-
-在本目录运行 `python -m http.server 8138 --bind 127.0.0.1 --directory web`，打开 http://127.0.0.1:8138/natural35.html。设备页可以选择模拟预览；模拟模式不发声。实际 BLE 连接使用支持 Web Bluetooth 的浏览器。
-
-Android 原生版在 `android/dist/xianyu-native-v1.7.apk`。演奏页进入「键位设置」，长按拖动两格互换；也可以依次点选两格。取消保留原布局，保存后启用新映射。此功能改变手机音垫，不改变实体传感器的位置映射。
-
-生产顶层默认开启 0.05 mm 贴膜响应档；所有三种布局及音乐播放的 LED 均使用 C3–B5 的 21 个白键。钢琴／拨弦的触摸表情模式使用十二平均律逐半音换音，正弦／风琴保留连续滑音。
+内置曲谱 ROM 通过无损压缩从 4 块 BSRAM 降至 1 块；本轮新增上传槽和其他功能后，全工程最终为 330 块。位流 SHA-256：`7fcf16c3350d83bc4c79de174920d3002fb7b2b15743c9d45ad9013b2ed7fce5`。尚未烧板或完成真实 BLE/HDMI 验收。
 
 ## 验证
 
-Icarus Verilog 12：tools/check_touch_menu.py 检查菜单、调音、协议与显示计算；tools/check_menu_board.py 检查顶层十指和菜单；tools/check_menu_hdmi.py 逐像素检查 HDMI 菜单渲染。前者与 HDMI 脚本支持 IVERILOG_BIN 环境变量；顶层脚本内配置仿真器与 Gowin primitive 路径。
+| 范围 | 命令 |
+| --- | --- |
+| 练习引擎、CRC、顺序/重试、交错和弦、真实 UART | `python tools/check_practice.py` |
+| 菜单/单音微调/显示计算 | `python tools/check_touch_menu.py` |
+| 整板十指/菜单/60半音/练习仅实体发声 | `python tools/check_menu_board.py` |
+| HDMI 七帧、80处文字、双灯/节拍位置 | `python tools/check_menu_hdmi.py` |
+| 贴膜、595双灯、音频/视频流水线 | `python tools/check_film_led.py` |
+| 108电极、两档阈值与 I²C 故障恢复 | `python tools/check_mpr_film.py` |
+| 原网页14项回归 | `python tools/check_studio_web.py` |
+| 实际 MIDI、Java/JS一致性、可靠上传 | `python tools/check_practice_clients.py` |
+| Android构建与专用模拟器 | `android/build-native.ps1`；`android/test-native.ps1 -RunOnEmulator` |
 
-`tools/check_film_led.py` 检查贴膜触点、力度曲线、LED 串行链、音频逐样本一致性、十指手势逐周期一致性与视频同步。整板脚本也覆盖 C2–B6 的 60 个半音、十路钢琴／拨弦发声和逐步重新起音。
+仿真器 Icarus Verilog 12，默认工具位于相邻 `tmp/`；部分脚本支持 `IVERILOG_BIN`。Android 使用 JDK21、SDK35、Build Tools35.0.0，可用构建参数指定路径。工具链和签名私钥不随包分发。
 
-`tools/check_mpr_film.py` 检查两档传感器阈值在 108 个电极上的实际 I²C 写入，并覆盖芯片及总线故障恢复。
-
-网页回归：`python tools/check_studio_web.py`。Android 构建：`android/build-native.ps1`；测试：`android/test-native.ps1 -RunOnEmulator`，只使用指定的 emulator-5556，不安装到真实手机。测试结果和安装包哈希位于 `android/dist`。
-
-实板下载、HDMI 锁定及触摸／听感验收另行进行；本轮交付工程与位流。
+测试包含模拟器真实 UI/下载器和模拟板卡确认，不能代替真实 BLE/HDMI/音准/贴膜手感验收。原电脑 BLE 约43秒断线问题仍记录为未解决，见 [诊断证据](docs/BLE-DIAGNOSTICS.md)；曲谱已传入后的脱机练习不依赖该链路。

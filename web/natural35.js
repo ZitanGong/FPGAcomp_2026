@@ -48,6 +48,7 @@
  }
  function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || (Number($('timbre').value)>=2&&!physicalSemitones);$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();root.ReverbControls?.refresh?.();root.StudioControls?.refresh?.();}
  function received(cmd,d){
+  if(cmd===0x8b){root.OfflinePractice?.receive(d);return;}
   frameStats[cmd]={count:(frameStats[cmd]?.count||0)+1,at:new Date().toISOString(),length:d.length};
   if(cmd===0x8a){const decoded=root.StudioControls?.decode?.(d);if(decoded)menuPage=decoded.page;root.StudioControls?.received?.(d);return;}
   if(cmd===134){matrixAt=validMatrix(d)?performance.now():0;matrixFlags=validMatrix(d)?d[2]:0;}if(cmd===129&&d.length===8)statusAt=performance.now();
@@ -114,14 +115,14 @@
  function publish(){paint();if(linked && capable){if(actualLayout===0)send(CMD.GATE21,maskBytes(legacyMask(requested)).slice(0,3));else send(CMD.GATE,maskBytes(requested));}}
  function updatePointers(){requested=0n;for(const n of pointers.values())requested|=1n<<BigInt(n);for(const mask of heldTests.values())requested|=mask;publish();}
  function release(){pointers.clear();heldTests.clear();requested=0n;publish();}
- function disconnected(reason){linkHealth.textContent=reason||'蓝牙已断开';matrixAt=statusAt=0;menuPage=0;record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();root.StudioControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
+ function disconnected(reason){root.OfflinePractice?.reset();linkHealth.textContent=reason||'蓝牙已断开';matrixAt=statusAt=0;menuPage=0;record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();root.StudioControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
  function connected(label){
   connectedAt=Date.now();lastRx=0;rxBytes=txBytes=0;record('connected',{label});
   root.PerformanceControls?.reset?.();
   linked=true;capable=false;matrixCapable=false;physicalSemitones=false;legacyStatus=null;matrixReplySeen=false;matrixAt=statusAt=0;menuPage=0;lastQuery=performance.now();
   $('connection').textContent=label;$('state').textContent='链路已连通，等待固件能力确认…';controls();
   root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();
-  send(CMD.STATUS);send(0x41);send(0x47,[14]);if(!mock){send(0x44);send(0x45);send(0x46);}
+  send(CMD.STATUS);send(0x41);send(0x47,[14]);send(0x48);if(!mock){send(0x44);send(0x45);send(0x46);}
   timeout=setTimeout(()=>{
    if(linked&&!matrixCapable)$('state').textContent='蓝牙已连接，尚未收到固件状态；正在继续查询，请检查板卡供电和透传连接。';
   },2500);
@@ -172,7 +173,7 @@
  for(const [value,label] of [['auto','兼容发送（推荐）'],['response','确认发送（对比测试）']]){const option=document.createElement('option');option.value=value;option.textContent=label;writePreference.append(option);}
  writeLabel.append(writePreference);$('log').before(writeLabel);
  const exportLog=document.createElement('button');exportLog.textContent='导出蓝牙诊断（不含设备地址）';exportLog.id='exportBleDiagnostics';
- exportLog.onclick=()=>{const data=JSON.stringify({version:'touch-studio-41.2',at:new Date().toISOString(),browser:navigator.userAgent,linked,transport,
+ exportLog.onclick=()=>{const data=JSON.stringify({version:'touch-studio-42',at:new Date().toISOString(),browser:navigator.userAgent,linked,transport,
   sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length,
   playback:playback(),matrixFlags,legacyFlags:legacyStatus?.[5],layout:actualLayout,menuPage,frameStats,history},null,2);
   const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ble-diagnostics-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
@@ -187,4 +188,5 @@
  root.V40.mount({connected:()=>linked&&!mock,ready:after=>playback(after).ready,state:playback,keys:()=>actual,
  prepare:async()=>{const epoch=linkEpoch;release();send(5);send(15,[0]);send(32,[1]);await flush(epoch);const after=performance.now();query();return after;},query,release,gate:mask=>{if(linked&&capable){requested=mask;publish();}}});
  root.StudioControls.mount({send,release,linked:()=>linked,mock:()=>mock,timbre:()=>Number($('timbre').value),expression:()=>$('expression').checked});
+ root.OfflinePractice?.mount({send,release,linked:()=>linked,mock:()=>mock});
 })(typeof globalThis!=='undefined'?globalThis:this);

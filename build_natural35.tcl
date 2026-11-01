@@ -2,6 +2,7 @@ set touch_patch_build 1
 set touch_performance_build 1
 set_device -name GW5AST-138B GW5AST-LV138PG484AC1/I0
 
+add_file src/natural35/practice_engine.v
 add_file src/natural35/touch_menu.v
 add_file src/natural35/envelope_plot.v
 add_file src/natural35/menu_value.v
