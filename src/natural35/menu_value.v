@@ -5,7 +5,7 @@ module menu_value(input clk,rst,input[2:0]category,item,input[5:0]note,
  input[15:0]a,d,s,r,input signed[15:0]bend,note_cents,
  input fx_enable,input[13:0]delay_n,input[15:0]feedback,fx_wet,
  input rv_enable,input[15:0]rv_wet,input[1:0]decay,damping,
- output reg[15:0]value);
+ input[1:0]test_mode,output reg[15:0]value);
  reg[15:0]inverse[0:511] /* synthesis syn_romstyle="block_rom" */;
  initial $readmemh("rom/bend_display.hex",inverse);
  wire[15:0]bend_offset=bend+16'd4096;reg[15:0]bend_display;
@@ -25,7 +25,7 @@ module menu_value(input clk,rst,input[2:0]category,item,input[5:0]note,
     2:begin raw=feedback;format=3;end 3:begin raw=fx_wet;format=3;end
     4:raw=rv_enable;5:begin raw=rv_wet;format=3;end 6:raw=decay;7:raw=damping;
    endcase
-   4:raw=item==0?{14'd0,layout}:{15'd0,expression};
+   4:raw=item==0?{14'd0,layout}:item==2?(test_mode==3?0:test_mode==2?1:test_mode==1?2:3):{15'd0,expression};
    5:raw=item;
   endcase
  end

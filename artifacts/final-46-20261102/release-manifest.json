@@ -1,0 +1,193 @@
+{
+  "version": "FPGA 46 / Android 1.12",
+  "date": "2026-11-02",
+  "hardware_tested": false,
+  "fpga_qualified": true,
+  "android_emulator_tested": true,
+  "files": {
+    "artifacts/final-46-20261102/FPGA-46-qualified-original.zip": {
+      "bytes": 17653668,
+      "sha256": "58fb8cb348fc5960c18c6a03571de29ab2dbd9da24526d95b627088e4a292b20"
+    },
+    "artifacts/final-46-20261102/fpga-build-result.json": {
+      "bytes": 21293,
+      "sha256": "df03cd501f5848525304f3a01169728da2ddba5ba4934f2c66c209679bd250d7"
+    },
+    "artifacts/final-46-20261102/fpga-summary.json": {
+      "bytes": 1121,
+      "sha256": "ce535dde7a7bdcbe27ebd69cf6a1b22541c447b4cbf634156be55706d58a49bf"
+    },
+    "artifacts/final-46-20261102/physical-attempts.json": {
+      "bytes": 9753,
+      "sha256": "92947cf5f99c211a58c959f1c2c427b56b2abddd452604ed0f60035c356831e1"
+    },
+    "artifacts/final-46-20261102/README.md": {
+      "bytes": 3628,
+      "sha256": "b52c89065fccac34bceefbf9b982521125d1adfff4610c4106ef917892229118"
+    },
+    "artifacts/final-46-20261102/resources.rpt.txt": {
+      "bytes": 89402,
+      "sha256": "20ce5fb4398fa86b076e61dcab6d037380737273b43c707638b1431501f320a0"
+    },
+    "artifacts/final-46-20261102/timing.tr": {
+      "bytes": 338108,
+      "sha256": "113c3669afa0ffd4a907889d653fed3562019d5963758d4a38666b283e2a62e0"
+    },
+    "artifacts/final-46-20261102/TouchStudio-46.fs": {
+      "bytes": 42234794,
+      "sha256": "02af03cc3f5f4f50fc18196195fd7163e8a865bce75be15ca08a27bee36e30e8"
+    },
+    "artifacts/final-46-20261102/verification/android-instrumentation.log": {
+      "bytes": 553,
+      "sha256": "80a421ddd06aa43a21c0e20a2371eabdf150fee5bf550796c7e3a21d871bc346"
+    },
+    "artifacts/final-46-20261102/verification/apk-upgrade.json": {
+      "bytes": 524,
+      "sha256": "a89ac62a4800c9bd0f191a82c3749084b814fcf0719ef067a45211f44261ef12"
+    },
+    "artifacts/final-46-20261102/verification/final-audit.json": {
+      "bytes": 26308,
+      "sha256": "467d57de6d3f8e3086a6e358df691c3360eed70084e8e30a0161202689c494b6"
+    },
+    "docs/images/hdmi-composite-5x7.png": {
+      "bytes": 10455,
+      "sha256": "d366d84b89fee8586fa8a89782cc646a1f9aef81d02668f5125bbba8e3e3c8a6"
+    },
+    "docs/images/hdmi-practice.png": {
+      "bytes": 8682,
+      "sha256": "cf7b9f54b30035ec80cd3c503d1861ccbf90df0aac52c1138194b468747d83cb"
+    },
+    "docs/images/hdmi-timbre.png": {
+      "bytes": 6909,
+      "sha256": "d8a29c69c209e822d34bbd67e0e13292414c118f112613879417ca46c73993b2"
+    },
+    "docs/images/web-live-test-fixture.png": {
+      "bytes": 26574,
+      "sha256": "95c72c443126f3b36801c3f50e3cf798ddec1faccf57b44389c0c5fc53e6a9b0"
+    },
+    "docs/images/web-recording-test-fixture.png": {
+      "bytes": 28050,
+      "sha256": "6b81e587cd9e27dd020bcee1b4ab6d3a82c4cbfa136872cfcb25fa06d6e12b75"
+    },
+    "docs/images/web-studio-desktop.png": {
+      "bytes": 85127,
+      "sha256": "547d248f183e6ca84d2ae85f67b1fe9b6fd5ab9004403530d3362b2ebf69728e"
+    },
+    "docs/images/android/00-keymap-after-drag.png": {
+      "bytes": 85109,
+      "sha256": "372c53ced207cfed2736ae5b6eaa958b215b72d827fb41ab87a3d24f5c91cd48"
+    },
+    "docs/images/android/00-keymap-before-drag.png": {
+      "bytes": 87162,
+      "sha256": "c02f81a0c7b0ae597464e32a6ff9dcfb89d14143ad3d1b88fcbd4e29792b8029"
+    },
+    "docs/images/android/01-performance-offline.png": {
+      "bytes": 62694,
+      "sha256": "9ca781f7fdfb7ff8778e9a82dd6bd3519ca8ad60d3965a6cdd8eee42f4b0bace"
+    },
+    "docs/images/android/02-instruments.png": {
+      "bytes": 59317,
+      "sha256": "03aa8f661ae164c6b7c33580c9b4629dba8afc90e9a4458b7be5dc8aa400d790"
+    },
+    "docs/images/android/03-envelope.png": {
+      "bytes": 69852,
+      "sha256": "455385271c6fd3b396f38bae171a8f5e2b8bc36046d4c4fdf3718672d2b0f85e"
+    },
+    "docs/images/android/04-effects.png": {
+      "bytes": 65372,
+      "sha256": "e7bf9ecdb35d52b1218cc57d34923ff655f342131fe8b57803502fc57599086c"
+    },
+    "docs/images/android/05-scores.png": {
+      "bytes": 96014,
+      "sha256": "6632bc6b18c4ba9d0d90715162a7e02d4f6851e6ca7d626046cd2f6a451e99fb"
+    },
+    "docs/images/android/06-local-score.png": {
+      "bytes": 77542,
+      "sha256": "0a0d03fc8506414dc7fc7325d92d9b6aa7cf88264a6f20f3ba1557ca5df1482a"
+    },
+    "docs/images/android/07-device.png": {
+      "bytes": 79946,
+      "sha256": "f6c97a6d3b6ed4be914cf8351dbfee85a97e3b8c8927f8251aeeaed54cdbdb07"
+    },
+    "docs/images/android/08-injected-hardware-state.png": {
+      "bytes": 63633,
+      "sha256": "6304930814ba23f1f847625329f0aa62d3828a49ad561df881c6f0937340cc7b"
+    },
+    "docs/images/android/09-key-swap.png": {
+      "bytes": 85109,
+      "sha256": "372c53ced207cfed2736ae5b6eaa958b215b72d827fb41ab87a3d24f5c91cd48"
+    },
+    "docs/images/android/10-offline-library.png": {
+      "bytes": 59880,
+      "sha256": "c1ffccd8f03915365c901ff9646aba31bc90ef571ebf613a34a6a369612c85c0"
+    },
+    "docs/images/android/11-offline-adaptation.png": {
+      "bytes": 49940,
+      "sha256": "9c712eef96b1f148ce63c8f709fddde97e97d43543fb9de159507c3c596264a0"
+    },
+    "docs/images/android/12-offline-upload-confirmed.png": {
+      "bytes": 74763,
+      "sha256": "af1e00d7035bb009712f1440962457c3fc2ffba84446ed551210892ede36f052"
+    },
+    "docs/images/android/13-live-pcm-test-fixture.png": {
+      "bytes": 44947,
+      "sha256": "8f9cdf455e4379a5db2642ee76d44fc05e43645f39b1bb8b449b5410c9c97dcb"
+    },
+    "docs/images/android/14-live-expired.png": {
+      "bytes": 42156,
+      "sha256": "281470e71d3452ef8e7622c6c798372ec51f681eb9dd08dec1c1c1721ad33c28"
+    },
+    "docs/images/android/15-large-lissajous-test-fixture.png": {
+      "bytes": 38248,
+      "sha256": "eb50f636ac4640edc630ce31bc10d26a5f7eee7f01b8d5b5a372862224d995c3"
+    },
+    "docs/images/android/16-recording-returned-test-fixture.png": {
+      "bytes": 95709,
+      "sha256": "065b8529b349d292fcc76f0598fd60b9d2ade0e61c87ecd67a7f142f8c1ff237"
+    },
+    "docs/images/android/17-recording-offline-cache.png": {
+      "bytes": 93652,
+      "sha256": "c76c08f6cbfcf8c5c29d5bb6d43bd0fa877645b7b2401dc3b46756662ee3b238"
+    },
+    "android/dist/xianyu-native-v1.12.apk": {
+      "bytes": 181141,
+      "sha256": "181f7d568f318a4af6cf8ae7f375077d4e8b65c740276fd068d59df7506aea8f"
+    },
+    "android/dist/xianyu-native-build.json": {
+      "bytes": 4305,
+      "sha256": "7344363fe93ba4a12e97060460a5486b81a16c6e40c64fa87ec36482aaf3bfc7"
+    },
+    "android/dist/xianyu-native-verification.json": {
+      "bytes": 7349,
+      "sha256": "3344fdacc40c5389ff8dfae7eb294414c50ba48fd4d6bc0ffd40c698929d0016"
+    },
+    "README.md": {
+      "bytes": 17372,
+      "sha256": "ce4fb8ce2911668383179479f733cf12005ee65f0e74750ba7714411c322670f"
+    },
+    "CHANGELOG.md": {
+      "bytes": 19523,
+      "sha256": "471a4ddb3e7faeae52e716b7ec065928b69affbb5d1832d899d3563044b06ba1"
+    },
+    "docs/TECHNICAL-WRITING-GUIDE.md": {
+      "bytes": 12923,
+      "sha256": "3bb885ed38342e7082062702f23adea69f6d26f8a1ad52ea387837cba82f7e49"
+    },
+    "docs/DEMO-VIDEO-SCRIPT.md": {
+      "bytes": 7802,
+      "sha256": "f699b6c48036c5017a90369ff2dba8e0f0dc5a964731bee1f4f15b5def5f8238"
+    },
+    "docs/SCREENSHOTS.md": {
+      "bytes": 4089,
+      "sha256": "d385bbef4351c5ae0942728fbb9f4c05b2ffc8c26916811901c251c45e048938"
+    },
+    "docs/技术文档模版.docx": {
+      "bytes": 87367,
+      "sha256": "d15a2aa186f600cb9c234bffd9deff0c4e9b05c569643d8a81d536f66f424f0c"
+    },
+    "tools/audit_final_release.py": {
+      "bytes": 3579,
+      "sha256": "7f3930d28373972299a55f7ce621ecac02e026e4aaad0f7861997e2dd457cd62"
+    }
+  }
+}

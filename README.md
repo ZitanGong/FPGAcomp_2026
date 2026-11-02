@@ -1,66 +1,177 @@
-# 弦域 Touch Studio 42 · 脱机 LED 练习
+# 弦域 Touch Studio
 
-本版基于 `7260d0c`（41.2），保留已修正的中文 HDMI 菜单、统一触摸坐标、四音色十指演奏、贴膜响应和 C3–B5 LED。在此基础上增加 FPGA 本地曲谱指引、辅助节拍、双灯判定、在线 MIDI 下载和缓存。Android 更新到 1.8，网页为 42。
+基于高云 Tang Mega 138K 的电容触摸多音色电子乐器。FPGA 实时合成声音，实体触摸板负责演奏，HDMI、LED、原生 Android App 与网页共同提供音色编辑、曲谱播放、脱机跟弹和演奏录音回传。
 
-## 使用
+本分支为 **2026-11-02 最终提交整理版：FPGA 46 + Android 1.12**。它保留从 9 月音源原型到 11 月完整交互系统的实现与历史，不只记录最近的界面修改。FPGA 已完成布局布线，建立/保持时序违规均为零；App 修复实时李萨如入口和弹窗关闭后的刷新。本次未烧录板卡，RTL 仿真与模拟器检查不代替最终实物验收。
 
-- 网页：双击 [Start-Practice.cmd](Start-Practice.cmd)，打开 `http://127.0.0.1:8142/natural35.html`，进入「03 曲谱」。启动器需要 Python 3.10+；普通静态服务器没有在线下载接口。
-- Android：[xianyu-native-v1.8.apk](android/dist/xianyu-native-v1.8.apk)，进入「曲谱」→「在线曲库 / 脱机练习」。沿用经授权的原调试签名，可覆盖同签名旧版；私钥不打包。
-- 板卡：使用本版 [位流](impl/pnr/synth_natural35_v40.fs)。触摸右上角 →「练习」→ 选曲/速度 →「开始继续」，抬手开始四拍预备。
-- 完整说明：[脱机练习与在线曲谱](docs/OFFLINE-PRACTICE.md)；[触摸菜单](docs/TOUCH-MENU.md)；[新增协议](docs/PRACTICE-PROTOCOL.md)；[更新日志](CHANGELOG.md)。
+## 快速入口
 
-每键左灯提示应该按、右灯表示实际按，固定 C3–B5。HDMI 显示节拍和偏早/偏晚/漏音。跟弹由实际触摸发声；手机断开后计时仍继续。3 首内置练习常驻；下载槽最多 1024 个事件，断开手机保留、断电清除。
+| 用途 | 文件或入口 |
+|---|---|
+| 正式位流 | [TouchStudio-46.fs](artifacts/final-46-20261102/TouchStudio-46.fs) |
+| 最终 App | [Android 1.12 APK](android/dist/xianyu-native-v1.12.apk)，版本号 53，Android 8.0 及以上 |
+| 网页 | 完整克隆后双击 [Start-Practice.cmd](Start-Practice.cmd)，打开 `http://127.0.0.1:8140/natural35.html` |
+| 高云工程 | [fpga_v40.gprj](fpga_v40.gprj)，文件名为兼容性保留，内容为当前 46 设计 |
+| 报告和哈希 | [最终交付说明](artifacts/final-46-20261102/README.md) |
+| 技术文档 | [给队友的逐章写作建议](docs/TECHNICAL-WRITING-GUIDE.md) · [原始模板](docs/技术文档模版.docx) |
+| 演示视频 | [2 分 50 秒拍摄脚本](docs/DEMO-VIDEO-SCRIPT.md)，MP4 / H.264 / 小于 3 分钟及 300 MB |
+| 图片和历史 | [截图目录](docs/SCREENSHOTS.md) · [CHANGELOG](CHANGELOG.md) |
 
-在线源接入 Mutopia 首批4首公共领域 MIDI，下载后先看音域/音轨/片段适配，再传入。文件 SHA-256、逐帧 CRC8、整谱 CRC16、token 和顺序确认齐备；板卡完整校验后才显示可用。支持 MIDI/JSON 导入。四点节拍采用统一四拍分组，当前不显示原谱拍号。
+旧的 8137 / 8138 窗口可能仍由历史工程提供服务。最终版请从本分支启动；网页的 45 标识表示客户端沿用的版本，FPGA 为 46。不要仅凭旧窗口、文件名中的 v40 或修改时间判断位流版本。
 
-## 工程与重建
+## 功能全景
 
-器件：Tang Mega 138K NEO / GW5AST-LV138PG484AC1/I0。Gowin IDE V1.9.12.03 打开 [fpga_v40.gprj](fpga_v40.gprj)，顶层 `top_natural35_board`。本轮没有下载到实板。
+### 触摸演奏和声音合成
 
-完整复现：`python tools/rebuild_touch_menu_release.py`。Gowin 路径在 `tools/build_natural35.py` 内可调整。脚本先综合，再以布局4、布线0、高扇出复制开启做物理构建，只有原约束下时序通过且源码/网表哈希匹配才导出。底层 `build_natural35.tcl` 保留综合时的原始配置用于溯源，完整复现请用上述入口。
+实体电极经 MPR121 采集，经过基线学习、有效电极筛选、区域加权与十路触点跟踪，将音符、力度和音高表情送到 FPGA。声音由板卡生成，经 I²S 输出到外部音频链路；手机不承担实体演奏的音源计算。
 
-分步流程：
+- **自然音键位**：5×7 为 C2–B6，4×7 为 C3–B6，3×7 为 C3–B5。键位数量、实体十触点跟踪和全键同时测试是不同指标。
+- **四音色**：正弦、风琴、拨弦、钢琴，包含查表/相位合成、Karplus–Strong 拨弦与混合模态钢琴路径。共享引擎、ROM 和流水线控制多声部资源。
+- **声音编辑**：ADSR、起音力度、持续/释放、风琴揉弦、音高表情、短延迟与可调混响。钢琴/拨弦表情模式覆盖 C2–B6 的 60 个半音；正弦/风琴白键支持逐音 ±200 音分微调。
+- **贴膜适配**：针对 0.05 mm 贴膜设置灵敏默认档，调整电极判定、零点学习保护和力度映射。电容增量作为力度代理量，最终手感需实板校准，不把热图颜色当成绝对压力测量。
 
-```powershell
-python tools/build_touch_menu.py --syn-only
-python tools/try_touch_menu_physical.py --place 4 --route 0 --replicate 1
-# 检查该次 pnr-result.json 的 qualified=true，再替换下面路径
-python tools/try_touch_menu_physical.py --adopt sim_out/physical-final-时间戳/pnr-result.json
-python tools/report_touch_menu.py
-python tools/check_gui_project.py --manifest sim_out/touch-menu-build/build-result.json
-python tools/package_touch_menu.py
+### 触摸菜单和 HDMI
+
+四角各放一指，同时按住约 **0.6 秒**进入菜单，抬手后选择。左上角返回、右上角退出；退出后抬手恢复演奏。默认演奏界面没有覆盖键盘的设置按钮，菜单内显示触摸板控制的箭头光标。
+
+菜单有声音、包络、音高、效果、键盘、预设、练习七类功能。音色、开关、布局与混响档位用命名按钮；音量、包络、音分、速度等连续参数用滑动。预设快照存于 RAM，掉电清除。
+
+HDMI 采用 1280×720 显示，左上实时李萨如、右侧键盘和 PCM 波形、下方完整频谱。46 版将李萨如限定在 **512×256** 区域，修复放大背景覆盖频谱的问题。图形来自最终 PCM 与其延迟样本，固定音高/音色可能形成稳定轨迹；它不是装饰动画，也不是独立左右声道测量。详见 [菜单操作](docs/TOUCH-MENU.md) 和 [HDMI 修复](docs/HDMI-SPECTRUM-FIX.md)。
+
+### App 和网页控制台
+
+Android 使用原生 View、Canvas、按钮和滑杆，APK 不是 WebView 外壳。网页支持鼠标/触摸演奏、蓝牙状态、参数编辑、曲库和下落谱；原始电极热图用于面板诊断。两端保留曲谱导入、播放、包络、延迟/混响、实时回读与录音操作。
+
+App 自定义键位可长按拖放或点击互换，例如 C6 与 C3 对调；保存才生效，取消保留原映射。它只修改手机触发位置，实体面板仍使用固件几何。音游有固定 35 键和旧七轨模式、速度、暂停和成绩；App 连续曲谱播放与板上脱机指引是两种运行方式。
+
+**App 演奏页直接点“实时李萨如”→“放大观看”。** 横竖屏都有入口，竖屏下方保留内嵌图形。1.12 分离弹窗与内嵌图形状态，修复关闭弹窗后停止刷新和订阅的问题。连接新版固件后实际演奏才能看到真实音频；无连接或数据过期会提示。录音回传期间暂时暂停 XY 订阅，结束后恢复。
+
+### LED 和脱机练习
+
+实体 LED 在全部布局及音乐播放中统一显示 **C3–B5 的 21 个白键，共 42 颗灯**，外侧八度不折回。练习时每键第一颗灯为目标、第二颗为实按：下一音提前提示，到拍点亮并保持对应音长。
+
+FPGA 内置音阶、小星星、节奏练习，以及一个上传槽。触摸菜单可选曲、调 **30–240 BPM**、开始/暂停/停止；四拍预备后按灯演奏，HDMI 给出准时、偏早、偏晚和漏音反馈。**指引本身不发声，由实际演奏发声；断开手机后本地计时继续。** 开始练习自动切到 3×7 白键布局，进入菜单冻结进度。
+
+四点节拍是统一四拍分组，当前没有独立声音节拍器，也不表示完整解析任意拍号。具体判定窗、长按和灯位规则见 [脱机练习说明](docs/OFFLINE-PRACTICE.md)。
+
+### 在线曲谱和可靠上传
+
+首批曲库接入 4 首 Mutopia 公开 MIDI，保留作者、贡献者、原始文件、来源与逐曲许可。下载核对 SHA-256，缓存至手机/浏览器；外网不可用时，可使用随附且经过同样校验的原谱，并显示来源。网页通过本地服务的固定曲库接口处理跨域限制，Android 直接 HTTPS 下载。
+
+下载或导入后选择音轨、片段、音域适配，检查被丢弃/近似的音符，再传入板卡。上传槽容量 **1024 个时间事件**，每事件携带 21 键保持/起音状态。进度条之后还需等待板卡整谱 CRC16 和提交确认，不能把“发完”当成“可用”。CRC8、索引、token、重试与超时共同处理异常。
+
+HDMI 的“下载曲谱”是 **App/网页上传至 RAM 的曲谱槽**。FPGA 不直接联网，也没有 SD/TF 文件系统；插卡不会自动启用保存，上传曲谱掉电清除。协议见 [PRACTICE-PROTOCOL](docs/PRACTICE-PROTOCOL.md)。
+
+### 全键同时测试与演奏录音
+
+App、网页和菜单可选择 **21、28、35 键同时发声**，不是逐键扫描。板端最多计时 5 秒，随时可停止；测试停止歌曲/练习，关闭表情，音量高于 2 时降为 2，结束后不自动恢复原音量。[全键与实时音频协议](docs/LIVE-TOOLS.md)
+
+录音采集 **最终混音和效果后的数字 PCM**，约 12.8 kHz 单声道、IMA 4-bit ADPCM，384512 样本约 30 秒。开始→演奏→结束→回传→CRC32 校验→本地试听/导出 PCM16 WAV。它不录手机麦克风，不包含外部 DAC、功放或环境声音。
+
+断开手机仍可录完，未回传数据复位/掉电丢失。回传可能需要数分钟，支持暂停和同一客户端进程内续传。原有按键 JSON 记录另行保留，不等于音频录音。见 [录音操作与验证](docs/RECORDING.md)。
+
+## 从音源原型到最终版的开发时间线
+
+日期来自 Git 提交和各版交付记录，表示代码归档/验证阶段。早期研究快照和失败试验不作为当前合格版本。
+
+| 时间 | 完成与推进的工作 | 记录 |
+|---|---|---|
+| 09-26～09-27 | 建立 Tang Mega 138K 多音色多声部合成骨架，整理开关/按键映射，更新实时合成模型和音色参考资料。 | `6a29830`、`b4b06d3` |
+| 10-02～10-06 | 改进 Karplus–Strong 激励与阻尼；接入 MPR121 和触摸 LED 对、GAO 调试；加入风琴锚定触摸变调，完成混合钢琴 v4 校准与位流。 | `dd5c407`、`c19dbfb`、`6676520`、`4f1b6bb` |
+| 10-14 | 合并队友混合模态钢琴，加入 HDMI 频谱和外部 I²S；共享钢琴引擎；增加 ROM 曲谱播放并修正音高映射。 | `1ce55db`、`75d1d3f`、`579679d`、`0c44f03` |
+| 10-15～10-17 | BLE/UART、遥测和网页控制台；104 电极热图按 PCB 铜皮绘制，修正 MPR121 地址映射；增加带时间戳按键事件、网页音游、直接采集与 HDMI 诊断。 | `68dea8c`、`8b6c8e6`、`8d8f0c4`、`327453d`、`207c682` |
+| 10-19～10-22 | 合并触摸映射与音频优化，定位质心偏移和相邻触点干扰；增加原始采集/回放诊断；形成十路跟踪基线，接入演奏和起音力度，优化存储并完成本地引脚集成。 | `5c7609d`、`65fb993`、`7e5ff10`、`805edb4`、`f7b55d0` |
+| 10-24～10-27 | 四音色统一 ADSR 和共享变调，双口波形 ROM、参数译码和显示优化；短延迟、小房间混响、半音和揉弦；修复连续风琴 ADSR。v32 当时尚未闭合时序。 | [资源优化](RESOURCE_OPT.md)、[混响](REVERB.md)、[修复记录](REVERB_ORGAN_FIX.md) |
+| 10-28～10-30 | 完善原生 App、包络拖动、横竖屏、MIDI/JSON 曲库和下落谱；网页接入相应音游；连续播放、主旋律筛选、固定 35 键与提前指引。 | [Android 演进](android/README.md)、[音游](android/RHYTHM.md)、`2d293ef` |
+| 10-30～10-31，41 / 41.2 | 将触摸菜单原型落实至 FPGA；贴膜响应、统一 C3–B5 LED、物理音色半音、手机键位互换；修正 HDMI 字格与网页播放误暂停，记录电脑 BLE 断连排查。 | [菜单](docs/TOUCH-MENU.md)、[蓝牙诊断](docs/BLE-DIAGNOSTICS.md)、[41.2 归档](artifacts/touch-studio-41.2-20261031/README.md) |
+| 11-01，42 / 43 | FPGA 本地练习时钟、双灯与早晚/漏音反馈；Mutopia 下载/缓存/适配/可靠上传；四角菜单、命名按钮和触摸光标；下载回退与能力提示；参数 ROM 无损拆分腾出 RAM。 | [练习](docs/OFFLINE-PRACTICE.md)、[协议](docs/PRACTICE-PROTOCOL.md)、[日志](CHANGELOG.md) |
+| 11-01，44 | 三端 21/28/35 键同时测试；静态参考曲线改为最终 PCM 实时相图；HDMI 双缓冲、BLE 分片订阅与过期清空。 | [实时音频](docs/LIVE-TOOLS.md) |
+| 11-02，45 / 46 | 增加约 30 秒录音、压缩、回传和 WAV；修复放大相图后的频谱遮挡；缩位可见坐标并进行等价检查，完成零违规实现。 | [录音](docs/RECORDING.md)、[HDMI 修复](docs/HDMI-SPECTRUM-FIX.md) |
+| 11-02，最终整理 | App 1.12 恢复显式入口和弹窗关闭后的实时刷新；整理完整时间线、截图、技术文档建议和三分钟内视频脚本。FPGA 46 位流不变。 | 本分支、[最终交付](artifacts/final-46-20261102/README.md) |
+
+可用 `git show <提交号>` 查看对应版本。历史提交完整保留在仓库中，版本 41～46 的资源、验证边界与已知问题见 CHANGELOG。
+
+## 系统结构
+
+```mermaid
+flowchart LR
+    Touch[电容触摸板] --> MPR[MPR121与基线]
+    MPR --> Track[区域加权与十路跟踪]
+    Track --> Gesture[音符 力度 音高表情]
+    Gesture --> Synth[四音色 ADSR 混音]
+    Synth --> FX[延迟与混响]
+    FX --> I2S[I2S输出]
+    Track --> Menu[触摸菜单与统一参数]
+    Menu --> Synth
+    Menu --> Practice[本地曲谱时钟与判定]
+    Track --> Practice
+    Practice --> LED[C3至B5双灯]
+    Practice --> HDMI[HDMI显示]
+    Menu --> HDMI
+    FX --> XY[PCM相图]
+    XY --> HDMI
+    FX --> Recorder[降采样 IMA4 RAM录音]
+    BLE[BLE UART协议] <--> Menu
+    BLE <--> Practice
+    Recorder --> BLE
+    XY --> BLE
+    Clients[Android与网页] <--> BLE
+    Scores[在线MIDI 缓存与适配] --> Clients
 ```
 
-位流输出 `impl/pnr/synth_natural35_v40.fs`。最终时序、资源和哈希在 [summary.json](sim_out/touch-menu-build/summary.json) 与 [build-result.json](sim_out/touch-menu-build/build-result.json)。交付 ZIP 包含源码、网表、位流、APK、网页和回归证据，附 `MANIFEST.sha256.json`；可直接使用位流，无需重建。打包器拒绝未通过时序、源码变化、过期测试记录或签名私钥。
+顶层为 `src/natural35/top_natural35_board.v`，音源、菜单、练习和录音位于 `src/natural35/`，视频时序与输出位于 `src/hdmi/`。同步读取 ROM、分时共享运算、流水寄存与跨时钟握手共同控制资源压力；优化记录同时检查输出行为和执行周期。
 
-资源设计采用共享同步曲谱读取端口、无 RAM 复位、原有字库空闲编码位和既有八拍视频流水线；内置曲目使用无损 16bit 编码，上传曲目仍为 64bit。判定时间戳缩为 8bit 模计数并使用平衡计数树，覆盖回绕与 21 键同时击键。没有增加 HDMI 帧缓存，没有降低音频/像素时钟或放宽约束。新增功能的实际资源变化见摘要，不能将结构优化等同于总占用减少。
+## 最终时序、资源和证据
 
-2026-11-01 最终构建 `physical-final-20261101-005009` 已通过，音频 52.5MHz、像素约 75MHz。建立余量 **+0.004ns**、保持 **+0.181ns**、脉宽 **+3.879ns**，建立/保持违规均为 0，恢复/移除检查无报告项。最紧路径在 HDMI 菜单背景绘制，建立余量仅 4ps，后续任何修改都需重新综合与布线验证。原有 `hdmi_clk_d` 普通布线告警仍保留；本版没有增加或放宽时序例外。
+器件 **GW5AST-LV138PG484AC1/I0（GW5AST-138B）**；音频系统时钟 **52.5 MHz**，像素时钟 **75 MHz**。最终采用 P3/R0、资源复制开启、maxfan 25、clock order 0、宽 RAM 拆分关闭、保持修正开启。没有降低频率或放宽同步数据路径约束来取得通过。
 
-| 资源 | 最终占用 / 器件总量 | 相对 41.2 净变化 |
-| --- | ---: | ---: |
-| Logic | 112034 / 138240 | +1791 |
-| Register | 58878 / 139095 | +1304 |
-| CLS | 65940 / 69120 | +444 |
-| BSRAM | 330 / 340 | +5 |
-| DSP | 179 / 298 | +0.5 |
+| 项目 | 46 最终结果 |
+|---|---:|
+| Setup 最差余量 / 违规端点 | +0.036 ns / 0 |
+| Hold 最差余量 / 违规端点 | +0.179 ns / 0 |
+| 最小脉宽余量 | +3.833 ns |
+| Logic | 114089 / 138240 |
+| Register | 60191 / 139095 |
+| CLS | 64391 / 69120 |
+| BSRAM | 327 / 340 |
+| DSP | 178.5 / 298 |
 
-内置曲谱 ROM 通过无损压缩从 4 块 BSRAM 降至 1 块；本轮新增上传槽和其他功能后，全工程最终为 330 块。位流 SHA-256：`7fcf16c3350d83bc4c79de174920d3002fb7b2b15743c9d45ad9013b2ed7fce5`。尚未烧板或完成真实 BLE/HDMI 验收。
+优化贯穿整个过程：10 月共享钢琴引擎和双口波形 ROM、整理 ADSR 状态与参数译码；43 相对 42 节省 103 BSRAM，为录音留出空间；44 在此基础上接入实时显示；45 用 96 BSRAM 存录音；46 相对 45 减少 **2230 CLS、213 Logic、40 Register**，BSRAM/DSP 不变。综合和物理实现的资源数字分别比较，不能混为同一口径。
 
-## 验证
+验证覆盖触摸/相邻触点/贴膜、起音力度、十指、半音、LED、音频等价、真实 UART 字节流、异常上传、曲谱判定、满容量录音、跨语言 WAV、网页与 Android。46 的坐标缩位进行了 **21,600,060 次逐周期比较**；三布局合计 **1,227,600 个频谱像素**无覆盖，缩位前后完整 RGB 图像逐像素一致。原 46 归档核对了 41 份验证记录和 3611 项输入哈希，这不等于 41 项实板测量。
 
-| 范围 | 命令 |
-| --- | --- |
-| 练习引擎、CRC、顺序/重试、交错和弦、真实 UART | `python tools/check_practice.py` |
-| 菜单/单音微调/显示计算 | `python tools/check_touch_menu.py` |
-| 整板十指/菜单/60半音/练习仅实体发声 | `python tools/check_menu_board.py` |
-| HDMI 七帧、80处文字、双灯/节拍位置 | `python tools/check_menu_hdmi.py` |
-| 贴膜、595双灯、音频/视频流水线 | `python tools/check_film_led.py` |
-| 108电极、两档阈值与 I²C 故障恢复 | `python tools/check_mpr_film.py` |
-| 原网页14项回归 | `python tools/check_studio_web.py` |
-| 实际 MIDI、Java/JS一致性、可靠上传 | `python tools/check_practice_clients.py` |
-| Android构建与专用模拟器 | `android/build-native.ps1`；`android/test-native.ps1 -RunOnEmulator` |
+App 1.12 的 JVM 与 Android API 27 模拟器回归通过：横竖屏图形入口、弹窗关闭后的内嵌刷新和订阅、全键命令、键位拖动、曲谱适配/上传确认、录音回传/试听/导出。测试以替代传输和注入采样验证客户端，真实手机 BLE 仍需队伍验收。
 
-仿真器 Icarus Verilog 12，默认工具位于相邻 `tmp/`；部分脚本支持 `IVERILOG_BIN`。Android 使用 JDK21、SDK35、Build Tools35.0.0，可用构建参数指定路径。工具链和签名私钥不随包分发。
+当前 setup 余量较小，继续改 HDL 必须重新实现。音准、触摸手感、HDMI 锁定、长时间 BLE 传输、实物功耗请补实测；历史电脑约 43 秒 BLE 断连没有在本次宣称修复。插入 SD/TF 卡不等于已实现存储功能。
 
-测试包含模拟器真实 UI/下载器和模拟板卡确认，不能代替真实 BLE/HDMI/音准/贴膜手感验收。原电脑 BLE 约43秒断线问题仍记录为未解决，见 [诊断证据](docs/BLE-DIAGNOSTICS.md)；曲谱已传入后的脱机练习不依赖该链路。
+## 使用顺序
+
+1. 使用匹配目标器件及板卡接线的高云下载工程，选择本分支 `TouchStudio-46.fs`；不要使用带 `TRIAL` 的旧流作为最终提交。
+2. 接好 HDMI、音频和面板，实体按键验证四音色；四角进入菜单，选择布局、音量后退出抬手演奏。
+3. 安装 App 1.12，连接 ATK-BLE02，允许附近设备权限；较旧 Android 按系统要求打开定位。等待能力回读后操作，覆盖升级需同签名。
+4. 网页运行本地服务后，通过支持 Web Bluetooth 的桌面 Chrome/Edge 打开 localhost；直接打开 HTML 不能代替下载接口服务。
+5. 曲谱先适配、再上传，等板卡校验确认；用触摸菜单启动脱机练习，再断开手机验证独立运行。
+6. 图形从“实时李萨如”进入；录音用“开始→结束→回传→试听/导出”。全键测试最多 5 秒，可随时停止。
+
+## 构建与仓库组织
+
+`src/ constraints/ rom/` 是 FPGA 输入；`android/` 是原生 App 和 APK；`web/` 是网页及曲库元数据；`sim/ tools/` 是仿真、构建和检查；`docs/` 是操作/协议/队友材料；`artifacts/` 保留阶段交付，最终入口固定在 `final-46-20261102/`。
+
+```powershell
+# FPGA：安装支持目标器件的 Gowin 工具和 Python 后运行
+python tools/rebuild_touch_menu_release.py
+# Android：JDK 21、SDK Platform 35、Build Tools 35.0.0
+./android/build-native.ps1 -SdkRoot '你的 SDK 目录' -JdkPath '你的 JDK 目录' -KeyStore '你的本机签名文件'
+```
+
+FPGA 构建脚本内的 Gowin 路径需按本机环境检查；GUI 与 TCL 的 110 个源文件保持一致，重建脚本显式应用最终物理参数。完整原始 FPGA 46 证据见 [原始合格工程归档](artifacts/final-46-20261102/FPGA-46-qualified-original.zip)，其中 App 是当时的 1.11，**最终请安装独立的 1.12 APK**。
+
+签名私钥、SDK/JDK、模拟器磁盘和缓存不上传。自己的新签名不能覆盖原签名 App。单元/模拟器入口为 `android/test-native.ps1`；本机设备名及工具路径需按脚本配置。FPGA 代表检查入口包括 `check_film_led.py`、`check_menu_board.py`、`check_practice.py`、`check_recording.py --full`、`check_hdmi_composite.py` 与 `check_video_coord_width.py`，其结果以对应源码哈希的报告为准。
+
+## 界面与资料
+
+下图是早期 Touch Studio 网页视觉归档，含当时的测试按钮，功能规格以本文最终版说明为准。App、网页与 HDMI 图片在 [截图目录](docs/SCREENSHOTS.md) 中注明版本和来源；测试注入、模拟器、RTL 生成图不能充当实板照片。
+
+![Touch Studio 网页](docs/images/web-studio-desktop.png)
+
+在线曲谱逐曲来源和许可保存在 `web/online-scores.json` 和 `android/assets/online-scores.json`。用户导入曲目、第三方 IP 和板卡资料沿用各自权利/许可；工程公开不意味着对第三方音乐授予额外再分发权利。

@@ -1,9 +1,12 @@
 {
-  "inputs": {
-    "android/dist/xianyu-native-v1.8.apk": "aff8c21b6b9e7735ea2db4f9c8b43f539f685c79adee7e55cf710eb73692affa"
-  },
   "passed": true,
-  "baseline_apk_sha256": "810c32658c631dbe9c579210d7ad035c94a7f628cc9bf60fce9a09d1c9fe023f",
+  "same_signer": true,
+  "version_code": 53,
+  "baseline_version_code": 52,
+  "baseline_apk_sha256": "8d7d8fa6ce3fba018e95263687580cd38dd2ffbca80145965fc44a98cbfbc54e",
   "certificate_sha256": "1902c3b85f764cbbc61ce06d50ffe113946026044b5666859a331a4543134cd5",
-  "same_signer": true
+  "inputs": {
+    "android/dist/xianyu-native-v1.12.apk": "181f7d568f318a4af6cf8ae7f375077d4e8b65c740276fd068d59df7506aea8f",
+    "tools/check_apk_upgrade.py": "e7df4c1eeffca1bd4ef86d9778b2fb8b5b4b4120a0aa3ee980c77f19d22148f6"
+  }
 }

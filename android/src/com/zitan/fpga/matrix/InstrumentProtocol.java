@@ -34,7 +34,7 @@ public final class InstrumentProtocol {
     }
     public static String note(int n) { return new String[]{"C", "D", "E", "F", "G", "A", "B"}[n % 7] + (2 + n / 7); }
     public static final class Parser {
-        private final byte[] buffer = new byte[68]; private int size;
+        private final byte[] buffer = new byte[75]; private int size;
         private final Receiver receiver;
         public int badCrc;
         public Parser(Receiver r) { receiver = r; }
@@ -47,7 +47,7 @@ public final class InstrumentProtocol {
                     if (u(buffer, 0) != 165) { drop(1); continue; }
                     if (size < 3) break;
                     int len = u(buffer, 2);
-                    if (len > 64) { drop(1); continue; }
+                    if (len > 64 && !(u(buffer,1)==0x8f && len<=71)) { drop(1); continue; }
                     if (size < len + 4) break;
                     if (crc(buffer, 1, len + 3) != u(buffer, len + 3)) { badCrc++; drop(1); continue; }
                     int command = u(buffer, 1); byte[] data = Arrays.copyOfRange(buffer, 3, len + 3);

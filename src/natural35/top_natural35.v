@@ -240,6 +240,10 @@ assign legacy_natural_keys[34]=1'b0;
      assign practice_beat=0;assign practice_flash=0;assign practice_feedback=0;assign practice_hits=0;assign practice_misses=0;
      assign practice_guide=0;assign practice_expected=0;assign practice_count=0;assign practice_ready=0;
     end endgenerate
+    wire test_valid,test_changed;wire[1:0]test_selection,test_mode;
+    wire[34:0]test_gate;wire[63:0]test_status;
+    key_test_controller all_keys_test(.clk(clk),.rst(rst),.start(test_valid),.selection(test_selection),
+     .mode(test_mode),.gate(test_gate),.status(test_status),.changed(test_changed));
     generate if(TOUCH_MENU)begin: local_controls
       touch_menu menu(.clk(clk),.rst(rst),.update(patch_done),.points(display_points),
        .cfg_ready(ui_ready),.cfg_valid(ui_valid),.cfg_cmd(ui_cmd),.cfg_value(ui_value),.cfg_note(),
@@ -252,7 +256,7 @@ assign legacy_natural_keys[34]=1'b0;
        .timbre(timbre),.layout(matrix_layout),.volume(volume),.expression(expression_enabled),.enabled(demo_enable),
        .a(demo_a),.d(demo_d),.s(demo_s),.r(demo_r),.bend(demo_bend),.note_cents(ui_note_cents),
        .fx_enable(fx_enable),.delay_n(fx_delay),.feedback(fx_feedback),.fx_wet(fx_wet),
-       .rv_enable(rv_enable),.rv_wet(rv_wet),.decay(rv_decay),.damping(rv_damping),.value(ui_display_value));
+       .rv_enable(rv_enable),.rv_wet(rv_wet),.decay(rv_decay),.damping(rv_damping),.test_mode(test_mode),.value(ui_display_value));
     end else begin
       assign ui_valid=0;assign ui_cmd=0;assign ui_value=0;assign ui_page=0;assign ui_category=0;assign ui_item=0;
       assign ui_note=14;assign ui_block=0;assign ui_x=0;assign ui_y=0;assign ui_selected_cmd=0;assign ui_edit_value=0;
@@ -356,7 +360,7 @@ assign legacy_natural_keys[34]=1'b0;
         natural35_keymap keymap(.clk(clk),.rst(rst || layout_changed || ui_block),.layout(matrix_active?2'd1:2'd0),.update(layout_done),
             .points(layout_points),.velocity(layout_velocity),.keys(matrix_touch_keys),.gains(matrix_touch_gain),.done());
         assign matrix_alloc_gate=0;assign matrix_alloc_fcw=0;assign matrix_alloc_gain=0;
-        assign matrix_note_ids=0;assign matrix_waiting=0;assign matrix_playing_keys=matrix_requests;
+        assign matrix_note_ids=0;assign matrix_waiting=0;assign matrix_playing_keys=test_mode!=0?test_gate:matrix_requests;
         assign matrix_gate=matrix_active?(matrix_expression_active?{{(32-EV){1'b0}},expression_gate & expression_sampled_gate}:matrix_alloc_gate):32'd0;
         assign matrix_pitch=matrix_expression_active?{{((32-EV)*32){1'b0}},expression_fcw}:matrix_alloc_fcw;
         assign matrix_gain=matrix_expression_active?{{(32-EV){8'd128}},expression_velocity}:matrix_alloc_gain;
@@ -504,9 +508,9 @@ assign legacy_natural_keys[34]=1'b0;
     end
     // Cut menu/source arbitration before the high-fanout voice controls.
     // One fabric clock (19 ns); the audio sample schedule is unchanged.
-    wire[34:0]core_gate_next=ui_block?35'd0:practice_active?matrix_touch_keys:matrix_expression_active?
+    wire[34:0]core_gate_next=test_mode!=0?test_gate:ui_block?35'd0:practice_active?matrix_touch_keys:matrix_expression_active?
         {{(35-EV){1'b0}},expression_gate & expression_sampled_gate}:matrix_requests;
-    wire[2:0]extra_gate_next=(ui_block || practice_active)?3'd0:full_song_gate[37:35];
+    wire[2:0]extra_gate_next=(ui_block || practice_active || test_mode!=0)?3'd0:full_song_gate[37:35];
     (* syn_preserve=1 *) reg[34:0]core_gate_q;
     (* syn_preserve=1 *) reg[2:0]extra_gate_q;
     always @(posedge clk)begin
@@ -519,7 +523,7 @@ assign legacy_natural_keys[34]=1'b0;
         .clk(clk),.rst(rst),.key_in(3'b111),.timbre(timbre),.volume(volume),.test_en(1'b0),
         .note_offsets(note_offsets),.note_revision(note_revision),.extra_gate(TOUCH_MENU?extra_gate_q:extra_gate_next),.ext_gate(TOUCH_MENU?core_gate_q:core_gate_next),
         .key_vel(matrix_expression_active?{{(35-EV){8'd128}},expression_velocity}:
-            (matrix_remote_present || auto_mode || remote_present)?{35{8'd128}}:matrix_touch_gain),
+            (test_mode!=0 || matrix_remote_present || auto_mode || remote_present)?{35{8'd128}}:matrix_touch_gain),
         .expression_active(matrix_expression_active),.expression_fcw(expression_fcw),.expression_notes(expression_note_ids),.expression_chromatic(expression_chromatic),
         .pitch_bend(demo_enable && timbre<2 ? demo_bend : 16'sd0),
         .demo_enable(demo_enable),.demo_a(demo_a),.demo_d(demo_d),.demo_s(demo_s),.demo_r(demo_r),
@@ -657,8 +661,9 @@ assign legacy_natural_keys[34]=1'b0;
             .reason(touch_reason),.fresh(touch_fresh),.points(touch_points),
             .raw_points(touch_raw_points),.notes(touch_notes),.mapping_update(touch_update));
     end else begin: performance_link
-    natural35_ble_link #(.PRACTICE_EN(TOUCH_MENU),.LOCAL_UI(TOUCH_MENU),.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.PHYSICAL_SEMITONES(TOUCH_AUDIO && TOUCH_PATCH && MATRIX32),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
+    natural35_ble_link #(.PRACTICE_EN(TOUCH_MENU),.LIVE_TOOLS(TOUCH_MENU),.LOCAL_UI(TOUCH_MENU),.CLK_HZ(52500000), .BAUD(115200),.EXPRESSION_EN(TOUCH_AUDIO && TOUCH_PATCH),.PHYSICAL_SEMITONES(TOUCH_AUDIO && TOUCH_PATCH && MATRIX32),.MATRIX_EN(MATRIX32),.SPLIT_MATRIX_TELEMETRY(1),.FX_EN(1),.REVERB_EN(1)) u_ble(
         .practice_valid(practice_valid),.practice_cmd(practice_cmd),.practice_len(practice_len),.practice_data(practice_data),
+        .test_valid(test_valid),.test_selection(test_selection),.test_changed(test_changed),.test_status(test_status),.live_pcm(pcm),.live_valid(valid),
         .practice_changed(practice_changed),.practice_status(practice_status),
         .local_valid(ui_valid),.local_ready(ui_ready),.local_cmd(ui_cmd),.local_value(ui_value),.local_note(ui_note),
         .note_we(note_we),.note_index(note_index),.note_cents(note_cents),.note_query(note_query),.note_read(note_read),.note_snapshot(note_snapshot),

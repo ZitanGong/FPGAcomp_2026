@@ -12,7 +12,7 @@ endfunction
 function [3:0] menu_count;
  input [1:0] page;input [2:0] category;
  begin menu_count=page==1?7:category==0?3:category==1?6:
-   category==2?3:category==3?8:category==4?2:category==6?5:7;end
+   category==2?3:category==3?8:category==4?3:category==6?5:7;end
 endfunction
 function [2:0] menu_note_col;
  input [9:0] x;
@@ -38,3 +38,11 @@ function menu_note_hit;
  begin nx=x-menu_note_left(menu_note_col(x));ny=v-menu_note_top(menu_note_row(v));
   menu_note_hit=x>=8 && x<1016 && v>=160 && v<520 && nx>=4 && nx<140 && ny>=4 && ny<68;end
 endfunction
+
+// Discrete settings use labelled cards, continuous values retain sliders.
+function menu_choice;input[2:0]c,i;
+begin menu_choice=(c==0 && i!=1)||(c==1 && i==5)||
+ (c==3 && (i==0 || i==4 || i==6 || i==7))||c==4;end endfunction
+function[2:0]menu_choices;input[2:0]c,i;
+begin menu_choices=(c==0 && i==0)||(c==3 && i==6)||(c==4 && i==2)?4:
+ (c==4 && i==0)||(c==3 && i==7)?3:2;end endfunction

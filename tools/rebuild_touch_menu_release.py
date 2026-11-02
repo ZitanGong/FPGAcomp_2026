@@ -1,4 +1,4 @@
-"""Rebuild the released flow: synthesis, place 4 / route 0 / replication on.
+"""Rebuild the released synthesis and physical options.
 
 The historical synthesis TCL is retained byte-for-byte for build provenance.
 The physical helper applies the released options to its exact fresh netlist.
@@ -8,19 +8,25 @@ from pathlib import Path
 import argparse,json,subprocess,sys
 
 ROOT=Path(__file__).resolve().parents[1]
-PHYSICAL_OPTIONS={'place':4,'route':0,'replicate':1}
+PHYSICAL_OPTIONS={'place': 3, 'route': 0, 'replicate': 1, 'maxfan': 25, 'clock_order': 0, 'split_ram': 0}
 
-def run(script,*args):
- subprocess.run([sys.executable,str(ROOT/'tools'/script),*map(str,args)],cwd=ROOT,check=True)
+def run(script,*args,capture=False):
+ result=subprocess.run([sys.executable,str(ROOT/'tools'/script),*map(str,args)],cwd=ROOT,check=True,
+  text=True,stdout=subprocess.PIPE if capture else None)
+ if capture:print(result.stdout,flush=True)
+ return result
 
 def main():
  argparse.ArgumentParser(description=__doc__).parse_args()
  run('build_touch_menu.py','--syn-only')
- before=set((ROOT/'sim_out').glob('physical-final-*'))
- run('try_touch_menu_physical.py','--place',PHYSICAL_OPTIONS['place'],'--route',PHYSICAL_OPTIONS['route'],'--replicate',PHYSICAL_OPTIONS['replicate'])
- created=set((ROOT/'sim_out').glob('physical-final-*'))-before
- assert len(created)==1,'Expected exactly one physical result'
- result=created.pop()/'pnr-result.json'
+ run('check_live_netlist.py')
+ # Use this child's returned directory, not a global directory difference:
+ # another isolated physical trial may finish while this build is running.
+ physical=run('try_touch_menu_physical.py','--place',PHYSICAL_OPTIONS['place'],'--route',PHYSICAL_OPTIONS['route'],
+  '--replicate',PHYSICAL_OPTIONS['replicate'],'--maxfan',PHYSICAL_OPTIONS['maxfan'],
+  '--clock-order',PHYSICAL_OPTIONS['clock_order'],'--split-ram',PHYSICAL_OPTIONS.get('split_ram',1),capture=True)
+ directory=json.loads(physical.stdout)['directory']
+ result=ROOT/directory/'pnr-result.json'
  record=json.loads(result.read_text())
  assert record['qualified'],'Physical build did not meet timing; original exported files are retained'
  run('try_touch_menu_physical.py','--adopt',result)

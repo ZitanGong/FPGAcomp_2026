@@ -257,10 +257,18 @@ default:ks_blend=13'd2048;endcase end endfunction
     genvar ep;
     generate for(ep=0;ep<EXPR_VOICES;ep=ep+1)begin: PHYSICAL_PARAMS
         if(EXPRESSION)begin
-            reg[81:0]params[0:63] /* synthesis syn_romstyle="block_rom" */;
-            reg[81:0]q;
-            initial $readmemh("rom/expression_physical.hex",params);
-            always @(posedge clk)q<=params[expression_chromatic[ep*6+:6]];
+            // Lossless split: 60 varying tuning bits in two block ROMs;
+            // the small gain table uses logic. Both retain the same read edge.
+            reg[59:0]params[0:63] /* synthesis syn_romstyle="block_rom" */;
+            reg[59:0]core_q;wire[15:0]gain_q;
+            initial begin
+                $readmemh("rom/expression_physical_core.hex",params);
+            end
+            always @(posedge clk)begin
+                core_q<=params[expression_chromatic[ep*6+:6]];
+            end
+            natural35_physical_gain gain_lookup(clk,expression_chromatic[ep*6+:6],gain_q);
+            wire[81:0]q={4'd0,core_q[59:22],1'b0,core_q[21:10],1'b0,core_q[9:6],gain_q,core_q[5:0]};
             assign physical_params[ep*82+:82]=q;
             assign physical_notes[ep*6+:6]=q[5:0];
         end else begin
@@ -348,4 +356,16 @@ default:ks_blend=13'd2048;endcase end endfunction
       .clk(clk),.rst(synth_rst),.valid(vv[0]),.pcm({extra_samples,voices}),.volume(volume),.out(pcm),.done(valid),.clip(mix_clip),
       .ce(ce),.gates({EXTRA_EN?extra_gate:3'd0,keys}),.velocity({{3{8'd128}},key_vel}));
     assign clip=mix_clip|div_overrun|extra_fault;
+endmodule
+
+// Sample the address on the same edge as the tuning ROM. The preserved
+// address register keeps this asynchronous lookup in logic; otherwise the
+// memory merger absorbs it into the tuning block ROM. No extra read edge.
+module natural35_physical_gain(input clk,input[5:0]addr,output[15:0]q)
+ /* synthesis syn_romstyle="logic" */;
+ reg[15:0]gains[0:63] /* synthesis syn_romstyle="logic" */;
+ reg[5:0]address_q /* synthesis syn_preserve=1 */;
+ initial $readmemh("rom/expression_physical_gain.hex",gains);
+ always @(posedge clk)address_q<=addr;
+ assign q=gains[address_q];
 endmodule

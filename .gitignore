@@ -10,3 +10,9 @@ __pycache__/
 
 /artifacts/before-physical-export-*/
 /artifacts/before-compact-rom-*/
+
+# Local signing keys and derivative signature files
+*.keystore
+*.jks
+*.p12
+*.idsig

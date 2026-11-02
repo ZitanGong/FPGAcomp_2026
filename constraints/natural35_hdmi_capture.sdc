@@ -44,3 +44,11 @@ set_max_delay 20.000 -from [get_regs {u_top/u_scope/u_touch_snapshot/held*}] -to
 set_false_path -to [get_pins {u_top/u_scope/dvi_tx_top_inst/gen_enc[0].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET}]
 set_false_path -to [get_pins {u_top/u_scope/dvi_tx_top_inst/gen_enc[1].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET}]
 set_false_path -to [get_pins {u_top/u_scope/dvi_tx_top_inst/gen_enc[2].dvi_tx_tmds_phy_inst/tmds_serdes_inst0/RESET}]
+
+# Live audio bitmap mailbox: only the first toggle synchronizer stages are
+# asynchronous. Both second stages and all pixel/audio logic remain timed.
+set_false_path -to [get_regs {u_top/u_scope/live_portrait.portrait/req1*}]
+set_false_path -to [get_regs {u_top/u_scope/live_portrait.portrait/ack1*}]
+# published_bank is held from request publication until the returned ack.
+# The pixel domain samples it only after two request stages and frame commit.
+set_max_delay 20.000 -from [get_regs {u_top/u_scope/live_portrait.portrait/published_bank*}] -to [get_regs {u_top/u_scope/live_portrait.portrait/front_bank*}]

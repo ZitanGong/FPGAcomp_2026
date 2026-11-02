@@ -1,4 +1,5 @@
-﻿param(
+param(
+ [string]$KeyStore=(Join-Path $PSScriptRoot 'debug.keystore'),
  [string]$SdkRoot=(Join-Path $PSScriptRoot '../../tmp/android-tools/sdk'),
  [string]$JdkPath=(Join-Path $PSScriptRoot '../../tmp/android-tools/jdk/jdk-21.0.12.1+1')
 )
@@ -37,12 +38,12 @@ try{& (Join-Path $tools 'aapt.exe') add $unsigned classes.dex;if($LASTEXITCODE -
 $aligned=Join-Path $buildRoot 'aligned.apk'
 & (Join-Path $tools 'zipalign.exe') -f 4 $unsigned $aligned
 if($LASTEXITCODE -ne 0){throw 'Alignment failed'}
-$apk=Join-Path $distRoot 'xianyu-native-v1.8.apk'
-& (Join-Path $tools 'apksigner.bat') sign --ks (Join-Path $appRoot 'debug.keystore') --ks-pass pass:android --key-pass pass:android --out $apk $aligned
+$apk=Join-Path $distRoot 'xianyu-native-v1.12.apk'
+& (Join-Path $tools 'apksigner.bat') sign --ks $KeyStore --ks-pass pass:android --key-pass pass:android --out $apk $aligned
 if($LASTEXITCODE -ne 0){throw 'Signing failed'}
 $verification=@(& (Join-Path $tools 'apksigner.bat') verify --verbose $apk 2>&1)
 if($LASTEXITCODE -ne 0){throw 'Signature verification failed'}
 foreach($relative in $frozenInputs.Keys){if((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $appRoot $relative)).Hash.ToLowerInvariant() -ne $frozenInputs[$relative]){throw "Input changed: $relative"}}
-[ordered]@{passed=$true;hardware_tested=$false;min_sdk=26;target_sdk=35;apk='xianyu-native-v1.8.apk';apk_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash.ToLowerInvariant();source_sha256=$frozenInputs;signature_report=($verification -join "`n")} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $distRoot 'xianyu-native-build.json') -Encoding UTF8
+[ordered]@{passed=$true;hardware_tested=$false;min_sdk=26;target_sdk=35;apk='xianyu-native-v1.12.apk';apk_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash.ToLowerInvariant();source_sha256=$frozenInputs;signature_report=($verification -join "`n")} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $distRoot 'xianyu-native-build.json') -Encoding UTF8
 Write-Output $verification
 Write-Output "Verified native APK: $apk"

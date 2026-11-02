@@ -42,8 +42,10 @@ initial begin
  // UART decoder wins this fabric-cycle collision; local valid is retained.
  @(negedge clk);force dut.rx_exec=1;force dut.rx_cmd=8'h24;force dut.rx_len=2;force dut.rx_data=32'h0000e110;
  local_valid=1;local_cmd=8'h25;local_value=321;
- @(negedge clk);if(ready || a!=4321)$fatal(1,"UART priority");release dut.rx_exec;release dut.rx_cmd;release dut.rx_len;release dut.rx_data;
- repeat(2)@(negedge clk);local_valid=0;repeat(4)@(negedge clk);if(d!=321)$fatal(1,"local retry");
+ @(negedge clk);if(ready || !dut.control_valid || dut.control_local || dut.control_cmd!=8'h24)$fatal(1,"UART priority at packet stage");
+ release dut.rx_exec;release dut.rx_cmd;release dut.rx_len;release dut.rx_data;
+ @(negedge clk);if(a!=4321)$fatal(1,"UART priority commit after one packet stage");
+ @(negedge clk);local_valid=0;repeat(4)@(negedge clk);if(d!=321)$fatal(1,"local retry");
  $display("PASS menu/BLE: shared state, signed tuning, real UART CRC/readback, presets, collision arbitration");$finish;
 end
 initial begin #10000000;$fatal(1,"timeout");end

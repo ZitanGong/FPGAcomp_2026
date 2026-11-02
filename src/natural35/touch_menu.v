@@ -1,7 +1,7 @@
 // Local control plane. Coordinates: x=0..1023, raw y=0..575 (near to far).
 // Every navigation requires a fresh single-finger contact. Exit quarantines
 // the entire pad until all tracks are released, including additional fingers.
-module touch_menu(
+module touch_menu #(parameter CLK_HZ=52500000, parameter HOLD_MS=600)(
  input clk,rst,update,input[209:0]points,
  input cfg_ready,output reg cfg_valid,output reg[7:0]cfg_cmd,
  output reg[15:0]cfg_value,output[5:0]cfg_note,
@@ -14,20 +14,48 @@ module touch_menu(
 );
  `include "src/natural35/touch_menu_layout.vh"
  reg held,quarantine; reg[2:0]handle;
+ reg[3:0]corners_raw,corners;
  reg[3:0]count_raw;reg[20:0]point_raw;integer i;
  always @* begin
-  count_raw=0;point_raw=0;
-  for(i=0;i<10;i=i+1)if(points[i*21+20])begin count_raw=count_raw+1'b1;point_raw=points[i*21+:21];end
+  count_raw=0;point_raw=0;corners_raw=0;
+  for(i=0;i<10;i=i+1)if(points[i*21+20])begin count_raw=count_raw+1'b1;point_raw=points[i*21+:21];
+   if(points[i*21+10+:10]<96)begin
+    if(points[i*21+:10]<64)corners_raw[0]=1;
+    if(points[i*21+:10]>=512)corners_raw[1]=1;
+   end
+   if(points[i*21+10+:10]>=928)begin
+    if(points[i*21+:10]<64)corners_raw[2]=1;
+    if(points[i*21+:10]>=512)corners_raw[3]=1;
+   end
+  end
  end
  reg[3:0]count;reg[20:0]point;reg update_q;
  always @(posedge clk)begin
-  if(rst)begin count<=0;point<=0;update_q<=0;end
-  else begin update_q<=update;if(update)begin count<=count_raw;point<=point_raw;end end
+  if(rst)begin count<=0;point<=0;corners<=0;update_q<=0;end
+  else begin update_q<=update;if(update)begin count<=count_raw;point<=point_raw;corners<=corners_raw;end end
  end
  wire[9:0]x=point[19:10],y=point[9:0];
  wire[9:0]view_y=10'd575-y;
  wire[2:0]tile=menu_tile(x,view_y);
  wire valid_tile=menu_card(x,view_y) && tile<menu_count(page,category);
+ localparam MS_DIV=CLK_HZ/1000;
+ reg[$clog2(MS_DIV+1)-1:0]ms_div;
+ reg[9:0]corner_ms;reg[6:0]stale_ms;
+ wire four_corners=count==4 && corners==15 && stale_ms<100;
+ wire enter_menu=page==0 && !quarantine && four_corners && corner_ms>=HOLD_MS;
+ always @(posedge clk)begin
+  if(rst)begin ms_div<=0;corner_ms<=0;stale_ms<=100;end
+  else begin
+   if(update_q)stale_ms<=0;
+   if(ms_div==MS_DIV-1)begin
+    ms_div<=0;if(!update_q && stale_ms<100)stale_ms<=stale_ms+1'b1;
+    if(page==0 && !quarantine && four_corners)begin if(corner_ms<HOLD_MS)corner_ms<=corner_ms+1'b1;end
+    else corner_ms<=0;
+   end else ms_div<=ms_div+1'b1;
+   if(!four_corners || page!=0)corner_ms<=0;
+  end
+ end
+ wire choice=menu_choice(category,item);
  wire fresh=!held && count==1;
  wire[9:0]sx=x<64?0:x>959?895:x-64;
  // 10-bit x maps exactly to full 16-bit endpoint, no general divider.
@@ -40,7 +68,7 @@ module touch_menu(
  wire[9:0]sustain_position=y-10'd79;
  wire[21:0]bend_down=(10'd512-x)*12'd3575;
  wire[21:0]bend_up=(x-10'd512)*12'd4013;
- assign blocked=page!=0 || quarantine;
+ assign blocked=page!=0 || quarantine || four_corners;
  assign cfg_note=note;
  reg[7:0]command; reg[15:0]value;reg[2:0]pick;
  always @* begin
@@ -80,6 +108,7 @@ module touch_menu(
    endcase
    4:begin
     if(item==0)begin command=8'h20;value=x<341?1:x<682?2:3;end
+    else if(item==2)begin command=8'h57;value=0;end
     else begin command=8'h0f;value={15'd0,x[9]};end
    end
    5:begin command=8'h31;value={13'd0,item};end
@@ -96,17 +125,16 @@ module touch_menu(
     held<=count!=0;
     if(count==0)quarantine<=0;
     else if(count>1 && page!=0)quarantine<=1;
+    if(enter_menu && (!cfg_valid || cfg_ready))begin
+     page<=1;quarantine<=1;cfg_valid<=1;cfg_cmd<=8'h05;cfg_value<=0;
+    end
     if(count==1)begin
      cursor_x<=x;cursor_y<=y;
-     if(page==0)begin
-      if(fresh && !quarantine && x>=896 && y>=512)begin
-       page<=1;quarantine<=1;
-       if(!cfg_valid || cfg_ready)begin cfg_valid<=1;cfg_cmd<=8'h05;cfg_value<=0;end
-      end
-     end else if(fresh && y>=512)begin
+     if(page!=0 && fresh && y>=512)begin
+      if(page==3 && category==4 && item==2 && (!cfg_valid || cfg_ready))begin cfg_valid<=1;cfg_cmd<=8'h57;cfg_value<=0;end
       if(x>=896)begin page<=0;quarantine<=1;end
       else if(x<128)begin page<=page-1'b1;quarantine<=1;end
-     end else if(!quarantine && y<480)begin
+     end else if(page!=0 && !quarantine && y<480)begin
       if(page==1 && fresh && valid_tile)begin category<=tile;page<=2;quarantine<=1;end
       else if(page==2 && fresh && valid_tile)begin
        item<=tile;page<=3;quarantine<=1;
@@ -116,10 +144,15 @@ module touch_menu(
         page<=tile==2?0:2;
        end
       end
-      else if(page==3 && view_y>=160 && view_y<528)begin
+      else if(page==3 && view_y>=(choice || (category==6 && item==0)?144:160) && view_y<528)begin
        if(category==6 && item==0)begin
         if(fresh && menu_card(x,view_y) && !tile[2] && (!cfg_valid || cfg_ready))begin
          cfg_valid<=1;cfg_cmd<=8'h51;cfg_value<=tile;quarantine<=1;
+        end
+       end else if(choice)begin
+        if(fresh && menu_card(x,view_y) && tile<menu_choices(category,item) && (!cfg_valid || cfg_ready))begin
+         cfg_valid<=1;cfg_cmd<=command;cfg_value<=category==4 && item==0?tile+1'b1:category==4 && item==2?3-tile:tile;
+         selected_cmd<=command;quarantine<=1;
         end
        end else if(category==2 && item==0)begin
         // 7 columns x 5 rows, C2 at the near left corner.

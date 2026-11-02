@@ -441,6 +441,13 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0,parame
     end else begin: no_matrix_view
       assign matrix_color=0;assign matrix_region=0;
     end endgenerate
+    wire live_ink,live_visible;
+    wire[7:0]live_x=(pixel_x-14'd64)>>1;
+    wire[6:0]live_y=(pixel_y-14'd96)>>1;
+    generate if(MENU_EN)begin: live_portrait
+     audio_lissajous portrait(.audio_clk(touch_clk),.audio_rst(touch_rst),.pcm(audio_pcm),.valid(audio_valid),
+      .pixel_clk(pixel_clk),.pixel_rst(hdmi_rst),.frame_commit(frame_commit_q),.read_x(live_x),.read_y(live_y),.ink(live_ink),.visible(live_visible));
+    end else begin assign live_ink=0;assign live_visible=0;end endgenerate
     wire[23:0]wave_color;wire wave_region;
     pcm_wave_hdmi u_wave(.aclk(touch_clk),.arst(touch_rst),.pcm(audio_pcm),.valid(audio_valid),
         .clk(pixel_clk),.rst(hdmi_rst),.commit(touch_frame_commit),.x(pixel_x),.y(pixel_y),
@@ -448,7 +455,7 @@ module natural35_scope_hdmi #(parameter MAX_TOUCH=4,parameter MATRIX_EN=0,parame
     wire[23:0]ui_color;wire ui_region;
     generate if(MENU_EN)begin: menu_view
       touch_menu_hdmi menu(.clk(pixel_clk),.rst(hdmi_rst),.x(pixel_x),.y(pixel_y),
-       .practice_data(practice_front),.page(ui_front[1:0]),.category(ui_front[4:2]),.item(ui_front[7:5]),.note(ui_front[13:8]),
+       .live_ink(live_ink),.live_visible(live_visible),.practice_data(practice_front),.page(ui_front[1:0]),.category(ui_front[4:2]),.item(ui_front[7:5]),.note(ui_front[13:8]),
        .value(ui_front[29:14]),.cursor_x(ui_front[39:30]),.cursor_y(ui_front[49:40]),
        .a_n(ui_front[65:50]),.d_n(ui_front[81:66]),.s_lv(ui_front[97:82]),.r_n(ui_front[113:98]),
        .color(ui_color),.region(ui_region));

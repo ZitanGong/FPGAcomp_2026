@@ -1,0 +1,24 @@
+(function(root){'use strict';if(typeof document==='undefined')return;
+ let ctx,url='',lastWav=null,lastName='',cacheReady=false;
+ const panel=document.createElement('section');panel.className='card recording-panel';panel.dataset.page='play';
+ panel.innerHTML='<div class="recording-heading"><div><h2>把这次演奏留下来</h2><p>录下板卡实际声音，最长约 30 秒。</p></div><span class="recording-time">00:00</span></div><div class="recording-actions"><button id="recordStart" class="primary" disabled>开始录音</button><button id="recordStop" disabled>结束录音</button><button id="recordDownload" disabled>回传录音</button><button id="recordPause" hidden>暂停回传</button></div><p id="recordStatus" role="status" aria-atomic="true">连接新版板卡后开始录音</p><progress id="recordProgress" max="100" value="0" aria-label="录音回传进度" hidden></progress><div class="recording-saved" hidden><strong id="recordSavedName"></strong><audio controls preload="metadata" aria-label="已回传录音试听"></audio><button id="recordExport">导出 WAV</button><span id="recordCacheStatus"></span></div><details><summary>录音说明</summary><p>新录音会替换板卡上的上一段。录制由板卡完成，断开手机仍可录完；板卡掉电后未回传录音会丢失。回传经过完整校验，可能需要几分钟，支持暂停和继续。录音使用约 12.8 kHz 压缩采样；试听在本机播放，不送回乐器发声。</p></details>';
+ const el=id=>panel.querySelector('#'+id),audio=panel.querySelector('audio');
+ const transfer=new root.RecordingCodec.Transfer((cmd,data)=>ctx?.send(cmd,data),(bytes,m)=>{
+  lastName='弦域录音-'+new Date().toISOString().replace(/[:.]/g,'-')+'.wav';show(bytes,lastName);saveCache(bytes,lastName);refresh();
+ });
+ function show(bytes,name){lastWav=bytes;lastName=name;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));audio.src=url;panel.querySelector('.recording-saved').hidden=false;el('recordSavedName').textContent=name;}
+ async function db(){return await new Promise((resolve,reject)=>{const r=indexedDB.open('touch-studio-recordings',1);r.onupgradeneeded=()=>r.result.createObjectStore('recordings');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+ async function saveCache(bytes,name){try{const d=await db();await new Promise((resolve,reject)=>{const t=d.transaction('recordings','readwrite');t.objectStore('recordings').put({bytes,name},'last');t.oncomplete=resolve;t.onerror=()=>reject(t.error);});d.close();el('recordCacheStatus').textContent='已保存在此浏览器';}catch(e){el('recordCacheStatus').textContent='本地缓存不可用，请导出 WAV 保存';}}
+ async function loadCache(){try{const d=await db(),saved=await new Promise((resolve,reject)=>{const r=d.transaction('recordings').objectStore('recordings').get('last');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});d.close();if(!lastWav&&saved&&saved.bytes?.length<=800000&&saved.bytes?.length>=44&&saved.name){show(new Uint8Array(saved.bytes),String(saved.name));el('recordCacheStatus').textContent='上次保存的本地录音';}}catch(e){}cacheReady=true;}
+ function refresh(){if(!ctx)return;const online=ctx.linked()&&!ctx.mock(),cap=online&&transfer.capable(performance.now()),m=transfer.meta,busy=transfer.downloading;
+  el('recordStart').disabled=!cap||busy||!!transfer.action||m?.state===1||m?.state===3;el('recordStop').disabled=!cap||m?.state!==1||!!transfer.action;
+  el('recordDownload').disabled=!cap||m?.state!==2||busy;el('recordDownload').textContent=transfer.pos>0&&transfer.key===m?.key&&transfer.pos<m?.bytes?'继续回传':'回传录音';el('recordPause').hidden=!busy;
+  el('recordStatus').textContent=online?transfer.text():ctx.mock()?'模拟预览不录音，请连接板卡':lastWav?'未连接板卡 · 可试听本地录音':'连接新版板卡后开始录音';
+  el('recordProgress').hidden=!busy;el('recordProgress').value=transfer.buffer?.length?transfer.pos/transfer.buffer.length*100:0;
+  const seconds=Math.floor((m?.samples||0)/(m?.rate||1));panel.querySelector('.recording-time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+ }
+ el('recordStart').onclick=()=>{transfer.start(performance.now());refresh();};el('recordStop').onclick=()=>{transfer.stop(performance.now());refresh();};el('recordDownload').onclick=()=>{transfer.begin(performance.now());refresh();};el('recordPause').onclick=()=>{transfer.pause();refresh();};
+ el('recordExport').onclick=()=>{if(!lastWav)return;const a=document.createElement('a');a.href=url;a.download=lastName;a.click();};
+ root.PerformanceRecording={busy:()=>transfer.downloading,receive:(cmd,d)=>{transfer.receive(cmd,d,performance.now());refresh();},reset:()=>{transfer.disconnected();refresh();},mount:c=>{ctx=c;document.getElementById('liveToolsPanel').after(panel);loadCache();setInterval(()=>{transfer.tick(performance.now(),ctx.linked()&&!ctx.mock()&&!document.hidden);refresh();},100);refresh();}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(transfer.downloading)transfer.pause();audio.pause();}});
+})(typeof globalThis!=='undefined'?globalThis:this);

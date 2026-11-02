@@ -1,0 +1,271 @@
+{
+  "qualified": true,
+  "hardware_tested": false,
+  "status": "Complete: fully routed and setup/hold/pulse timing passed; all alternative builds stopped",
+  "selected_record": "sim_out/physical-final-20261102-154259/pnr-result.json",
+  "netlist_sha256": "0c819389dea221f5b02386d865666d4836a587482835e0dfbbef66e70c017ce2",
+  "bitstream_sha256": "02af03cc3f5f4f50fc18196195fd7163e8a865bce75be15ca08a27bee36e30e8",
+  "timing": {
+    "setup_violated_endpoints": 0,
+    "hold_violated_endpoints": 0,
+    "setup_min_ns": 0.036,
+    "hold_min_ns": 0.179,
+    "pulse_min_ns": 3.833,
+    "ordinary_data_timing_pass": true
+  },
+  "functional_regressions_passed": true,
+  "regression_records_checked": 41,
+  "regression_input_hashes_checked": 3611,
+  "attempts": [
+    {
+      "record": "sim_out/physical-final-20261102-125748/pnr-result.json",
+      "sha256": "704815430771ff78b6f05701bf3e8eacc7471add359634f999da3640f2337c2d",
+      "variant": "boundary-fix before coordinate narrowing",
+      "returncode": 1,
+      "qualified": false,
+      "fresh_bitstream": false,
+      "source_unchanged": true,
+      "elapsed_seconds": 1482.3016839027405,
+      "netlist_sha256": "6d9685de451a0a4f7e014a0372a96813ddd3b27779799d94864dea666724e1b5",
+      "physical_options": {
+        "place": 4,
+        "route": 0,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "unrouted_nets": 848
+    },
+    {
+      "record": "sim_out/physical-final-20261102-132532/pnr-result.json",
+      "sha256": "efefc5c05dd62ad4f7f12f48420bb5fd2a8a81c4f0f773184970dcfdb7fe9393",
+      "variant": "boundary-fix before coordinate narrowing",
+      "returncode": 0,
+      "qualified": false,
+      "fresh_bitstream": true,
+      "source_unchanged": true,
+      "elapsed_seconds": 2523.9730594158173,
+      "netlist_sha256": "6d9685de451a0a4f7e014a0372a96813ddd3b27779799d94864dea666724e1b5",
+      "physical_options": {
+        "place": 4,
+        "route": 0,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "timing": {
+        "setup_violated_endpoints": 1054,
+        "hold_violated_endpoints": 0,
+        "setup_min_ns": -14.955,
+        "hold_min_ns": 0.179,
+        "pulse_min_ns": 3.879,
+        "ordinary_data_timing_pass": false
+      }
+    },
+    {
+      "record": "sim_out/physical-final-20261102-133254/pnr-result.json",
+      "sha256": "0fe73a7e15e234d29a055dfda731c7f4fa9d353bc2dea48a92b9381c7433bfeb",
+      "variant": "boundary-fix before coordinate narrowing",
+      "returncode": 1,
+      "qualified": false,
+      "fresh_bitstream": false,
+      "source_unchanged": true,
+      "elapsed_seconds": 1935.6222264766693,
+      "netlist_sha256": "6d9685de451a0a4f7e014a0372a96813ddd3b27779799d94864dea666724e1b5",
+      "physical_options": {
+        "place": 4,
+        "route": 1,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "unrouted_nets": 12993
+    },
+    {
+      "record": "sim_out/physical-final-20261102-141131/pnr-result.json",
+      "sha256": "b0030c327961577248164dca807c75701e10a89be051dd710b86281d658ba5b4",
+      "variant": "boundary-fix before coordinate narrowing",
+      "returncode": 4294967295,
+      "qualified": false,
+      "fresh_bitstream": false,
+      "source_unchanged": true,
+      "elapsed_seconds": 5481.691125631332,
+      "netlist_sha256": "6d9685de451a0a4f7e014a0372a96813ddd3b27779799d94864dea666724e1b5",
+      "physical_options": {
+        "place": 1,
+        "route": 0,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "cancel_reason": "Stopped to prioritize the smaller equivalence-verified coordinate-width candidate; not a completed routing failure"
+    },
+    {
+      "record": "sim_out/physical-final-20261102-141146/pnr-result.json",
+      "sha256": "38539e08017b2d9fdb6b84c9d77067b167d75d51e81a53c4a27ab185a9b942d6",
+      "variant": "boundary-fix before coordinate narrowing",
+      "returncode": 4294967295,
+      "qualified": false,
+      "fresh_bitstream": false,
+      "source_unchanged": true,
+      "elapsed_seconds": 3421.068505048752,
+      "netlist_sha256": "6d9685de451a0a4f7e014a0372a96813ddd3b27779799d94864dea666724e1b5",
+      "physical_options": {
+        "place": 2,
+        "route": 0,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "cancel_reason": "Stopped to prioritize the smaller equivalence-verified coordinate-width candidate; not a completed routing failure"
+    },
+    {
+      "record": "sim_out/physical-final-20261102-144017/pnr-result.json",
+      "sha256": "8fc68c80a72389f38793a9ff3de246cd5f0476bb143a52f6876517155cf85418",
+      "variant": "boundary-fix before coordinate narrowing",
+      "returncode": 1,
+      "qualified": false,
+      "fresh_bitstream": false,
+      "source_unchanged": true,
+      "elapsed_seconds": 1764.2754571437836,
+      "netlist_sha256": "6d9685de451a0a4f7e014a0372a96813ddd3b27779799d94864dea666724e1b5",
+      "physical_options": {
+        "place": 4,
+        "route": 0,
+        "replicate": 1,
+        "maxfan": 23,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "unrouted_nets": 848
+    },
+    {
+      "record": "sim_out/physical-final-20261102-152129/pnr-result.json",
+      "sha256": "d7140820bb11ddb896c900b95d5990a16da936fb34b5c2fb9e7c9d5b4b535e06",
+      "variant": "coordinate-width optimization",
+      "returncode": 0,
+      "qualified": false,
+      "fresh_bitstream": true,
+      "source_unchanged": true,
+      "elapsed_seconds": 2481.1510984897614,
+      "netlist_sha256": "0c819389dea221f5b02386d865666d4836a587482835e0dfbbef66e70c017ce2",
+      "physical_options": {
+        "place": 4,
+        "route": 0,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "timing": {
+        "setup_violated_endpoints": 20,
+        "hold_violated_endpoints": 0,
+        "setup_min_ns": -0.229,
+        "hold_min_ns": 0.179,
+        "pulse_min_ns": 3.833,
+        "ordinary_data_timing_pass": false
+      }
+    },
+    {
+      "record": "sim_out/physical-final-20261102-152143/pnr-result.json",
+      "sha256": "19a4c77ec17048047f583fcbc91f6d55bff555a4d19f8a915ba450444c40e6da",
+      "variant": "coordinate-width optimization",
+      "returncode": 0,
+      "qualified": false,
+      "fresh_bitstream": true,
+      "source_unchanged": true,
+      "elapsed_seconds": 2460.9168655872345,
+      "netlist_sha256": "0c819389dea221f5b02386d865666d4836a587482835e0dfbbef66e70c017ce2",
+      "physical_options": {
+        "place": 4,
+        "route": 0,
+        "replicate": 0,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "timing": {
+        "setup_violated_endpoints": 1197,
+        "hold_violated_endpoints": 0,
+        "setup_min_ns": -0.543,
+        "hold_min_ns": 0.179,
+        "pulse_min_ns": 3.833,
+        "ordinary_data_timing_pass": false
+      }
+    },
+    {
+      "record": "sim_out/physical-final-20261102-154259/pnr-result.json",
+      "sha256": "c900149bd14d910e05b51a14e78e9df0b3466a9a101686f26b576eb141b1bed8",
+      "variant": "coordinate-width optimization",
+      "returncode": 0,
+      "qualified": true,
+      "fresh_bitstream": true,
+      "source_unchanged": true,
+      "elapsed_seconds": 1627.8835809230804,
+      "netlist_sha256": "0c819389dea221f5b02386d865666d4836a587482835e0dfbbef66e70c017ce2",
+      "physical_options": {
+        "place": 3,
+        "route": 0,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "timing": {
+        "setup_violated_endpoints": 0,
+        "hold_violated_endpoints": 0,
+        "setup_min_ns": 0.036,
+        "hold_min_ns": 0.179,
+        "pulse_min_ns": 3.833,
+        "ordinary_data_timing_pass": true
+      }
+    },
+    {
+      "record": "sim_out/physical-final-20261102-160934/pnr-result.json",
+      "sha256": "b04ccd95c0310dbc7a7d46b925aa066f16fb45435d5b728508319a6b321a3a94",
+      "variant": "coordinate-width optimization",
+      "returncode": 4294967295,
+      "qualified": false,
+      "fresh_bitstream": false,
+      "source_unchanged": true,
+      "elapsed_seconds": 328.95246052742004,
+      "netlist_sha256": "0c819389dea221f5b02386d865666d4836a587482835e0dfbbef66e70c017ce2",
+      "physical_options": {
+        "place": 4,
+        "route": 1,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "cancel_reason": "Stopped after a qualified result was obtained"
+    },
+    {
+      "record": "sim_out/physical-final-20261102-161151/pnr-result.json",
+      "sha256": "3668177e0474c5558944b1a3ecc52337560f0d8084f15ac571f4e524a43c4765",
+      "variant": "coordinate-width optimization",
+      "returncode": 4294967295,
+      "qualified": false,
+      "fresh_bitstream": false,
+      "source_unchanged": true,
+      "elapsed_seconds": 191.56804370880127,
+      "netlist_sha256": "0c819389dea221f5b02386d865666d4836a587482835e0dfbbef66e70c017ce2",
+      "physical_options": {
+        "place": 4,
+        "route": 1,
+        "replicate": 1,
+        "maxfan": 25,
+        "clock_order": 0,
+        "split_ram": 0
+      },
+      "cancel_reason": "Stopped after a qualified result was obtained"
+    }
+  ],
+  "running": [],
+  "interim_delivery": "sim_out/touch-menu-build/interim-delivery.json"
+}

@@ -40,6 +40,15 @@ module video_timing_ctrl #(
 	localparam [13:0] t_vsync_end = video_vsync_len - 1;
 	localparam [13:0] t_vvis_begin = video_vsync_len + video_vbp_len;
 	localparam [13:0] t_vvis_end = t_vvis_begin + video_v_visible - 1;
+	// Only visible offsets enter the renderer. Narrow those offsets before
+	// the preserved output register, then zero-extend at the 14-bit ports.
+	// Timing counters and external-sync behavior keep their original width.
+	localparam integer PIXEL_X_BITS = (video_h_visible <= 0 || video_h_visible >= 16384) ? 14 :
+	                                  (video_h_visible < 2 ? 1 : $clog2(video_h_visible));
+	localparam integer PIXEL_Y_BITS = (video_v_visible <= 0 || video_v_visible >= 16384) ? 14 :
+	                                  (video_v_visible < 2 ? 1 : $clog2(video_v_visible));
+	wire [PIXEL_X_BITS-1:0] visible_x = h_pos - t_hvis_begin;
+	wire [PIXEL_Y_BITS-1:0] visible_y = v_pos - t_vvis_begin;
 	
 	reg		[13 : 0]	h_pos;
 	reg		[13 : 0]	v_pos;
@@ -95,8 +104,8 @@ module video_timing_ctrl #(
 	assign v_visible = ((v_pos >= t_vvis_begin) & (v_pos <= t_vvis_end)) ? 1'b1 : 1'b0;
 	assign h_visible = ((h_pos >= t_hvis_begin) & (h_pos <= t_hvis_end)) ? 1'b1 : 1'b0;
 	
-	assign x_int = (h_visible & v_visible) ? (h_pos - t_hvis_begin) : 0;
-	assign y_int = (v_visible) ? (v_pos - t_vvis_begin) : 0;
+	assign x_int = (h_visible & v_visible) ? visible_x : 14'd0;
+	assign y_int = (v_visible) ? visible_y : 14'd0;
 	
 	wire den_int = (h_visible & v_visible);
 	assign video_line_start = (v_visible & (h_pos == 0)) ? 1'b1 : 1'b0;
@@ -112,10 +121,14 @@ module video_timing_ctrl #(
 	// Keep coordinates and all output sync signals in the same stage. This
 	// separates counter/range/subtraction logic from the pixel classifiers.
 	generate if(OUTPUT_PIPELINE)begin: REGISTERED
-		(* syn_preserve=1 *) reg[30:0] raster;
+		(* syn_preserve=1 *) reg[PIXEL_X_BITS+PIXEL_Y_BITS+2:0] raster;
+		wire [PIXEL_X_BITS-1:0] registered_x;
+		wire [PIXEL_Y_BITS-1:0] registered_y;
 		always @(posedge pixel_clock)
-			if(reset)raster<=0;else raster<={x_int,y_int,vsync_int,hsync_int,den_int};
-		assign {pixel_x,pixel_y,video_vsync,video_hsync,video_den}=raster;
+			if(reset)raster<=0;else raster<={x_int[PIXEL_X_BITS-1:0],y_int[PIXEL_Y_BITS-1:0],vsync_int,hsync_int,den_int};
+		assign {registered_x,registered_y,video_vsync,video_hsync,video_den}=raster;
+		assign pixel_x=registered_x;
+		assign pixel_y=registered_y;
 	end else begin
 		assign {pixel_x,pixel_y,video_vsync,video_hsync,video_den}={x_int,y_int,vsync_int,hsync_int,den_int};
 	end endgenerate

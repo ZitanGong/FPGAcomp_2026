@@ -155,6 +155,15 @@ module practice_engine #(parameter CLK_HZ=52500000, parameter CAPACITY=1024)(
  wire[20:0]miss_now=expired | (pending & on_now & ~late_hit);
  wire[20:0]hit_now=late_hit | early_now | on_hit;
  reg restart;integer di;
+ // Separate event classification/popcount from the 16-bit score addition.
+ // Counts commit one fabric clock later; LED and judgement timing is unchanged.
+ reg[5:0]hit_increment,miss_increment;
+ always @(posedge clk)begin
+  if(rst || restart)begin hit_increment<=0;miss_increment<=0;end
+  else if(running && count_in==0)begin
+   hit_increment<=pop(hit_now);miss_increment<=pop(miss_now);
+  end else begin hit_increment<=0;miss_increment<=0;end
+ end
  always @(posedge clk)if(consume)for(di=0;di<21;di=di+1)if(event_on[di])begin
   on_at[di]<=event_time[7:0];
  end
@@ -169,6 +178,8 @@ module practice_engine #(parameter CLK_HZ=52500000, parameter CAPACITY=1024)(
    restart<=0;status_changed<=0;
   end else begin
    status_changed<=upload_notice;actual_q<=actual;restart<=0;
+   if(hit_increment!=0)begin hits<=hits+hit_increment;status_changed<=1;end
+   if(miss_increment!=0)begin misses<=misses+miss_increment;status_changed<=1;end
    if(ms_tick)begin
     blink<=blink+1'b1;
     if(feedback_left!=0)feedback_left<=feedback_left-1'b1;else feedback<=0;
@@ -204,9 +215,9 @@ module practice_engine #(parameter CLK_HZ=52500000, parameter CAPACITY=1024)(
    if(running && count_in==0)begin
     pending<=(pending & ~late_hit & ~miss_now) | (on_now & ~early & ~on_hit);
     early<=(consume && event_on!=0)?21'd0:(early | early_now);
-    if(miss_now!=0)begin misses<=misses+pop(miss_now);feedback<=4;feedback_left<=700;status_changed<=1;end
+    if(miss_now!=0)begin feedback<=4;feedback_left<=700;status_changed<=1;end
     if(hit_now!=0)begin
-     hits<=hits+pop(hit_now);feedback<=early_now!=0?2:(late_hit & late_class)!=0?3:1;
+     feedback<=early_now!=0?2:(late_hit & late_class)!=0?3:1;
      feedback_left<=600;status_changed<=1;
     end
     if(current_valid && elapsed>=event_time)begin

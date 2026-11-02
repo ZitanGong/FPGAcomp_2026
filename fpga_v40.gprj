@@ -5,7 +5,12 @@
     <Version>5</Version>
     <Device name="GW5AST-138B" pn="GW5AST-LV138PG484AC1/I0">gw5ast138b-011</Device>
     <FileList>
-        <File path="src/natural35/practice_engine.v" type="file.verilog" enable="1"/>
+        <File path="src/natural35/key_test_controller.v" type="file.verilog" enable="1"/>
+<File path="src/natural35/audio_lissajous.v" type="file.verilog" enable="1"/>
+<File path="src/natural35/ima_record_encoder.v" type="file.verilog" enable="1"/>
+<File path="src/natural35/performance_recorder.v" type="file.verilog" enable="1"/>
+<File path="src/natural35/audio_xy_telemetry.v" type="file.verilog" enable="1"/>
+<File path="src/natural35/practice_engine.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/touch_menu.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/envelope_plot.v" type="file.verilog" enable="1"/>
         <File path="src/natural35/menu_value.v" type="file.verilog" enable="1"/>

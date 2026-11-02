@@ -9,7 +9,7 @@ module natural35_keymap(input clk,rst,input[1:0]layout,input update,
  reg[9:0]was_valid;reg[2:0]last_col[0:9],last_row[0:9];
  reg[2:0]stage;
  reg[20:0]p;reg[7:0]v;reg[2:0]old_col,old_row;reg old_valid;
- reg[12:0]left_q,right_q,top_q,bottom_q;
+ reg[10:0]left_q,right_q,top_q,bottom_q;
  reg[2:0]c_q,r_q;reg[5:0]note_q;reg[7:0]previous_gain;
  wire[9:0]px=p[19:10],py=p[9:0];
  wire[12:0]x7=({3'd0,px}<<3)-{3'd0,px};
@@ -27,8 +27,11 @@ module natural35_keymap(input clk,rst,input[1:0]layout,input update,
  wire[12:0]right_x=layout==2 ? ({1'b0,old_col}+13'd1)<<7 : edge7({1'b0,old_col}+4'd1);
  wire[12:0]top_y=layout==2 ? (rr<<7)+(rr<<4) : edge5({1'b0,old_row});
  wire[12:0]bottom_y=layout==2 ? (rn<<7)+(rn<<4) : edge5({1'b0,old_row}+4'd1);
- wire keep_col=old_valid && {3'd0,px}+4>=left_q && {3'd0,px}<right_q+4;
- wire keep_row=old_valid && {3'd0,py}+4>=top_q && {3'd0,py}<bottom_q+4;
+ // Expand the upper bounds in the preceding stage. All guard coordinates
+ // fit in 11 bits (maximum 1028); avoid a 32-bit unsized add before compare.
+ wire[10:0]guard_x={1'b0,px}+11'd4,guard_y={1'b0,py}+11'd4;
+ wire keep_col=old_valid && guard_x>=left_q && {1'b0,px}<right_q;
+ wire keep_row=old_valid && guard_y>=top_q && {1'b0,py}<bottom_q;
  wire[2:0]c=keep_col?old_col:col,r=keep_row?old_row:row;
  integer i;
  always @(posedge clk)begin
@@ -49,7 +52,7 @@ module natural35_keymap(input clk,rst,input[1:0]layout,input update,
     case(stage)
      0:begin p<=snapshot[idx*21+:21];v<=vel_snapshot[idx*8+:8];
        old_col<=last_col[idx];old_row<=last_row[idx];old_valid<=was_valid[idx];stage<=1;end
-     1:begin left_q<=left_x;right_q<=right_x;top_q<=top_y;bottom_q<=bottom_y;stage<=2;end
+     1:begin left_q<=left_x;right_q<=right_x+13'd4;top_q<=top_y;bottom_q<=bottom_y+13'd4;stage<=2;end
      2:begin c_q<=c;r_q<=r;stage<=3;end
      3:begin note_q<=layout==2?{r_q,c_q}:6'd28-({r_q,3'd0}-{3'd0,r_q})+c_q;
        was_valid[idx]<=p[20];if(p[20])begin last_col[idx]<=c_q;last_row[idx]<=r_q;end stage<=4;end

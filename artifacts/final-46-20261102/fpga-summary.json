@@ -1,0 +1,48 @@
+{
+  "qualified": true,
+  "source_unchanged": true,
+  "fresh_bitstream": true,
+  "timing": {
+    "setup_violated_endpoints": 0,
+    "hold_violated_endpoints": 0,
+    "setup_min_ns": 0.036,
+    "hold_min_ns": 0.179,
+    "pulse_min_ns": 3.833,
+    "ordinary_data_timing_pass": true
+  },
+  "bitstream_sha256": "02af03cc3f5f4f50fc18196195fd7163e8a865bce75be15ca08a27bee36e30e8",
+  "hardware_tested": false,
+  "resources": {
+    "Logic": {
+      "used": 114089.0,
+      "available": 138240.0,
+      "baseline": 114302,
+      "change": -213.0
+    },
+    "Register": {
+      "used": 60191.0,
+      "available": 139095.0,
+      "baseline": 60231,
+      "change": -40.0
+    },
+    "CLS": {
+      "used": 64391.0,
+      "available": 69120.0,
+      "baseline": 66621,
+      "change": -2230.0
+    },
+    "BSRAM": {
+      "used": 327.0,
+      "available": 340.0,
+      "baseline": 327,
+      "change": 0.0
+    },
+    "DSP": {
+      "used": 178.5,
+      "available": 298.0,
+      "baseline": 178.5,
+      "change": 0.0
+    }
+  },
+  "baseline_version": "Touch Studio 45 (20261102-122313)"
+}

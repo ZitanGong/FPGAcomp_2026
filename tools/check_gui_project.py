@@ -31,6 +31,13 @@ assert cfg['Place_Option']==str(PHYSICAL_OPTIONS['place'])
 assert cfg['Route_Option']==str(PHYSICAL_OPTIONS['route'])
 assert cfg['Route_Maxfan']==str(PHYSICAL_OPTIONS.get('maxfan',25))
 assert cfg['Replicate_Resources'] is bool(PHYSICAL_OPTIONS['replicate'])
+assert int(cfg['Clock_Route_Order'])==PHYSICAL_OPTIONS.get('clock_order',0)
+assert cfg['Convert_SDP32_36_to_SDP16_18'] is bool(PHYSICAL_OPTIONS.get('split_ram',1))
+assert cfg['Correct_Hold_Violation'] is True
+map_setting=re.search(r'^\s*set_option -map_option ([1-4])\s*$',tcl,re.M)
+goal_setting=re.search(r'^\s*set_option -opt_goal (auto|area|timing)\s*$',tcl,re.M)
+assert cfg['Map_Option']==(map_setting.group(1) if map_setting else '1')
+assert cfg['Optimization_Goal'].lower()==(goal_setting.group(1) if goal_setting else 'auto')
 assert cfg['Verilog_Standard']=='Vlg_Std_2001' and 'set_option -verilog_std v2001' in tcl
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--manifest',type=Path,help='Compare GUI inputs with this synthesis/build manifest')

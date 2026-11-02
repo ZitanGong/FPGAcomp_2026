@@ -18,7 +18,7 @@
  function readMask(data,offset=0){let v=0n;for(let i=0;i<5;i++)v|=BigInt(data[offset+i]||0)<<BigInt(i*8);return v;}
  function name(n){return ['C','D','E','F','G','A','B'][n%7]+(2+Math.floor(n/7));}
  function legacyMask(mask,inverse=false){let out=0n;for(let p=0;p<21;p++){const e=Math.floor(p/7)*7+(p%7<3?p%7+4:p%7-3);if(mask&(1n<<BigInt(inverse?e:p)))out|=1n<<BigInt(inverse?p:e);}return out;}
- class Parser{constructor(onFrame){this.data=[];this.onFrame=onFrame;}feed(chunk){this.data.push(...chunk);while(this.data.length>=4){if(this.data[0]!==165){this.data.shift();continue;}const len=this.data[2];if(len>64){this.data.shift();continue;}if(this.data.length<len+4)return;const f=this.data.slice(0,len+4);if(crc8(f.slice(1,-1))!==f[f.length-1]){this.data.shift();continue;}this.data.splice(0,len+4);this.onFrame(f[1],f.slice(3,-1));}}}
+ class Parser{constructor(onFrame){this.data=[];this.onFrame=onFrame;}feed(chunk){this.data.push(...chunk);while(this.data.length>=4){if(this.data[0]!==165){this.data.shift();continue;}const len=this.data[2];if(len>64&&!(this.data[1]===0x8f&&len<=71)){this.data.shift();continue;}if(this.data.length<len+4)return;const f=this.data.slice(0,len+4);if(crc8(f.slice(1,-1))!==f[f.length-1]){this.data.shift();continue;}this.data.splice(0,len+4);this.onFrame(f[1],f.slice(3,-1));}}}
  const API={CMD,crc8,frame,maskBytes,readMask,name,legacyMask,Parser,validMatrix,writeSafely};
  if(typeof module!=='undefined' && module.exports)module.exports=API;
  root.MatrixProtocol=API;if(typeof document==='undefined')return;
@@ -46,8 +46,10 @@
   }
   $('range').textContent=`左下 ${name(lo*7)} → 右上 ${name(hi*7+6)} · ${(hi-lo+1)}×7`;$('voiceLabel').textContent='当前按键 / 35声部';paint();
  }
- function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || (Number($('timbre').value)>=2&&!physicalSemitones);$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();root.ReverbControls?.refresh?.();root.StudioControls?.refresh?.();}
+ function controls(){for(const id of ['layout','timbre','volume','expression','testC','release','playFullScore','stopScore'])$(id).disabled=!linked || !capable;$('expression').disabled=!linked || !capable || (Number($('timbre').value)>=2&&!physicalSemitones);$('layout').disabled=!linked || !matrixCapable;$('test32').disabled=!linked || !matrixCapable || actualLayout===0;$('disconnect').disabled=!linked;$('connect').disabled=linked;$('source').disabled=linked;paint();root.PerformanceControls?.refresh?.();root.EffectsControls?.refresh?.();root.ReverbControls?.refresh?.();root.StudioControls?.refresh?.();root.LiveTools?.refresh?.();}
  function received(cmd,d){
+  if(cmd===0x8e||cmd===0x8f){root.PerformanceRecording?.receive(cmd,d);return;}
+  if(cmd===0x8c||cmd===0x8d){root.LiveTools?.receive(cmd,d);return;}
   if(cmd===0x8b){root.OfflinePractice?.receive(d);return;}
   frameStats[cmd]={count:(frameStats[cmd]?.count||0)+1,at:new Date().toISOString(),length:d.length};
   if(cmd===0x8a){const decoded=root.StudioControls?.decode?.(d);if(decoded)menuPage=decoded.page;root.StudioControls?.received?.(d);return;}
@@ -115,7 +117,7 @@
  function publish(){paint();if(linked && capable){if(actualLayout===0)send(CMD.GATE21,maskBytes(legacyMask(requested)).slice(0,3));else send(CMD.GATE,maskBytes(requested));}}
  function updatePointers(){requested=0n;for(const n of pointers.values())requested|=1n<<BigInt(n);for(const mask of heldTests.values())requested|=mask;publish();}
  function release(){pointers.clear();heldTests.clear();requested=0n;publish();}
- function disconnected(reason){root.OfflinePractice?.reset();linkHealth.textContent=reason||'蓝牙已断开';matrixAt=statusAt=0;menuPage=0;record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();root.StudioControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
+ function disconnected(reason){root.OfflinePractice?.reset();root.LiveTools?.reset();root.PerformanceRecording?.reset();linkHealth.textContent=reason||'蓝牙已断开';matrixAt=statusAt=0;menuPage=0;record('disconnected',{reason,sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length});detach();connecting=false;connectToken++;linked=false;capable=false;matrixCapable=false;root.PerformanceControls?.reset?.();root.EffectsControls?.reset?.();root.ReverbControls?.reset?.();root.StudioControls?.reset?.();legacyStatus=null;matrixReplySeen=false;requested=actual=0n;pointers.clear();heldTests.clear();writer=null;pending=[];parser.data=[];clearInterval(refresh);clearTimeout(timeout);linkEpoch++;draining=null;$('connection').textContent='未连接 · 不发送指令';$('state').textContent=reason||'链路已断开；板卡超时自动松键。';$('voices').textContent=$('waiting').textContent='—';controls();}
  function connected(label){
   connectedAt=Date.now();lastRx=0;rxBytes=txBytes=0;record('connected',{label});
   root.PerformanceControls?.reset?.();
@@ -164,7 +166,7 @@
  $('volume').oninput=()=>{$('volumeValue').textContent=$('volume').value;if(linked&&capable)send(CMD.VOLUME,[Number($('volume').value)]);};
  $('expression').onchange=()=>{release();send(CMD.EXPRESSION,[$('expression').checked?1:0]);controls();};
  function hold(id,mask){const b=$(id);b.onpointerdown=e=>{if(!linked||!capable || (id==='test32' && (!matrixCapable || actualLayout===0)))return;e.preventDefault();b.setPointerCapture(e.pointerId);heldTests.set(e.pointerId,typeof mask==='function'?mask():mask);updatePointers();};const up=e=>{heldTests.delete(e.pointerId);updatePointers();};b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up;}
- hold('test32',()=>{if(Number($('volume').value)>2){$('volume').value='2';$('volumeValue').textContent='2';send(CMD.VOLUME,[2]);log('32音验证先降音量至2；松开后不自动恢复。');}return (1n<<32n)-1n;});hold('testC',()=>1n<<BigInt(14));
+ hold('testC',()=>1n<<BigInt(14));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});root.addEventListener('blur',()=>{if(!root.V40?.isPlaying?.())release();});root.addEventListener('pagehide',release);
  root.matrixNativeEvent=(type,payload)=>{try{if(type==='connected')connected(payload);else if(type==='data'){lastRx=Date.now();rxBytes+=payload.length/2;parser.feed(Uint8Array.from(payload.match(/../g)||[],h=>parseInt(h,16)));}else if(type==='disconnected')disconnected(payload);else if(type==='log'){record('native-log',{message:payload});log(payload);}}catch(e){record('ui-error',{message:e.message});log(e.message);}};
  const linkHealth=document.createElement('p');linkHealth.id='bleHealth';linkHealth.textContent='连接后显示链路回读时间。';$('log').before(linkHealth);
@@ -173,7 +175,7 @@
  for(const [value,label] of [['auto','兼容发送（推荐）'],['response','确认发送（对比测试）']]){const option=document.createElement('option');option.value=value;option.textContent=label;writePreference.append(option);}
  writeLabel.append(writePreference);$('log').before(writeLabel);
  const exportLog=document.createElement('button');exportLog.textContent='导出蓝牙诊断（不含设备地址）';exportLog.id='exportBleDiagnostics';
- exportLog.onclick=()=>{const data=JSON.stringify({version:'touch-studio-42',at:new Date().toISOString(),browser:navigator.userAgent,linked,transport,
+ exportLog.onclick=()=>{const data=JSON.stringify({version:'touch-studio-44',at:new Date().toISOString(),browser:navigator.userAgent,linked,transport,
   sessionMs:connectedAt?Date.now()-connectedAt:0,lastRxAgeMs:lastRx?Date.now()-lastRx:null,rxBytes,txBytes,pending:pending.length,
   playback:playback(),matrixFlags,legacyFlags:legacyStatus?.[5],layout:actualLayout,menuPage,frameStats,history},null,2);
   const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ble-diagnostics-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
@@ -189,4 +191,6 @@
  prepare:async()=>{const epoch=linkEpoch;release();send(5);send(15,[0]);send(32,[1]);await flush(epoch);const after=performance.now();query();return after;},query,release,gate:mask=>{if(linked&&capable){requested=mask;publish();}}});
  root.StudioControls.mount({send,release,linked:()=>linked,mock:()=>mock,timbre:()=>Number($('timbre').value),expression:()=>$('expression').checked});
  root.OfflinePractice?.mount({send,release,linked:()=>linked,mock:()=>mock});
+ root.LiveTools?.mount({send,release,linked:()=>linked,mock:()=>mock,layout:()=>actualLayout});
+ root.PerformanceRecording?.mount({send,linked:()=>linked,mock:()=>mock});
 })(typeof globalThis!=='undefined'?globalThis:this);

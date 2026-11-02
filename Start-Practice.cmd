@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-python tools\serve_practice.py --port 8142 --open
+python tools\serve_practice.py --port 8140 --open
 pause
